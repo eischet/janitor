@@ -1,5 +1,7 @@
 # 0.9.79 (in progress)
 
+- The text of a read-only view of a map (`JMap.readonlyView()`) ends with one `[ro]`; it had two.
+
 - `pdf.BaseFont(source, encoding, embedded)` also takes the content of a TrueType/OpenType file as binary data, as
   `pdf.Image` does, so scripts can embed fonts that are not on disk.
 

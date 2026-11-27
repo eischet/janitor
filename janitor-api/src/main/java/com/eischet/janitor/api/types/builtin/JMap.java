@@ -491,7 +491,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
 
         @Override
         public @NotNull String janitorToString() {
-            return JanitorObject.super.janitorToString() + "[ro]";
+            return JMap.this.janitorToString() + "[ro]";
         }
 
         @Override

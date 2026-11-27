@@ -82,6 +82,15 @@ public class NestedTextTestCase extends JanitorTest {
     }
 
     @Test
+    void aReadonlyMapIsMarkedOnce() throws Exception {
+        final JanitorObject readonly = ((JMap) evaluate("return {a: 1, b: [2]};")).readonlyView();
+        assertEquals("{a=1, b=[2]}[ro]", readonly.janitorToString());
+        assertEquals("{a=1, b=[2]}[ro]", readonly.toString());
+        assertEquals("[{a=1, b=[2]}[ro]]", evaluate("return [ro];", globals -> globals.bind("ro", readonly)).janitorToString());
+        assertEquals("{}[ro]", ((JMap) evaluate("return {};")).readonlyView().janitorToString());
+    }
+
+    @Test
     void aLargeMapShowsEveryValueAsScriptsSeeIt() throws Exception {
         final String text = withObject("m = {}; for (i from 1 to 5000) { m[i] = obj; } return m;").janitorToString();
         assertEquals(5000, text.split("script-text", -1).length - 1);
