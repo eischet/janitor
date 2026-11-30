@@ -48,9 +48,13 @@ public class TryCatchFinally extends Statement implements JsonExportableObject {
         try {
             if (catchBlock != null) {
                 try {
-                    tryBlock.execute(process);
-                } catch (RuntimeException runtimeException) {
-                    throw new JanitorNativeException(process, runtimeException.getMessage(), runtimeException);
+                    // The Java errors of host code become script errors here, in an inner try of their own: the catch clauses
+                    // below must see them, and a sibling catch clause never sees what another one throws.
+                    try {
+                        tryBlock.execute(process);
+                    } catch (RuntimeException runtimeException) {
+                        throw new JanitorNativeException(process, runtimeException.getMessage(), runtimeException);
+                    }
                 } catch (JanitorAbortException e) {
                     // the host aborts the script, e.g. after a limit was exceeded; scripts must not be able to catch that
                     throw e;

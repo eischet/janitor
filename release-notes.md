@@ -1,3 +1,8 @@
+# 0.9.80 (in progress)
+
+- Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);
+  they ended the script instead. Broken since 0.9.64, when `finally` was made to run on `return`, `break` and `continue`.
+
 # 0.9.79, 2026-11-30 (internal release only)
 
 - The text of a read-only view of a map (`JMap.readonlyView()`) ends with one `[ro]`; it had two.
