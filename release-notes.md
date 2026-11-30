@@ -1,37 +1,28 @@
-# 0.9.79 (in progress)
+# 0.9.79, 2026-11-30 (internal release only)
 
 - The text of a read-only view of a map (`JMap.readonlyView()`) ends with one `[ro]`; it had two.
-
 - `pdf.BaseFont(source, encoding, embedded)` also takes the content of a TrueType/OpenType file as binary data, as
   `pdf.Image` does, so scripts can embed fonts that are not on disk.
-
 - E-invoices without files: `pdf.concat` takes binary data as well as file paths as sources, and the new
   `pdf.concatBinary(sources, pdfALevel)` returns the result as binary data; `mustang.Exporter().load(source)` takes binary
   data, and `exporter.toBinary()` returns the e-invoice instead of writing it with `export(path)`; `files.parseXml(text)`
   reads XML from a text as `files.readXml(path)` does from a file.
-
 - orm: `dao.select(sql, parameters...)` takes an SQL query of the script's own, as `queryForEach` does: the query returns
   entity IDs, the parameters fill its placeholders, and the result is the list of the entities in the order of the query,
   e.g. `articles.select("select article_id from demo_article where stock > ?", 10)`. It asks `checkScriptSql`. A string
   passed to `select` was refused before ("expecting a lambda"); it is now run as a query.
-
 - The text of a map or set (`print(map)`, `"" + set`) is built from the texts its keys, values and elements have for
   scripts (`janitorToString()`), as for lists; it used their Java `toString()` before. The same holds for
   `VariableScope.janitorToString()`.
-
 - Concatenating a list with a string (`"items: " + list`) gives the same text for the list as `print(list)`; it used
   the elements' Java `toString()` before.
-
 - The text of a list (`print(list)`) is built from the texts its elements have for scripts
   (`janitorToString()`); it used the elements' Java `toString()` before. `JList` overrides `janitorToString()` for that.
-
 - `null` inside a list, set or map is shown as `null`: `print([null])` prints `[null]` instead of `[{null}]`. For host
   code, `JNull.NULL.toString()` returns `"null"`, as `janitorToString()` does.
-
 - `for` loops can have an else block: `for (x in list) { ... } else { ... }` and `for (i from a to b) { ... } else { ... }`.
   The else block runs if, and only if, the loop body did not run a single time; an iteration ended by `break` or
   `continue` counts as an iteration. `while` and `do`-`while` have no else.
-
 - New module `excel` (artifact `com.eischet.janitor.modules:excel`, `ExcelModule.REGISTRATION`): scripts read Excel and CSV
   files row by row with `excel.read(filename)`, `excel.fromBinary(data)` and `excel.fromString(csvText)`, and create Excel
   workbooks with `excel.create()` or open existing ones with `excel.open(source)`, fill sheets row by row
@@ -41,39 +32,32 @@
   part of `janitor-modules-common`; hosts register it explicitly. The standalone REPL has it. New dependencies: Apache POI
   `poi` and `poi-ooxml` 6.0.0 and Apache Commons CSV 1.14.1 (all Apache License 2.0). POI logs through `log4j-api`; without a Log4j provider on the class
   path, Log4j prints one line about that when the module is first used.
-
 - New module `word` (artifact `com.eischet.janitor.modules:word`, `WordModule.REGISTRATION`): scripts fill in Word
   templates (`word.open(source)`, `doc.replace(placeholder, value)`, `doc.replaceAll(map)`, and `doc.repeatRow(marker,
   items)` for table rows), build simple documents (`word.create()`, `doc.heading`, `doc.paragraph`, `doc.table`,
   `doc.image`, `doc.pageBreak`), read their text (`doc.text`, `doc.paragraphs`, `doc.tables`) and write them with
   `doc.toBinary()` or `doc.save(path)`. Placeholders are found even where Word has split them into several runs. Not part
   of `janitor-modules-common`; hosts register it explicitly. The standalone REPL has it. Uses the same Apache POI as `excel`.
-
 - Numeric properties of dispatch tables take numbers the same way, nullable or not. Double properties accept integers
   (`obj.minutes = 5` failed before). Integer, long and seconds properties accept a whole number written as a float (`5.0`)
   and refuse a float with a fraction; nullable integer and long properties cut the fraction off before (`5.7` became 5).
   Integer properties refuse a number that does not fit into an int instead of wrapping around. BigDecimal properties keep
   the value as written (`5.7` became 5.70000000000000017763… before). `Janitor.requireSeconds` accepts `5.0` as well.
   New helpers: `Conversions.toJavaInt` and `Conversions.toJavaLong`.
-
 - Numeric arguments of native methods follow the same rules as numeric properties. `JCallArgs.getInt`,
   `getRequiredIntValue`, `getSeconds` and `SignatureArguments.integer` accept a whole number written as a float (`5.0`);
   `JCallArgs.getFloat` accepts an integer (`f(5)` failed before). `JCallArgs.getRequiredLongValue` and
   `SignatureArguments.seconds` refuse a float with a fraction instead of cutting it off. The error message of
   `getRequiredIntValue` and `getRequiredLongValue` now asks for a whole number. New helper:
   `Conversions.toWholeNumberOrNull`.
-
 - BigDecimal properties of dispatch tables read and write JSON numbers exactly instead of through a double: `5.7` is read
   as 5.7, and a value is written with all of its digits. The written form changes with that: a whole value is written as
   `5` instead of `5.0`, and large values no longer come in exponent notation with rounded digits.
-
 - Fixed: scripts read only the whole part of a BigDecimal property (19.99 was read as 19). They now read it as a float,
   so a whole value prints as `3.0` instead of `3`. This concerns the amounts, quantities and percentages of the module
   `mustang`, whose reference now lists them as float.
-
 - Fixed: reading JSON with `null` for a date or date-time property of a dispatch table failed with a parser error, so an
   object with an empty date could not read the JSON it had written itself.
-
 - Fixed: every request of the `docusign` module failed with an `AbstractMethodError`, because the DocuSign client brought
   `jersey-hk2` 3.1.11 next to the module's Jersey 4.0.3. The module now depends on `jersey-hk2` 4.0.3 (with HK2 4.0.3).
 
