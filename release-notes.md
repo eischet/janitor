@@ -2,6 +2,11 @@
 
 - Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);
   they ended the script instead. Broken since 0.9.64, when `finally` was made to run on `return`, `break` and `continue`.
+- orm: `dao.partialUpdate(conn, entity, fields)` writes only the named fields of an entity, plus the modification date;
+  a version column is counted up without being checked, so that a full update from an older copy fails instead of
+  undoing the change. Change listeners get the new type `PARTIAL_UPDATE`, which makes a cache drop the entity.
+  `GenericDao.applyPartialUpdateArguments` lets hosts offer `entity.partialUpdate(field = value, ...)` or
+  `entity.partialUpdate({field: value})` to scripts.
 
 # 0.9.79, 2026-11-30 (internal release only)
 

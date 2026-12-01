@@ -14,6 +14,11 @@ public interface EntityChangeListener<T extends OrmObject> {
     enum Type {
         INSERT,
         UPDATE,
+        /**
+         * Only some fields were written (see {@link Dao#partialUpdate}). The other fields of the entity may be out of date, so the
+         * entity must not be taken as the state of the row.
+         */
+        PARTIAL_UPDATE,
         DELETE
     }
 

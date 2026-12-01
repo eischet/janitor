@@ -197,6 +197,42 @@ public class StatementCreator {
     }
 
     /**
+     * Like {@link #createUpdateStatement(String, List, String)}, and counts a column up by one in the database, without a parameter.
+     * @param table the name of the table
+     * @param columns the columns to update
+     * @param countedColumn the column to count up, e.g. a version
+     * @param whereColumn the column to compare with the last parameter
+     * @return the SQL statement
+     * @throws IllegalArgumentException if the table name, the counted column or the where column is blank, or there are no columns
+     */
+    @NotNull
+    @Language("sql")
+    public String createUpdateStatement(final @NotNull String table,
+                                        final @NotNull @Unmodifiable List<String> columns,
+                                        final @NotNull String countedColumn,
+                                        final @NotNull String whereColumn) throws IllegalArgumentException {
+        if (table.isBlank()) {
+            throw new IllegalArgumentException("the table name must not be blank");
+        }
+        if (columns.isEmpty()) {
+            throw new IllegalArgumentException("the list of columns must not be empty");
+        }
+        if (countedColumn.isBlank()) {
+            throw new IllegalArgumentException("the counted column must not be blank");
+        }
+        if (whereColumn.isBlank()) {
+            throw new IllegalArgumentException("the 'where' column must not be blank");
+        }
+        final String counted = dialect.quoteColumn(countedColumn);
+        final StringBuilder out = new StringBuilder();
+        out.append("update ").append(table).append(" set ");
+        out.append(columns.stream().map(col -> String.format("%s = ?", dialect.quoteColumn(col))).collect(Collectors.joining(", ")));
+        out.append(", ").append(counted).append(" = ").append(counted).append(" + 1");
+        out.append(" where ").append(dialect.quoteColumn(whereColumn)).append(" = ?");
+        return out.toString();
+    }
+
+    /**
      * Creates a statement that updates the given columns of the rows where all of the given columns have a given value. The parameters are the new values, followed by the values to compare.
      * @param table the name of the table
      * @param columns the columns to update

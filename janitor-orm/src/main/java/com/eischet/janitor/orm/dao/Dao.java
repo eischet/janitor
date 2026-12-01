@@ -142,6 +142,20 @@ public interface Dao<T extends OrmEntity> extends JanitorObject {
                 @NotNull T record) throws DatabaseError;
 
     /**
+     * Writes only the given fields of an entity, whatever the other fields hold in memory. The modification date is written, too, and
+     * a version column is counted up without being checked: the fields are changed on purpose, but a full update from a copy that
+     * was loaded before must not undo them.
+     * @param conn the database connection
+     * @param record the entity
+     * @param fields the names of the fields to write; each must have a column of its own, which neither the ID nor the version is
+     * @throws DatabaseError on database errors
+     * @throws IllegalArgumentException if there are no fields or one cannot be written on its own
+     */
+    void partialUpdate(@NotNull DatabaseConnection conn,
+                       @NotNull T record,
+                       @NotNull Collection<String> fields) throws DatabaseError;
+
+    /**
      * Deletes an entity.
      * @param conn the database connection
      * @param record the entity

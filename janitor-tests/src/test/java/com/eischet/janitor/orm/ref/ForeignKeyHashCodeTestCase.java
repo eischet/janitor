@@ -18,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -132,6 +133,11 @@ public class ForeignKeyHashCodeTestCase extends JanitorTest {
 
         @Override
         public void update(@NotNull final DatabaseConnection conn, @NotNull final TestEntity record) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void partialUpdate(@NotNull final DatabaseConnection conn, @NotNull final TestEntity record, @NotNull final Collection<String> fields) {
             throw new UnsupportedOperationException();
         }
 

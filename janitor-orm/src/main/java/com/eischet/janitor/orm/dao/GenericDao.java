@@ -403,7 +403,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
         addChangeListener((type, entity) -> {
             switch (type) {
                 case INSERT, UPDATE -> cache.put(copyForCache(entity));
-                case DELETE -> cache.invalidateById(entity.getId());
+                case PARTIAL_UPDATE, DELETE -> cache.invalidateById(entity.getId());
             }
         });
     }
@@ -1268,6 +1268,100 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
             });
         }
         entityChangeListeners.fire(listener -> listener.onChange(EntityChangeListener.Type.UPDATE, record));
+    }
+
+    @Override
+    public void partialUpdate(final @NotNull DatabaseConnection conn, final @NotNull T record, final @NotNull Collection<String> fields) throws DatabaseError {
+        refuseNullRow(record, "partialUpdate");
+        final List<String> writing = columnsForPartialUpdate(fields);
+        touchModifiedDate(record);
+        final StatementCreator creator = new StatementCreator(getDialect());
+        final UpdateStatement statement = UpdateStatement.of(versionColumn == null
+                ? creator.createUpdateStatement(tableName, writing, idColumn)
+                : creator.createUpdateStatement(tableName, writing, versionColumn, idColumn));
+        if (verbose) {
+            log.info("{}::partialUpdate() of id {}, running {} on columns {}", className, record.getId(), statement, writing);
+        }
+        final int rows = conn.update(statement, ps -> {
+            writeAllColumns(conn, record, writing, ps);
+            ps.addLong(record.getId());
+        });
+        if (rows > 0 && versionColumn != null && record instanceof Versioned versioned) {
+            // if nobody else wrote the row meanwhile, the entity has its version again; otherwise a later full update fails, as it should
+            versioned.setVersion(versioned.getVersion() + 1);
+        }
+        entityChangeListeners.fire(listener -> listener.onChange(EntityChangeListener.Type.PARTIAL_UPDATE, record));
+    }
+
+    /**
+     * The columns that {@link #partialUpdate} writes for the given fields: theirs, and the modification date if the entity has one.
+     *
+     * @throws IllegalArgumentException if there are no fields, or a field has no column of its own, or it is the ID or the version
+     */
+    private @NotNull List<String> columnsForPartialUpdate(final @NotNull Collection<String> fields) throws IllegalArgumentException {
+        if (fields.isEmpty()) {
+            throw new IllegalArgumentException(className + ": partialUpdate needs at least one field");
+        }
+        final Set<String> writing = new LinkedHashSet<>();
+        for (final String field : fields) {
+            final @Nullable String column = columnForField.get(field);
+            if (column == null) {
+                throw new IllegalArgumentException(className + "." + field + " has no column of its own and cannot be written by partialUpdate");
+            }
+            if (column.equals(idColumn) || column.equals(versionColumn)) {
+                throw new IllegalArgumentException(className + "." + field + " is maintained by the database layer and cannot be written by partialUpdate");
+            }
+            writing.add(column);
+        }
+        final @Nullable String modifiedColumn = entityDispatchTable.getMetaData(JanitorOrm.MetaData.MODIFIED_FIELD);
+        if (hasModifiedColumn && modifiedColumn != null && mappingForColumn.containsKey(modifiedColumn)) {
+            writing.add(modifiedColumn);
+        }
+        return List.copyOf(writing);
+    }
+
+    /**
+     * True if {@link #partialUpdate} can write the field: it has a column of its own, and it is neither the ID nor the version. Lets a
+     * subclass add fields that its own updates always write, e.g. who changed the record, where the entity has them.
+     *
+     * @param field the name of the field
+     * @return true if the field can be written on its own
+     */
+    protected final boolean canWriteOnItsOwn(final @NotNull String field) {
+        final @Nullable String column = columnForField.get(field);
+        return column != null && !column.equals(idColumn) && !column.equals(versionColumn);
+    }
+
+    /**
+     * Script support for a {@code partialUpdate} method of the entities: takes the values either as keyword arguments,
+     * {@code record.partialUpdate(contents = "...")}, or as a single map, {@code record.partialUpdate({contents: "..."})}, checks that
+     * every field can be written on its own, and only then sets the values on the entity. Writing is left to the caller, who knows the
+     * transaction and what else its updates do, e.g. setting who changed the record.
+     *
+     * @param process the running script
+     * @param record the entity
+     * @param args the arguments of the script call
+     * @return the names of the fields, for {@link #partialUpdate}
+     * @throws JanitorRuntimeException if the arguments are neither keyword arguments nor a single map, or a field cannot be written
+     */
+    public @NotNull List<String> applyPartialUpdateArguments(final @NotNull JanitorScriptProcess process,
+                                                             final @NotNull T record,
+                                                             final @NotNull JCallArgs args) throws JanitorRuntimeException {
+        final JMap values;
+        if (args.hasNamed()) {
+            args.require(0);
+            values = args.asKwargs(null);
+        } else {
+            values = args.require(1).getRequired(0, JMap.class);
+        }
+        final List<String> fields = values.keySet().stream().map(JanitorObject::janitorToString).toList();
+        try {
+            columnsForPartialUpdate(fields);
+        } catch (IllegalArgumentException e) {
+            throw new JanitorArgumentException(process, e.getMessage());
+        }
+        values.applyTo(process, record);
+        return fields;
     }
 
     /**

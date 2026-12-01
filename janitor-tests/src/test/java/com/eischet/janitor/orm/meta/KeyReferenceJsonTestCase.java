@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -114,6 +115,7 @@ public class KeyReferenceJsonTestCase extends JanitorTest {
         @Override public int countByFilter(@NotNull final DatabaseConnection conn, @Nullable final FilterExpression filterExpression) { throw new UnsupportedOperationException(); }
         @Override public void insert(@NotNull final DatabaseConnection conn, @NotNull final Target record) { throw new UnsupportedOperationException(); }
         @Override public void update(@NotNull final DatabaseConnection conn, @NotNull final Target record) { throw new UnsupportedOperationException(); }
+        @Override public void partialUpdate(@NotNull final DatabaseConnection conn, @NotNull final Target record, @NotNull final Collection<String> fields) { throw new UnsupportedOperationException(); }
         @Override public void delete(@NotNull final DatabaseConnection conn, @NotNull final Target record) { throw new UnsupportedOperationException(); }
         @Override public @NotNull List<Target> findByAssociation(@NotNull final DatabaseConnection conn, final String foreignKeyColumn, final long foreignKeyValue) { throw new UnsupportedOperationException(); }
         @Override public @NotNull List<Target> lazyLoadByAssociation(final String foreignKeyColumn, final OrmEntity parentEntity) { throw new UnsupportedOperationException(); }
