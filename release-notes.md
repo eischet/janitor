@@ -1,9 +1,4 @@
-# 0.9.81 (in progress)
-
-- `JanitorUnitTestLogging.setup()` replaces the console handler of an earlier call instead of adding another one, so
-  test logs print each record once instead of once per test class run before.
-
-# 0.9.80, 2026-12-01 (internal release only)
+# 0.9.81, 2026-12-01 (internal release only)
 
 - Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);
   they ended the script instead. Broken since 0.9.64, when `finally` was made to run on `return`, `break` and `continue`.
@@ -12,6 +7,9 @@
   undoing the change. Change listeners get the new type `PARTIAL_UPDATE`, which makes a cache drop the entity.
   `GenericDao.applyPartialUpdateArguments` lets hosts offer `entity.partialUpdate(field = value, ...)` or
   `entity.partialUpdate({field: value})` to scripts.
+- `JanitorUnitTestLogging.setup()` replaces the console handler of an earlier call instead of adding another one, so
+  test logs print each record once instead of once per test class run before.
+- clean up a bit of a mess that claude code left behind in 0.9.80
 
 # 0.9.79, 2026-11-30 (internal release only)
 
