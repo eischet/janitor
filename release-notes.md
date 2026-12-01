@@ -1,4 +1,4 @@
-# 0.9.80 (in progress)
+# 0.9.80, 2026-12-01 (internal release only)
 
 - Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);
   they ended the script instead. Broken since 0.9.64, when `finally` was made to run on `return`, `break` and `continue`.
