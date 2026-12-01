@@ -325,7 +325,7 @@ public class MsGraphModuleIT extends JanitorTest {
     /**
      * Hands out a fixed token, so the tests do not need Entra ID.
      */
-    private static final class FixedToken implements TokenCredential {
+    private static class FixedToken implements TokenCredential {
         @Override
         public Mono<AccessToken> getToken(final TokenRequestContext request) {
             return Mono.just(new AccessToken("test-token", OffsetDateTime.now().plusHours(1)));

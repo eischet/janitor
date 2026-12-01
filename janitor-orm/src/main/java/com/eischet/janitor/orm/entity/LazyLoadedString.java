@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  * field that's never read stays unread, but one that's about to be written back gets loaded first, same as
  * it would without laziness, just deferred to write time instead of read time.
  */
-public final class LazyLoadedString {
+public class LazyLoadedString {
 
     private final Supplier<GenericDao<?, ?>> daoSupplier;
     private final LongSupplier idSupplier;

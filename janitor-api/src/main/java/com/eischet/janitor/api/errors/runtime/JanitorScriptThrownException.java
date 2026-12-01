@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>If you want to supply an Exception constructor to a script, use JanitorRuntimeException subclasses instead.
  * This class has been made 'final' to remind you of this.</p>
  */
-public final class JanitorScriptThrownException extends JanitorRuntimeException implements JanitorObject {
+public class JanitorScriptThrownException extends JanitorRuntimeException implements JanitorObject {
     private final @NotNull JanitorObject scriptMessage;
 
     public JanitorScriptThrownException(final @NotNull JanitorScriptProcess process, final @NotNull JanitorObject message) {

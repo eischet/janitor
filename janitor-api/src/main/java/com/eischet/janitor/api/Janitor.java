@@ -49,7 +49,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  * <li>Compile scripts into executable code.</li>
  * </ul>
  */
-public final class Janitor {
+public class Janitor {
 
     /**
      * 'null' in the Janitor language, designed to act just like null in Java and JavaScript, among others.
@@ -963,7 +963,7 @@ public final class Janitor {
      * Nested namespace class for script meta-data, which is available with Dispatcher instances, which help
      * bridging between Janitor code and Java code.
      */
-    public static final class MetaData {
+    public static class MetaData {
 
         /**
          * This optional meta-data annotation can be used to tell host code (= Java) what a property's type is supposed to be.
@@ -1084,7 +1084,7 @@ public final class Janitor {
     }
 
     /** Namespace class for the semantics of the language's basic operations, e.g. equality of values. */
-    public static final class Semantics {
+    public static class Semantics {
         /**
          * Check two objects for equality.
          *

@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Shared helper for spinning up an isolated, in-memory H2 database per test.
  */
-public final class TestDb {
+public class TestDb {
 
     private static final AtomicInteger counter = new AtomicInteger();
 

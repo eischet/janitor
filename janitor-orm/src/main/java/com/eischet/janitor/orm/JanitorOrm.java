@@ -17,7 +17,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /** Namespace for the ORM support: it holds the meta-data keys that describe how entities map to database tables and columns. */
-public final class JanitorOrm {
+public class JanitorOrm {
 
 
     /** The meta-data keys used by the ORM, which are attached to dispatch tables and their properties. */
@@ -167,7 +167,7 @@ public final class JanitorOrm {
     }
 
     /** Reserved for a fluent configuration API; it has no functionality yet. */
-    public static final class Builder {
+    public static class Builder {
 
 
     }

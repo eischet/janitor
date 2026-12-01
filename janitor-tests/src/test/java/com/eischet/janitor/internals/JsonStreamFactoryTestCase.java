@@ -45,7 +45,7 @@ public class JsonStreamFactoryTestCase extends JanitorTest {
     }
 
     /** Delegates to the native implementation and counts the streams it creates. */
-    private static final class CountingStreams implements JsonStreamFactory {
+    private static class CountingStreams implements JsonStreamFactory {
         private final JsonStreamFactory delegate = new NativeJsonStreams();
         private final AtomicInteger streams = new AtomicInteger();
 

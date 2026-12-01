@@ -231,7 +231,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     }
 
     /** A reader that returns one character at a time, so that every token crosses buffer boundaries. */
-    private static final class TrickleReader extends StringReader {
+    private static class TrickleReader extends StringReader {
         TrickleReader(final String s) {
             super(s);
         }

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /** The Janitor {@code null} value. There is only one instance of it, {@link #NULL}. */
-public final class JNull implements JanitorObject, JsonExportablePrimitive {
+public class JNull implements JanitorObject, JsonExportablePrimitive {
     public static final JNull NULL = new JNull();
 
     @Override

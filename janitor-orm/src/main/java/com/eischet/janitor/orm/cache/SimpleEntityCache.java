@@ -28,7 +28,7 @@ import java.util.function.Consumer;
  *
  * @param <T> the cached entity type
  */
-public final class SimpleEntityCache<T extends OrmEntity> implements EntityCache<T> {
+public class SimpleEntityCache<T extends OrmEntity> implements EntityCache<T> {
 
     private final long ttlNanos;
     private final int maxSize;
@@ -165,7 +165,7 @@ public final class SimpleEntityCache<T extends OrmEntity> implements EntityCache
         }
     }
 
-    private static final class CacheEntry<T> {
+    private static class CacheEntry<T> {
         private final T value;
         private final String key;
         private final long expiresAtNanos;

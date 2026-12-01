@@ -167,7 +167,7 @@ public interface OrmPropertyHandle<T, V> extends PropertyHandle<T, V> {
     /**
      * Delegates to the plain handle; metadata lives in the dispatch table, so there is no state to keep in sync.
      */
-    final class DefaultOrmPropertyHandle<T, V> implements OrmPropertyHandle<T, V> {
+    class DefaultOrmPropertyHandle<T, V> implements OrmPropertyHandle<T, V> {
         private final PropertyHandle<T, V> delegate;
 
         private DefaultOrmPropertyHandle(final PropertyHandle<T, V> delegate) {

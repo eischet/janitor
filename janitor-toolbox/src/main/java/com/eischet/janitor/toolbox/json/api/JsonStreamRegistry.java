@@ -11,13 +11,13 @@ import java.util.ServiceLoader;
 import java.util.stream.Collectors;
 
 /** Discovers the {@link JsonStreamFactory} implementations once and chooses the default. */
-final class JsonStreamRegistry {
+class JsonStreamRegistry {
 
     private JsonStreamRegistry() {
     }
 
     /** Lazily initialized, so that the class path is only scanned when JSON is actually used. */
-    private static final class Holder {
+    private static class Holder {
         static final List<JsonStreamFactory> AVAILABLE = ServiceLoader.load(JsonStreamFactory.class).stream()
                 .map(ServiceLoader.Provider::get)
                 .sorted(Comparator.comparingInt(JsonStreamFactory::priority).reversed().thenComparing(JsonStreamFactory::name))

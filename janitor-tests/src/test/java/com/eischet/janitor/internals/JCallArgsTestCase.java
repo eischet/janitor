@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public class JCallArgsTestCase extends JanitorTest {
 
-    private static final class Probe extends JanitorComposed<Probe> {
+    private static class Probe extends JanitorComposed<Probe> {
         public static final DispatchTable<Probe> DISPATCH = new DispatchTable<>(null);
 
         static {

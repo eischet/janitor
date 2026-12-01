@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * number of columns and condition), and the values are labeled with the column they belong to wherever the statement tells it. The full
  * statement and all arguments are still available from the error itself.
  */
-final class StatementErrorFormat {
+class StatementErrorFormat {
 
     /** Longer statements, that cannot be shortened by their structure, are cut off. */
     static final int MAX_STATEMENT_LENGTH = 300;

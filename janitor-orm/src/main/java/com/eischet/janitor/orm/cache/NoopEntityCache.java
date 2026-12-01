@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
  * The default {@link EntityCache}: stores nothing, always misses. Used by every DAO that doesn't
  * explicitly opt into caching via {@code enableCache(...)}.
  */
-final class NoopEntityCache<T extends OrmEntity> implements EntityCache<T> {
+class NoopEntityCache<T extends OrmEntity> implements EntityCache<T> {
 
     private static final NoopEntityCache<?> INSTANCE = new NoopEntityCache<>();
 

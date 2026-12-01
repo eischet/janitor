@@ -14,7 +14,7 @@ import java.io.Reader;
 import java.io.StringReader;
 
 /** Parses XML documents into {@link JElement} trees. DTDs and external entities are disabled for security. */
-public final class JanitorXmlParser {
+public class JanitorXmlParser {
 
     /**
      * Parses an XML document.

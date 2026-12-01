@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * Shared helpers for converting between Janitor script values and OpenPDF/LibrePDF types.
  */
-public final class PdfElements {
+public class PdfElements {
 
     private PdfElements() {
     }

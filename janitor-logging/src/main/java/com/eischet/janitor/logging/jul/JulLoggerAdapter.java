@@ -50,7 +50,7 @@ import java.util.logging.LogRecord;
  * @author Ceki G&uuml;lc&uuml;
  * @author Peter Royal
  */
-public final class JulLoggerAdapter extends LegacyAbstractLogger implements LocationAwareLogger, LoggingEventAware {
+public class JulLoggerAdapter extends LegacyAbstractLogger implements LocationAwareLogger, LoggingEventAware {
 
     private final MDCAdapter mdcAdapter;
     transient final java.util.logging.Logger logger;

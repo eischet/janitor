@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * all (tables without a key column) is written as its id, see {@link #keyOrIdOf(ForeignKey)}.
  * </p>
  */
-public final class ForeignKeys {
+public class ForeignKeys {
 
     private ForeignKeys() {
     }

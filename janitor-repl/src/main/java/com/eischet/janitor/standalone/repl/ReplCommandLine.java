@@ -14,7 +14,7 @@ import java.util.List;
  * JanitorInternalsModule), not to the launcher -- so a flag-looking string after the script file (e.g.
  * "janitor foo.janitor -v") is passed straight through to the script rather than being consumed here.
  */
-final class ReplCommandLine {
+class ReplCommandLine {
 
     private final boolean verbose;
     private final boolean plain;

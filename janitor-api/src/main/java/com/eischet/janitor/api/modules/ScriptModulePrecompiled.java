@@ -51,7 +51,7 @@ public class ScriptModulePrecompiled extends JanitorModuleRegistration {
     /**
      * Holds the already-compiled script and does the per-import work of running it fresh.
      */
-    private static final class PrecompiledSupplier implements JanitorModuleSupplier {
+    private static class PrecompiledSupplier implements JanitorModuleSupplier {
         private final RunnableScript compiled;
         private final @Nullable Consumer<JanitorScriptProcess> bindings;
 

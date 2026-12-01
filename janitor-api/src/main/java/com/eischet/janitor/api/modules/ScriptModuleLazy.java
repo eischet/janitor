@@ -57,7 +57,7 @@ public class ScriptModuleLazy extends JanitorModuleRegistration {
      * actual per-import work of running it fresh. A dedicated class, rather than a lambda, because
      * the compiled script needs somewhere to be cached between calls.
      */
-    private static final class LazyCompilingSupplier implements JanitorModuleSupplier {
+    private static class LazyCompilingSupplier implements JanitorModuleSupplier {
         private final String qualifiedName;
         private final @Language("Janitor") String source;
         private final @Nullable Consumer<JanitorScriptProcess> bindings;
