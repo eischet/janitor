@@ -12,7 +12,7 @@ import java.util.List;
  * The links that the records of a join table offer, the value of {@link RestMetaData#LINKS}: one {@link RestLink} for each direction in which
  * the join table is exposed. (Meta-data keys cannot be declared for a generic list type, so this is a small class of its own.)
  */
-public final class RestLinks {
+public class RestLinks {
 
     private final @NotNull List<RestLink> links;
 

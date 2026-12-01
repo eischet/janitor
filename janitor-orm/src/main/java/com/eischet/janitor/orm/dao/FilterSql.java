@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * The parts of turning a {@link FilterExpression} into SQL that entity DAOs ({@link GenericDao}) and join DAOs ({@link JoinDao}) share:
  * the condition for one column, the special handling of references to nothing, and the sub-query for a path through a reference.
  */
-final class FilterSql {
+class FilterSql {
 
     /**
      * Matches anything that is not a field, or a path through references like "product.shortCode".

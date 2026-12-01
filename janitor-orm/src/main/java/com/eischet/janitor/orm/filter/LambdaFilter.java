@@ -56,7 +56,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  * Note that the query follows the rules of SQL for null: e.g. {@code item.code != "FOO"} does not find items without a code.
  * </p>
  */
-public final class LambdaFilter {
+public class LambdaFilter {
 
     private final JanitorScriptProcess process;
     private final JInspectableFunction function;

@@ -37,7 +37,7 @@ public class ArticleCacheMetricsTestCase extends JanitorTest {
     /**
      * Counts what a DAO reports.
      */
-    static final class CountingMetrics implements DaoMetrics {
+    static class CountingMetrics implements DaoMetrics {
         final AtomicInteger hits = new AtomicInteger();
         final AtomicInteger misses = new AtomicInteger();
         final List<Long> loads = new ArrayList<>();
@@ -67,7 +67,7 @@ public class ArticleCacheMetricsTestCase extends JanitorTest {
     /**
      * The example DAO with a cache of two entries.
      */
-    static final class CachedArticleDao extends ArticleDao {
+    static class CachedArticleDao extends ArticleDao {
         CachedArticleDao(final ExampleDaoCollection collection) {
             super(collection);
             enableCache(new SimpleEntityCache<>(Duration.ofMinutes(5), 2));

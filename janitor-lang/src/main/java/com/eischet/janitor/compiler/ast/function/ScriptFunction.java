@@ -141,7 +141,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
      * instance, so closures created at different times (e.g. by separate calls to an outer function)
      * no longer alias each other's captured scope.
      */
-    public final class Closure implements JanitorObject, JInspectableFunction {
+    public class Closure implements JanitorObject, JInspectableFunction {
 
         private final Scope closureScope;
 

@@ -69,7 +69,7 @@ public class OrmRestServletTestCase extends JanitorTest {
 
     // --- stubs for the servlet API ---
 
-    private static final class Call {
+    private static class Call {
         final Map<String, String> requestHeaders = new HashMap<>();
         final Map<String, String[]> parameters = new HashMap<>();
         String method = "GET";

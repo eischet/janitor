@@ -17,7 +17,7 @@ import java.util.Map;
  * Small helpers for building JSON documents (the API description) as trees of {@link Map}, {@link List}, {@link String}, {@link Number},
  * {@link Boolean} and {@code null}, and for writing such trees.
  */
-final class JsonTree {
+class JsonTree {
 
     private JsonTree() {
     }

@@ -18,7 +18,7 @@ import static com.eischet.janitor.orm.filter.FilterOperator.LT;
 /**
  * Turns a condition on the date of a date-time field into a range of times, see {@link FilterRewrite#dateOf}.
  */
-final class DateRange {
+class DateRange {
 
     private DateRange() {
     }

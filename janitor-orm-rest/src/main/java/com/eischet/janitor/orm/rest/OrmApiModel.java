@@ -34,7 +34,7 @@ import java.util.Set;
  * backed by a database column, are not {@link RestMetaData#HIDDEN} and exist in the schema version of the collection.
  * </p>
  */
-public final class OrmApiModel {
+public class OrmApiModel {
 
     /** The largest page size, unless an entity says otherwise with {@link RestMetaData#MAX_PAGE_SIZE}. */
     public static final int DEFAULT_MAX_PAGE_SIZE = 500;

@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  * other than equality that ignore case have no form in code; they are written as exact comparisons.
  * </p>
  */
-public final class FilterExpressionCode {
+public class FilterExpressionCode {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH:mm:ss");

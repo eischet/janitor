@@ -38,7 +38,7 @@ public class SignatureTestCase extends JanitorTest {
             .options("format")
             .help("Joins things.");
 
-    private static final class Probe extends JanitorComposed<Probe> {
+    private static class Probe extends JanitorComposed<Probe> {
         public static final DispatchTable<Probe> DISPATCH = new DispatchTable<>();
         private int calls = 0;
 

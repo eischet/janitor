@@ -382,7 +382,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     }
 
     /** A number type that Gson does not know, so its toString() is checked. */
-    private static final class OddNumber extends Number {
+    private static class OddNumber extends Number {
         private final String text;
 
         private OddNumber(final String text) {

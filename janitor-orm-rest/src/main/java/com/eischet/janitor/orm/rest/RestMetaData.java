@@ -6,7 +6,7 @@ package com.eischet.janitor.orm.rest;
 import com.eischet.janitor.api.metadata.MetaDataKey;
 
 /** The meta-data keys that control how entities and their properties show up in the REST API. */
-public final class RestMetaData {
+public class RestMetaData {
 
     private RestMetaData() {
     }

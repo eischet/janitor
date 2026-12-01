@@ -31,7 +31,7 @@ public class ForeignKeyCachedTargetTestCase extends JanitorTest {
     /**
      * The example DAO with a cache.
      */
-    static final class CachedArticleDao extends ArticleDao {
+    static class CachedArticleDao extends ArticleDao {
         CachedArticleDao(final ExampleDaoCollection collection) {
             super(collection);
             enableCache(new SimpleEntityCache<>(Duration.ofMinutes(5), 100));

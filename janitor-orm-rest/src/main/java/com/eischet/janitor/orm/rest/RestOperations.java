@@ -13,7 +13,7 @@ import java.util.Set;
  * An immutable set of {@link RestOperation}s: the value of {@link RestMetaData#OPERATIONS}. (Meta-data keys cannot be declared for a generic
  * set type, so this is a small class of its own.)
  */
-public final class RestOperations {
+public class RestOperations {
 
     /** The operations that every entity offers unless it says otherwise: listing, searching and getting. */
     public static final RestOperations READ_ONLY = of(RestOperation.LIST, RestOperation.SEARCH, RestOperation.GET);

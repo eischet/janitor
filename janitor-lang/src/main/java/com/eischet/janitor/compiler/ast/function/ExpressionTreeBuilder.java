@@ -29,7 +29,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  * Converts the AST of a function's return expression into the public {@link ExpressionNode} tree, remembering which
  * AST expression each node came from, so that parts of the tree can be evaluated later.
  */
-public final class ExpressionTreeBuilder {
+public class ExpressionTreeBuilder {
 
     /**
      * The result of a conversion.

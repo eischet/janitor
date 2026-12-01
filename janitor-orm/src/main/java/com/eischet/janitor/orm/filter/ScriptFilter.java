@@ -30,7 +30,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  * They may use pseudo fields (see {@link FilterRewrite}), e.g. {@code {field: "open", operator: "eq", valueBoolean: true}}; the DAO
  * rewrites them when it builds the query.
  */
-public final class ScriptFilter {
+public class ScriptFilter {
 
     private ScriptFilter() {
     }

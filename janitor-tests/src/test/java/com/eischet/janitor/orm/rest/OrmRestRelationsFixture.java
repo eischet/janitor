@@ -33,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
  * their own path {@code /memberships}.
  * </p>
  */
-public final class OrmRestRelationsFixture {
+public class OrmRestRelationsFixture {
 
     private OrmRestRelationsFixture() {
     }

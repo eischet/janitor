@@ -26,7 +26,7 @@ import java.util.Map;
  * ask by the start offset of a token, e.g. of the first token of a statement, a map key or a parameter.
  * </p>
  */
-public final class DocComments {
+public class DocComments {
 
     private static final DocComments NONE = new DocComments(Map.of(), null);
 

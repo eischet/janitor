@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * become methods with their parameter names, its values properties with the type of what they hold; private names
  * ({@link ScriptModule#isExported}) are left out. Only for tools; the dispatcher dispatches nothing.
  */
-public final class ScopeDescription {
+public class ScopeDescription {
 
     private ScopeDescription() {
     }

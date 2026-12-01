@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Helpers for modules that accept credentials by name.
  */
-public final class JanitorCredentials {
+public class JanitorCredentials {
 
     private JanitorCredentials() {
     }

@@ -16,7 +16,7 @@ import java.util.List;
  * Finds brackets that are not closed, or closed by the wrong one. The parser only notices them where it cannot go on, often lines
  * later and with a message about something else; this names the bracket. Brackets in strings, regexes and comments do not count.
  */
-final class BracketCheck {
+class BracketCheck {
 
     private BracketCheck() {
     }

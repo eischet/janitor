@@ -35,7 +35,7 @@ import java.util.function.Function;
  *
  * @param <C> the context the values are computed from
  */
-public final class ScriptBindings<C> {
+public class ScriptBindings<C> {
 
     /**
      * A declared global variable.

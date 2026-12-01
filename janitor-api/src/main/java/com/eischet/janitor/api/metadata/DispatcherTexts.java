@@ -18,7 +18,7 @@ import java.util.Locale;
  * plain {@link Janitor.MetaData#HELP} text.
  * </p>
  */
-public final class DispatcherTexts {
+public class DispatcherTexts {
 
     /**
      * The suffix of the title's translation key.

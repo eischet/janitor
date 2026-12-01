@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * Lists the members of a dispatcher with what their HELP texts say, for documentation and editors.
  */
-public final class DispatcherMembers {
+public class DispatcherMembers {
 
     private DispatcherMembers() {
     }

@@ -24,7 +24,7 @@ import java.util.Properties;
  * reference describes, and {@code files} lists the file names in reading order, separated by commas.
  * </p>
  */
-public final class JanitorDocs {
+public class JanitorDocs {
 
     /** The class path directory of the reference, without a leading slash. */
     public static final String RESOURCE_PATH = "META-INF/janitor/docs/";

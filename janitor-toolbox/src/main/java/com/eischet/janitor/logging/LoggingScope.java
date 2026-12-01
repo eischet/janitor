@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * around the job it starts. A scope must be closed in the thread that opened it.
  * </p>
  */
-public final class LoggingScope implements AutoCloseable {
+public class LoggingScope implements AutoCloseable {
 
     private final @Nullable String previousApp;
     private final @Nullable String previousUser;

@@ -23,7 +23,7 @@ import java.util.Map;
  * declarations, assignments to a name or a member path, the keys of map literals and the parameters of functions and
  * lambdas. Scopes are not told apart; a later definition of the same name adds to an earlier one.
  */
-final class ScriptDocs {
+class ScriptDocs {
 
     private final List<Token> tokens;
     private final DocComments docComments;

@@ -84,7 +84,7 @@ import java.util.Set;
  * lists. All properties of the API are always written, so the output matches the schema of the API description.
  * </p>
  */
-public final class OrmRestHandler<U> {
+public class OrmRestHandler<U> {
 
     private static final JanitorLogger log = JanitorLogger.getLogger(OrmRestHandler.class);
 
@@ -1524,7 +1524,7 @@ public final class OrmRestHandler<U> {
      * A {@link RestException} that is thrown inside a database transaction: as a {@link DatabaseError}, it makes the transaction roll back, and it
      * is turned into the problem response outside of it.
      */
-    private static final class Rollback extends DatabaseError {
+    private static class Rollback extends DatabaseError {
         private final RestException problem;
 
         Rollback(final RestException problem) {
@@ -1534,7 +1534,7 @@ public final class OrmRestHandler<U> {
     }
 
     /** A problem that is the caller's to fix, or simply the answer: it ends the request with its status. */
-    private static final class RestException extends RuntimeException {
+    private static class RestException extends RuntimeException {
         private final int status;
         private final Map<String, String> headers;
 

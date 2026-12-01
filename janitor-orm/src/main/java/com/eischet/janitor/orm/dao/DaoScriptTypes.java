@@ -15,7 +15,7 @@ import static com.eischet.janitor.api.metadata.ScriptType.*;
  * {@link com.eischet.janitor.api.Janitor.MetaData#PARAMETERS}. {@link ScriptType#ENTITY} stands for the entities of the DAO
  * (see {@link GenericDao#dispatcherFor(com.eischet.janitor.api.types.dispatch.Dispatcher, com.eischet.janitor.api.types.dispatch.Dispatcher)}).
  */
-final class DaoScriptTypes {
+class DaoScriptTypes {
 
     /** A list of entities. */
     static final ScriptType ENTITIES = listOf(ENTITY);

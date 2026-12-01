@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *         .add("section", FilterRewrite.alias("department.section"));
  * }</pre>
  */
-public final class FilterFields {
+public class FilterFields {
 
     private final GenericDispatchTable<?> owner;
     private final @Nullable FilterFields inherited;

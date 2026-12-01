@@ -186,7 +186,7 @@ public class OrmRestServlet<U> extends HttpServlet {
         }
     }
 
-    private static final class BodyTooLarge extends Exception {
+    private static class BodyTooLarge extends Exception {
         BodyTooLarge() {
             super("body too large", null, false, false);
         }

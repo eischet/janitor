@@ -63,7 +63,7 @@ import java.util.stream.Stream;
  * </pre>
  * A file that starts with {@link #GENERATED_FILE_MARKER} is generated as a whole.
  */
-public final class ReferenceGenerator {
+public class ReferenceGenerator {
 
     /** First line of a file that is generated as a whole. */
     public static final String GENERATED_FILE_MARKER = "<!-- generated file: do not edit, see README.md -->";

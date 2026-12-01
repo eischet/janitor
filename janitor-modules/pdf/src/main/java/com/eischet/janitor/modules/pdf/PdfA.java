@@ -26,7 +26,7 @@ import java.util.Locale;
  * PDF/A support shared by Writer.setPdfA and concat: OpenPDF sets the PDF version and checks fonts and colors itself,
  * but it neither adds an output intent nor the XMP metadata, so this class does both.
  */
-final class PdfA {
+class PdfA {
 
     private PdfA() {
     }

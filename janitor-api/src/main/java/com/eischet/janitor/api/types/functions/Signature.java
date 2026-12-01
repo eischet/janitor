@@ -32,7 +32,7 @@ import java.util.List;
  *
  * Signatures are immutable and meant to be kept in static fields; building one needs no running environment.
  */
-public final class Signature {
+public class Signature {
 
     private final String name;
     private final ParameterLayout layout;
@@ -174,7 +174,7 @@ public final class Signature {
      * Collects the parts of a signature. Parameters are added in their order: required ones, optional ones, then at most one
      * {@code *rest} and one {@code **options}.
      */
-    public static final class Builder {
+    public static class Builder {
         private final String name;
         private final List<String> names = new ArrayList<>();
         private final List<ParameterKind> kinds = new ArrayList<>();

@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
  * Where janitor-orm reports cache metrics: a process-wide {@link DaoMetricsProvider}, {@link DaoMetrics#NOOP} for every DAO until the host
  * installs one. Install it at startup, before DAOs are used; a DAO asks once and keeps what it got.
  */
-public final class OrmMetrics {
+public class OrmMetrics {
 
     private static volatile DaoMetricsProvider provider = dao -> DaoMetrics.NOOP;
 

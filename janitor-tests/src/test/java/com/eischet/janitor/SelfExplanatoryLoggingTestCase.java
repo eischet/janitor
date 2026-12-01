@@ -25,7 +25,7 @@ class SelfExplanatoryLoggingTestCase {
     private final RecordingLogger recorder = new RecordingLogger();
     private final JanitorWrappingLogger log = new JanitorWrappingLogger(recorder, null);
 
-    private static final class RecordingLogger extends LegacyAbstractLogger {
+    private static class RecordingLogger extends LegacyAbstractLogger {
         Level level;
         String message;
         Throwable throwable;
@@ -68,7 +68,7 @@ class SelfExplanatoryLoggingTestCase {
         }
     }
 
-    private static final class Wrapper extends Exception implements SelfExplanatory {
+    private static class Wrapper extends Exception implements SelfExplanatory {
         Wrapper(final String message, final Throwable cause) {
             super(message, cause);
         }

@@ -12,7 +12,7 @@ import com.eischet.janitor.orm.meta.OrmPropertyHandle;
 import org.jetbrains.annotations.NotNull;
 
 /** Fluent helpers for setting the {@link RestMetaData} of entities and properties. */
-public final class RestOrm {
+public class RestOrm {
 
     private RestOrm() {
     }

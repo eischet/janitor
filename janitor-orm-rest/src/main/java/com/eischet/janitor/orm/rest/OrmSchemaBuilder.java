@@ -17,7 +17,7 @@ import java.util.Map;
  * The schemas are plain trees of maps and lists, so that the OpenAPI emitter can embed them. See {@link #toJson(Map)} for the text.
  * </p>
  */
-public final class OrmSchemaBuilder {
+public class OrmSchemaBuilder {
 
     private OrmSchemaBuilder() {
     }
@@ -99,7 +99,7 @@ public final class OrmSchemaBuilder {
     }
 
     /** Turns the JSON text of an example value into a value of the tree: only strings, numbers and booleans are supported. */
-    private static final class ExampleParser {
+    private static class ExampleParser {
         static Object parse(final String json) {
             final String text = json.trim();
             if (text.equals("true") || text.equals("false")) {

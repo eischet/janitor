@@ -33,7 +33,7 @@ import java.util.stream.Stream;
  *
  * @param <S> the collection
  */
-public final class DaoProperties<S extends OrmDaoCollection<S>> {
+public class DaoProperties<S extends OrmDaoCollection<S>> {
 
 
     private final DispatchTable<S> dispatch;

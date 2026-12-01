@@ -21,7 +21,7 @@ import java.util.Set;
  * parameters in their order, then each named argument goes to the parameter of that name; {@code *rest} gets the positional
  * arguments that are left, {@code **options} the named arguments that match no parameter.
  */
-public final class ParameterLayout {
+public class ParameterLayout {
 
     private final String[] names;
     private final ParameterKind[] kinds;

@@ -38,7 +38,7 @@ class LoggingContextTestCase {
     /**
      * Captures the context of the thread at the time of each call, like the JUL adapter does.
      */
-    private static final class ContextCapturingLogger extends LegacyAbstractLogger {
+    private static class ContextCapturingLogger extends LegacyAbstractLogger {
         ILoggingContext context;
 
         @Override

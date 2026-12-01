@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * definitions. Of the operations, only those that an entity offers (see {@link RestOperations}) are described: by default, listing,
  * searching and getting; creating, changing and deleting if the entity opted in.
  */
-public final class OpenApiEmitter {
+public class OpenApiEmitter {
 
     private static final String JSON = "application/json";
     private static final String PROBLEM_JSON = "application/problem+json";

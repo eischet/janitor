@@ -37,7 +37,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     private final JanitorCompletions suggestions = new JanitorCompletions(OutputCatchingTestRuntime.fresh());
 
     // a ticket and a registry that leads to it, like a collection of DAOs
-    private static final class Ticket extends JanitorComposed<Ticket> {
+    private static class Ticket extends JanitorComposed<Ticket> {
         public static final DispatchTable<Ticket> DISPATCH = new DispatchTable<>();
 
         static {
@@ -52,7 +52,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     }
 
     // like a DAO: the methods every DAO has, those of one DAO class, and the entities they hold
-    private static final class Tickets extends JanitorComposed<Tickets> {
+    private static class Tickets extends JanitorComposed<Tickets> {
         public static final DispatchTable<Tickets> COMMON = new DispatchTable<>();
         public static final DispatchTable<Tickets> OWN = new DispatchTable<>();
         public static final Dispatcher<?> TYPE;
@@ -76,7 +76,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     }
 
     // a message whose builder methods come from a parent table, as in a hierarchy of wrappers
-    private static final class Mail extends JanitorComposed<Mail> {
+    private static class Mail extends JanitorComposed<Mail> {
         public static final DispatchTable<Mail> BASE = new DispatchTable<>(true);
         public static final DispatchTable<Mail> OWN = new DispatchTable<>();
         public static final Dispatcher<?> TYPE;
@@ -96,7 +96,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
         }
     }
 
-    private static final class Registry extends JanitorComposed<Registry> {
+    private static class Registry extends JanitorComposed<Registry> {
         public static final DispatchTable<Registry> DISPATCH = new DispatchTable<>();
 
         static {

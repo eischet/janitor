@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * caller left out has its default value. Asking for a name that the signature does not declare is a programming error
  * ({@link IllegalArgumentException}); a value of the wrong type is the caller's ({@link JanitorArgumentException}).
  */
-public final class SignatureArguments {
+public class SignatureArguments {
 
     private final Signature signature;
     private final JanitorScriptProcess process;

@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Finds and parses the markdown files of the language reference in {@code docs/reference}. */
-final class ReferenceFiles {
+class ReferenceFiles {
 
     private static final Pattern FENCE = Pattern.compile("^```\\s*([\\w-]*)\\s*(.*)$");
     private static final Pattern EXPLICIT_ANCHOR = Pattern.compile("<a id=\"([^\"]+)\"></a>");

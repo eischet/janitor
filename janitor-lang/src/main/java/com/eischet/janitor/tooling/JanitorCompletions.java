@@ -53,7 +53,7 @@ import java.util.stream.Collectors;
  * Build one instance per environment and keep it: it reads the dispatchers once.
  * </p>
  */
-public final class JanitorCompletions {
+public class JanitorCompletions {
 
     private static final JanitorLogger log = JanitorLogger.getLogger(JanitorCompletions.class);
 
@@ -218,7 +218,7 @@ public final class JanitorCompletions {
      * knows {@code list[i]}, {@code get}, {@code filter} and the parameter of the functions of {@code filter} and {@code map}.
      * Everything else is unknown: then there is no type, never an error.
      */
-    private final class Inference {
+    private class Inference {
 
         private static final int MAX_DEPTH = 20;
 
