@@ -1,3 +1,8 @@
+# 0.9.81 (in progress)
+
+- `JanitorUnitTestLogging.setup()` replaces the console handler of an earlier call instead of adding another one, so
+  test logs print each record once instead of once per test class run before.
+
 # 0.9.80, 2026-12-01 (internal release only)
 
 - Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);

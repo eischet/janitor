@@ -23,23 +23,26 @@ public class JanitorUnitTestLogging {
         setup();
     }
 
-    /** Configures the root logger with a colored console handler. */
-    public static void setup() {
+    /**
+     * Configures the root logger with a colored console handler.
+     * Calling it again replaces the handler of the previous call, so that every record is still printed only once.
+     */
+    public static synchronized void setup() {
         // intentionally silent: System.out.println("CONFIGURING UNIT TEST LOGGING");
         final ErrorManager errorManager = new JanitorLoggingErrorManager();
         final ColoredConsoleFormatter formatter = new ColoredConsoleFormatter();
         final JanitorLoggingConsoleHandler consoleHandler = new JanitorLoggingConsoleHandler(System.out, formatter, errorManager);
         final Logger rootLogger = Logger.getLogger("");
-        rootLogger.addHandler(consoleHandler);
         rootLogger.setLevel(Level.WARNING);
         for (final Handler handler : rootLogger.getHandlers()) {
-            if (handler instanceof ConsoleHandler) {
+            if (handler instanceof ConsoleHandler || handler instanceof JanitorLoggingConsoleHandler) {
                 rootLogger.removeHandler(handler);
                 rootLogger.fine("remove handler: " + handler);
             } else {
                 rootLogger.fine("keep handler: " + handler);
             }
         }
+        rootLogger.addHandler(consoleHandler);
     }
 
 
