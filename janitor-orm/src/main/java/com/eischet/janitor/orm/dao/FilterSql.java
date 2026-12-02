@@ -110,7 +110,10 @@ class FilterSql {
             filterExpression = original;
         }
         final Prepper simpleEquality = prepperFor.apply(filterExpression, columnTypeHint);
-        final String left = foldColumn ? dialect.foldCase(quotedColumn) : quotedColumn;
+        // explicitly case-sensitive: databases whose collation ignores case need to be told
+        final boolean matchCase = Boolean.FALSE.equals(original.getIgnoreCase()) && (textMatch || original.isString());
+        final String column = matchCase ? dialect.matchCase(quotedColumn) : quotedColumn;
+        final String left = foldColumn ? dialect.foldCase(quotedColumn) : column;
         final String right = foldColumn ? dialect.foldCase("?") : "?";
         return switch (op) {
             case EQ -> {
@@ -139,19 +142,19 @@ class FilterSql {
             }
             case STARTSWITH -> {
                 prepperConsumer.accept(GenericDao.PREP_STARTS_WITH_STRING.getPrepper(filterExpression));
-                yield dialect.likeCondition(quotedColumn, false, foldColumn);
+                yield dialect.likeCondition(column, false, foldColumn);
             }
             case ENDSWITH -> {
                 prepperConsumer.accept(GenericDao.PREP_ENDS_WITH_STRING.getPrepper(filterExpression));
-                yield dialect.likeCondition(quotedColumn, false, foldColumn);
+                yield dialect.likeCondition(column, false, foldColumn);
             }
             case CONTAINS -> {
                 prepperConsumer.accept(GenericDao.PREP_CONTAINS_STRING.getPrepper(filterExpression));
-                yield dialect.likeCondition(quotedColumn, false, foldColumn);
+                yield dialect.likeCondition(column, false, foldColumn);
             }
             case DOESNOTCONTAIN -> {
                 prepperConsumer.accept(GenericDao.PREP_CONTAINS_STRING.getPrepper(filterExpression));
-                yield dialect.likeCondition(quotedColumn, true, foldColumn);
+                yield dialect.likeCondition(column, true, foldColumn);
             }
             case ISNULL -> quotedColumn + " is null";
             case ISNOTNULL -> quotedColumn + " is not null";

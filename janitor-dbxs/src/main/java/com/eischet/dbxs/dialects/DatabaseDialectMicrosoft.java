@@ -57,6 +57,15 @@ public class DatabaseDialectMicrosoft extends DatabaseDialectCommon {
         return expression;
     }
 
+    /**
+     * An explicit case-sensitive collation, which takes precedence over the collation of the column. Only used when a
+     * search asks for case-sensitive matching, as it keeps indexes from being used.
+     */
+    @Override
+    public @NotNull String matchCase(final @NotNull String expression) {
+        return expression + " collate Latin1_General_CS_AS";
+    }
+
     @Override
     public @NotNull String quoteColumn(final @NotNull String columnName) {
         if (columnName != null && KEYWORDS.contains(columnName.toLowerCase())) {

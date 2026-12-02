@@ -107,6 +107,15 @@ public interface DatabaseDialect {
     }
 
     /**
+     * Wraps an SQL expression so that comparisons on it respect case, for searches that ask for that explicitly.
+     * Most databases compare case-sensitively anyway and return the expression unchanged; MS SQL Server usually
+     * uses case-insensitive collations.
+     */
+    default @NotNull String matchCase(@NotNull String expression) {
+        return expression;
+    }
+
+    /**
      * Condition that is true for NULL and empty strings. Oracle stores '' as NULL, so it overrides this.
      */
     default @NotNull String isEmptyCondition(@NotNull String quotedColumn) {
