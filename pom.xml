@@ -38,6 +38,7 @@
         <deps.mcp>2.1.0</deps.mcp>
         <deps.jetty>12.1.15</deps.jetty>
         <deps.poi>6.0.0</deps.poi>
+        <deps.commonmark>0.33.0</deps.commonmark>
 
     </properties>
 
