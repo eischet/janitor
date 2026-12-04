@@ -1,3 +1,9 @@
+
+# 0.9.82, 2026-12-02 (internal release only)
+
+- orm: allow case sensitive searches
+- some dependency updates via depandabot
+
 # 0.9.81, 2026-12-01 (internal release only)
 
 - Fixed: `try`/`catch` caught no Java errors of host methods (e.g. a `NullPointerException` of a method on a host object);
