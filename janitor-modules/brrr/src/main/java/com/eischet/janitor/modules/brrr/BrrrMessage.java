@@ -69,6 +69,28 @@ public class BrrrMessage extends JanitorComposed<BrrrMessage> {
         if (url == null || url.isBlank()) {
             throw new JanitorArgumentException(process, "send() needs a target URL. Either pass the URL as a string or set the BRRR_URL environment variable.");
         }
+        return post(process, url, null);
+    }
+
+    /**
+     * Sends this message to a URL that holds a secret, e.g. one taken from credentials: errors do not show the URL.
+     * @param process the running script process
+     * @param url the URL of the Brrr webhook
+     * @param use what the URL came from, for error messages, e.g. "brrr.sendWithCredential: credentials PUSH"
+     * @return null
+     * @throws JanitorRuntimeException if the message cannot be sent
+     */
+    public JanitorObject sendToSecretUrl(final JanitorScriptProcess process, final @NotNull String url, final @NotNull String use) throws JanitorRuntimeException {
+        if (url.isBlank()) {
+            throw new JanitorArgumentException(process, use + " hold no URL");
+        }
+        return post(process, url, use);
+    }
+
+    /**
+     * @param secretUse null for a URL that errors may show, else what the secret URL came from, which errors name instead
+     */
+    private JanitorObject post(final JanitorScriptProcess process, final @NotNull String url, final @Nullable String secretUse) throws JanitorRuntimeException {
         if (DUMMY_URL_DISABLED.equals(url)) {
             process.warn("BrrrMessage.send() is 'disabled'. No message will be sent.");
             return Janitor.NULL;
@@ -79,6 +101,10 @@ public class BrrrMessage extends JanitorComposed<BrrrMessage> {
             client.cleanClose();
             return Janitor.NULL;
         } catch (JsonException | HttpException e) {
+            if (secretUse != null) {
+                // the exception names the URL, and with it the secret: leave it out
+                throw new JanitorNativeException(process, "error posting message (" + secretUse + "): " + e.getClass().getSimpleName(), null);
+            }
             throw new JanitorNativeException(process, "error posting message", e);
         }
     }

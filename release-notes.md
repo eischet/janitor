@@ -1,4 +1,9 @@
 
+# 0.9.83 (in progress)
+
+- brrr: `brrr.sendWithCredential(credential, message)` takes the webhook URL from the host's credentials (a token that
+  holds the whole URL), so scripts never see the secret in it; errors do not show the URL.
+
 # 0.9.82, 2026-12-02 (internal release only)
 
 - orm: allow case sensitive searches

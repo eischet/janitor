@@ -14,6 +14,7 @@ import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.docusign.DocusignModule;
 import com.eischet.janitor.env.JanitorDefaultEnvironment;
 import com.eischet.janitor.modules.httpclient.HttpClientModule;
+import com.eischet.janitor.modules.brrr.BrrrModule;
 import com.eischet.janitor.modules.mcp.McpModule;
 import com.eischet.janitor.modules.msgraph.MsGraphModule;
 import org.intellij.lang.annotations.Language;
@@ -50,7 +51,9 @@ public class CredentialsTestCase extends JanitorTest {
             "PW", new Password("PW", "user", "pw-secret"),
             "TOKEN", new Token("TOKEN", "token-secret"),
             "CLIENT", new Client("CLIENT", "client-id", "client-secret"),
-            "KEY", new Key("KEY", "integration-key", "user-id", "key-secret"));
+            "KEY", new Key("KEY", "integration-key", "user-id", "key-secret"),
+            "PUSH_OFF", new Token("PUSH_OFF", "disabled"),
+            "PUSH_DOWN", new Token("PUSH_DOWN", "http://127.0.0.1:1/token-secret"));
 
     private static Consumer<JanitorEnvironment> withCredentials(final boolean provider) {
         return env -> {
@@ -58,6 +61,7 @@ public class CredentialsTestCase extends JanitorTest {
             env.addModule(McpModule.REGISTRATION);
             env.addModule(MsGraphModule.REGISTRATION);
             env.addModule(DocusignModule.REGISTRATION);
+            env.addModule(BrrrModule.REGISTRATION);
             if (provider) {
                 ((JanitorDefaultEnvironment) env).setCredentialProvider((process, name) -> STORE.get(name));
             }
@@ -108,7 +112,26 @@ public class CredentialsTestCase extends JanitorTest {
                 docusign.Client().loginWithCredential("TOKEN", ["signature"]);
                 """, true);
         assertTrue(docusign.contains("docusign.loginWithCredential: credentials TOKEN hold a token"), docusign);
-        assertNoSecret(http + mcp + graph + docusign);
+        final String brrr = error("""
+                import brrr;
+                brrr.sendWithCredential("PW", "hello");
+                """, true);
+        assertTrue(brrr.contains("brrr.sendWithCredential: credentials PW hold a user name and password"), brrr);
+        assertNoSecret(http + mcp + graph + docusign + brrr);
+    }
+
+    @Test
+    void brrrTakesItsUrlFromATokenAndKeepsItOutOfErrors() throws Exception {
+        evaluate("""
+                import brrr;
+                brrr.sendWithCredential("PUSH_OFF", {"title": "Download", "message": "hello"});
+                """, withCredentials(true), null);
+        final String failed = error("""
+                import brrr;
+                brrr.sendWithCredential("PUSH_DOWN", "hello");
+                """, true);
+        assertTrue(failed.contains("brrr.sendWithCredential: credentials PUSH_DOWN"), failed);
+        assertNoSecret(failed);
     }
 
     @Test

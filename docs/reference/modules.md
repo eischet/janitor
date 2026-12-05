@@ -293,6 +293,7 @@ brrr.send({title: "Backup", message: "The nightly backup has finished."});
 | --- | --- | --- |
 | `Message(properties)` | method | Creates a new push notification message; an optional map argument is applied to its properties. |
 | `send(url, message)` | method | Sends a message, given as a Message, a map of its properties or a string with the text, and returns null; the URL is optional and defaults to the BRRR_URL environment variable. |
+| `sendWithCredential(credential, message)` | method | Like send, but takes the webhook URL from the host's credentials with that name, a token that holds the whole URL, so the script never sees the secret in it; errors do not show the URL. |
 <!-- generated:end -->
 
 <a id="module-files"></a>
