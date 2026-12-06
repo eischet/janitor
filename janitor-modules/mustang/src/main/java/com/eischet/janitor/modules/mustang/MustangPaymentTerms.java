@@ -19,6 +19,7 @@ public class MustangPaymentTerms extends JanitorWrapper<PaymentTerms> {
     public static final WrapperDispatchTable<PaymentTerms> DISPATCH = new WrapperDispatchTable<>(MustangPaymentTerms.class, MustangPaymentTerms::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "Payment terms as free text, optionally with a due date, e.g. a Skonto term next to a net-payment term. Created with mustang.PaymentTerms() and added to an invoice with addPaymentTerms(...).");
         DISPATCH.addBuilderMethod("setDescription", (self, process, args) -> self.janitorGetHostValue().setDescription(args.getRequiredStringValue(0)))
             .setMetaData(Janitor.MetaData.HELP, "setDescription(description): Sets the free-text description of the payment terms; returns the payment terms.");
         DISPATCH.addBuilderMethod("setDueDate", (self, process, args) ->

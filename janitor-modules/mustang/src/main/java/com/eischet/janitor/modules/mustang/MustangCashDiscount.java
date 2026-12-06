@@ -16,6 +16,7 @@ public class MustangCashDiscount extends JanitorWrapper<CashDiscount> {
     public static final WrapperDispatchTable<CashDiscount> DISPATCH = new WrapperDispatchTable<>(MustangCashDiscount.class, MustangCashDiscount::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "An early-payment discount (\"Skonto\"): a percentage off if the invoice is paid within a number of days. Created with mustang.CashDiscount() and added to an invoice with addCashDiscount(...).");
         DISPATCH.addBuilderMethod("setPercent", (self, process, args) -> self.janitorGetHostValue().setPercent(args.getRequiredJNumber(0).toBigDecimal()))
                 .setMetaData(Janitor.MetaData.HELP, "setPercent(percent): Sets the discount in percent. Returns this cash discount.");
         DISPATCH.addBuilderMethod("setDays", (self, process, args) -> self.janitorGetHostValue().setDays(args.getRequiredIntValue(0)))

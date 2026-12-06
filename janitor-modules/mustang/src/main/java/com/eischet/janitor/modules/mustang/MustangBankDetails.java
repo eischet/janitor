@@ -14,6 +14,7 @@ public class MustangBankDetails extends JanitorWrapper<BankDetails> {
     public static final WrapperDispatchTable<BankDetails> DISPATCH = new WrapperDispatchTable<>(MustangBankDetails.class, MustangBankDetails::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "The bank account of a trade party for credit transfers: IBAN, BIC, account holder and payment means code. Created with mustang.BankDetails() and added to the sender with addBankDetails(...).");
         DISPATCH.addBuilderMethod("setIban", (self, process, args) -> self.janitorGetHostValue().setIBAN(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setIban(iban): Sets the IBAN of the account. Returns these bank details.");
         DISPATCH.addBuilderMethod("setBic", (self, process, args) -> self.janitorGetHostValue().setBIC(args.getRequiredStringValue(0)))

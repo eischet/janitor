@@ -22,6 +22,7 @@ public class MustangTradeParty extends JanitorWrapper<TradeParty> {
     public static final WrapperDispatchTable<TradeParty> DISPATCH = new WrapperDispatchTable<>(MustangTradeParty.class, MustangTradeParty::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A party of an invoice, e.g. the sender (seller) or the recipient (buyer): name, address, tax IDs, contact, bank details and identifiers. Created with mustang.TradeParty().");
         DISPATCH.addBuilderMethod("setName", (self, process, args) ->
             self.janitorGetHostValue().setName(args.require(1).getRequiredStringValue(0)))
             .setMetaData(Janitor.MetaData.HELP, "setName(name): Sets the name of the trade party; returns the trade party.");

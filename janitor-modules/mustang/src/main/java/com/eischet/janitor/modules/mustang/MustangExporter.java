@@ -27,6 +27,7 @@ public class MustangExporter extends JanitorWrapper<IZUGFeRDExporter> {
     public static final WrapperDispatchTable<IZUGFeRDExporter> DISPATCH = new WrapperDispatchTable<>(MustangExporter.class, MustangExporter::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "Embeds the data of an Invoice into a PDF, which makes it a ZUGFeRD / Factur-X invoice: load(source) the PDF, setTransaction(invoice), then export(path) or toBinary(). Created with mustang.Exporter().");
         DISPATCH.addBuilderMethod("setProducer", (self, process, args) ->
             self.janitorGetHostValue().setProducer(args.require(1).getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setProducer(producer): Sets the producer in the PDF's metadata. Returns this exporter.");
@@ -102,14 +103,16 @@ public class MustangExporter extends JanitorWrapper<IZUGFeRDExporter> {
         DISPATCH.addBuilderMethod("disableAutoClose", (self, process, args) ->
             self.janitorGetHostValue().disableAutoClose(args.getRequiredBooleanValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "disableAutoClose(yes): If true, the PDF is not closed after export, so close() must be called. Returns this exporter.");
-        DISPATCH.addBuilderMethod("disableFacturX", (self, process, args) -> self.janitorGetHostValue().disableFacturX());
+        DISPATCH.addBuilderMethod("disableFacturX", (self, process, args) -> self.janitorGetHostValue().disableFacturX())
+                .setMetaData(Janitor.MetaData.HELP, "disableFacturX(): Writes the invoice data as zugferd-invoice.xml instead of factur-x.xml, the default since ZUGFeRD 2.1. Returns this exporter.");
         DISPATCH.addBuilderMethod("setFacturX", (self, process, args) -> {
             if (self.janitorGetHostValue() instanceof ZUGFeRDExporterFromA3 a3) {
                 a3.setFacturX();
             } else {
                 log.warn("setFacturX called on non-ZUGFeRDExporterFromA3 exporter");
             }
-        });
+        })
+                .setMetaData(Janitor.MetaData.HELP, "setFacturX(): Writes the invoice data as factur-x.xml, which is the default anyway; only works for exporters from PDF/A-3, otherwise it only logs a warning. Returns this exporter.");
         DISPATCH.addBuilderMethod("attachFile", (self, process, args) ->
             self.janitorGetHostValue().attachFile(args.getRequired(0, MustangFileAttachment.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "attachFile(attachment): Attaches an additional file to the PDF. Returns this exporter.");

@@ -28,6 +28,7 @@ public class MustangItem extends JanitorWrapper<Item> {
     public static final WrapperDispatchTable<Item> DISPATCH = new WrapperDispatchTable<>(MustangItem.class, MustangItem::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A line of an invoice: a Product with quantity and price, plus optional allowances, charges, notes, references and a delivery period. Created with mustang.Item() and added to an invoice with addItem(...).");
         DISPATCH.addBuilderMethod("setQuantity", (self, process, args) ->
             self.janitorGetHostValue().setQuantity(args.getRequiredJNumber(0).toBigDecimal()))
                 .setMetaData(Janitor.MetaData.HELP, "setQuantity(quantity): Sets the invoiced quantity. Returns this item.");
@@ -41,8 +42,10 @@ public class MustangItem extends JanitorWrapper<Item> {
                 .setMetaData(Janitor.MetaData.HELP, "price: The net unit price; writable.");
 
         DISPATCH.addBuilderMethod("setTax", (self, process, args) ->
-            self.janitorGetHostValue().setTax(args.getRequiredJNumber(0).toBigDecimal()));
-        DISPATCH.addBigDecimalProperty("tax", self -> self.janitorGetHostValue().getTax(), (self, value) -> self.janitorGetHostValue().setTax(value));
+            self.janitorGetHostValue().setTax(args.getRequiredJNumber(0).toBigDecimal()))
+                .setMetaData(Janitor.MetaData.HELP, "setTax(amount): Sets the VAT amount of the line; the export calculates the VAT itself and does not write this value. Returns this item.");
+        DISPATCH.addBigDecimalProperty("tax", self -> self.janitorGetHostValue().getTax(), (self, value) -> self.janitorGetHostValue().setTax(value))
+                .setMetaData(Janitor.MetaData.HELP, "tax: The VAT amount of the line as read from an imported invoice, or null; the export calculates the VAT itself and does not write it; writable.");
 
         DISPATCH.addBuilderMethod("setGrossPrice", (self, process, args) ->
             self.janitorGetHostValue().setGrossPrice(args.getRequiredJNumber(0).toBigDecimal()))
@@ -77,8 +80,10 @@ public class MustangItem extends JanitorWrapper<Item> {
         DISPATCH.addStringProperty("parentLineId", self -> self.janitorGetHostValue().getParentLineID(), (self, value) -> self.janitorGetHostValue().setParentLineID(value))
                 .setMetaData(Janitor.MetaData.HELP, "parentLineId: The ID of the line this line belongs to, or null; writable.");
 
-        DISPATCH.addBuilderMethod("setLineStatusReasonCode", (self, process, args) -> self.janitorGetHostValue().setLineStatusReasonCode(args.getRequiredStringValue(0)));
-        DISPATCH.addStringProperty("lineStatusReasonCode", self -> self.janitorGetHostValue().getLineStatusReasonCode(), (self, value) -> self.janitorGetHostValue().setLineStatusReasonCode(value));
+        DISPATCH.addBuilderMethod("setLineStatusReasonCode", (self, process, args) -> self.janitorGetHostValue().setLineStatusReasonCode(args.getRequiredStringValue(0)))
+                .setMetaData(Janitor.MetaData.HELP, "setLineStatusReasonCode(code): For sub-lines: sets the line status reason code \"DETAIL\", \"GROUP\" or \"INFORMATION\". Returns this item.");
+        DISPATCH.addStringProperty("lineStatusReasonCode", self -> self.janitorGetHostValue().getLineStatusReasonCode(), (self, value) -> self.janitorGetHostValue().setLineStatusReasonCode(value))
+                .setMetaData(Janitor.MetaData.HELP, "lineStatusReasonCode: For sub-lines: the line status reason code \"DETAIL\", \"GROUP\" or \"INFORMATION\", or null; writable.");
 
         // -- delivery period ---------------------------------------------------
 
@@ -167,13 +172,17 @@ public class MustangItem extends JanitorWrapper<Item> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("addReferencedDocument", (self, process, args) ->
-            self.janitorGetHostValue().addReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
+            self.janitorGetHostValue().addReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "addReferencedDocument(document): Adds a document referenced by this item, with its type code and ID, as a ReferencedDocument. Returns this item.");
         DISPATCH.addMethod("getReferencedDocuments", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getReferencedDocuments())))
+                .setMetaData(Janitor.MetaData.HELP, "getReferencedDocuments(): Returns the documents added with addReferencedDocument(document).")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangReferencedDocument.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addAdditionalReference", (self, process, args) ->
-            self.janitorGetHostValue().addAdditionalReference(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
+            self.janitorGetHostValue().addAdditionalReference(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "addAdditionalReference(document): Adds a further reference of this item, e.g. a contract ID or a cost centre, as a ReferencedDocument. Returns this item.");
         DISPATCH.addMethod("getAdditionalReferences", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getAdditionalReferences())))
+                .setMetaData(Janitor.MetaData.HELP, "getAdditionalReferences(): Returns the references added with addAdditionalReference(document).")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangReferencedDocument.DISPATCH)));
 
         // -- notes -------------------------------------------------------------

@@ -18,6 +18,7 @@ public class MustangFileAttachment extends JanitorWrapper<FileAttachment> {
     public static final WrapperDispatchTable<FileAttachment> DISPATCH = new WrapperDispatchTable<>(MustangFileAttachment.class, MustangFileAttachment::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A file attached to an invoice, e.g. a time sheet or a delivery note, with file name, MIME type and content. Created with mustang.FileAttachment().");
         DISPATCH.addBuilderMethod("setFilename", (self, process, args) -> self.janitorGetHostValue().setFilename(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setFilename(filename): Sets the file name of the attachment. Returns this attachment.");
         DISPATCH.addBuilderMethod("setMimetype", (self, process, args) -> self.janitorGetHostValue().setMimetype(args.getRequiredStringValue(0)))

@@ -16,6 +16,7 @@ public class MustangSchemedID extends JanitorWrapper<SchemedID> {
     public static final WrapperDispatchTable<SchemedID> DISPATCH = new WrapperDispatchTable<>(MustangSchemedID.class, MustangSchemedID::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "An identifier together with its scheme, e.g. a GLN (scheme \"0088\") or a GTIN. Created with mustang.SchemedID().");
         DISPATCH.addBuilderMethod("setScheme", (self, process, args) -> self.janitorGetHostValue().setScheme(args.getRequiredStringValue(0)))
             .setMetaData(Janitor.MetaData.HELP, "setScheme(scheme): Sets the identification scheme of the ID; returns the SchemedID.");
         DISPATCH.addBuilderMethod("setId", (self, process, args) -> self.janitorGetHostValue().setId(args.getRequiredStringValue(0)))

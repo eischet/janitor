@@ -19,6 +19,7 @@ public class MustangIncludedNote extends JanitorWrapper<IncludedNote> {
     public static final WrapperDispatchTable<IncludedNote> DISPATCH = new WrapperDispatchTable<>(MustangIncludedNote.class, MustangIncludedNote::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A free-text note on an invoice or item, optionally qualified with a UNTDID 4451 subject code (e.g. \"AAI\" for general information, \"REG\" for regulatory information). Created with mustang.IncludedNote().");
         DISPATCH.addBuilderMethod("setContent", (self, process, args) -> self.janitorGetHostValue().setContent(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setContent(text): Sets the text of the note. Returns this note.");
         DISPATCH.addBuilderMethod("setSubjectCode", (self, process, args) ->

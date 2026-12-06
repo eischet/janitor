@@ -22,6 +22,7 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
     public static final WrapperDispatchTable<Invoice> DISPATCH = new WrapperDispatchTable<>(MustangInvoice.class, MustangInvoice::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "An electronic invoice (ZUGFeRD / Factur-X / XRechnung): number, dates, sender and recipient, items, charges, allowances, payment terms and references. Created with mustang.Invoice(); an Exporter embeds it into a PDF.");
         DISPATCH.addBuilderMethod("setNumber", (self, process, args) ->
                 self.janitorGetHostValue().setNumber(args.require(1).getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setNumber(number): Sets the invoice number. Returns this invoice.");
@@ -68,7 +69,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         DISPATCH.addBuilderMethod("setDetailedDeliveryPeriodFrom", (self, process, args) -> {
             final JDate fromDate = args.getRequired(0, JDate.class);
             self.janitorGetHostValue().setDetailedDeliveryPeriod(JDate.toLegacyJavaDate(fromDate), null);
-        });
+        })
+                .setMetaData(Janitor.MetaData.HELP, "setDetailedDeliveryPeriodFrom(date): Sets the delivery (service) period to start on the given date, without a last day. Returns this invoice.");
         DISPATCH.addBuilderMethod("setDetailedDeliveryPeriodTo", (self, process, args) -> {
             final JDate toDate = args.getRequired(0, JDate.class);
             self.janitorGetHostValue().setDetailedDeliveryPeriodTo(JDate.toLegacyJavaDate(toDate));
@@ -121,7 +123,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
             } else {
                 self.janitorGetHostValue().setCreditNote(args.getRequiredStringValue(0));
             }
-        });
+        })
+                .setMetaData(Janitor.MetaData.HELP, "setCreditNote([number]): Makes this invoice a credit note (document type code \"381\"), optionally referring to the invoice with the given number. Returns this invoice.");
 
         DISPATCH.addBuilderMethod("setDeliveryDate", (self, process, args) ->
                 self.janitorGetHostValue().setDeliveryDate(JDate.toLegacyJavaDate(args.getRequired(0, JDate.class).janitorGetHostValue())))
@@ -130,8 +133,10 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 (self, value) -> self.janitorGetHostValue().setDeliveryDate(JDate.toLegacyJavaDate(value)))
                 .setMetaData(Janitor.MetaData.HELP, "deliveryDate: The date of delivery, or null; writable.");
 
-        DISPATCH.addBuilderMethod("setDeliveryTypeCode", (self, process, args) -> self.janitorGetHostValue().setDeliveryTypeCode(args.getRequiredStringValue(0)));
-        DISPATCH.addStringProperty("deliveryTypeCode", self -> self.janitorGetHostValue().getDeliveryTypeCode(), (self, value) -> self.janitorGetHostValue().setDeliveryTypeCode(value));
+        DISPATCH.addBuilderMethod("setDeliveryTypeCode", (self, process, args) -> self.janitorGetHostValue().setDeliveryTypeCode(args.getRequiredStringValue(0)))
+                .setMetaData(Janitor.MetaData.HELP, "setDeliveryTypeCode(code): Sets the delivery terms code, e.g. an Incoterms code such as \"EXW\"; only written in the EXTENDED profile. Returns this invoice.");
+        DISPATCH.addStringProperty("deliveryTypeCode", self -> self.janitorGetHostValue().getDeliveryTypeCode(), (self, value) -> self.janitorGetHostValue().setDeliveryTypeCode(value))
+                .setMetaData(Janitor.MetaData.HELP, "deliveryTypeCode: The delivery terms code, e.g. an Incoterms code such as \"EXW\", or null; only written in the EXTENDED profile; writable.");
 
         // -- currency / tax / amounts --------------------------------------------
 
@@ -140,13 +145,17 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         DISPATCH.addStringProperty("taxCurrency", self -> self.janitorGetHostValue().getTaxCurrency(), (self, value) -> self.janitorGetHostValue().setTaxCurrency(value))
                 .setMetaData(Janitor.MetaData.HELP, "taxCurrency: The currency for the VAT amounts if it differs from the invoice currency, or null; writable.");
 
-        DISPATCH.addBuilderMethod("setTaxConversionRate", (self, process, args) -> self.janitorGetHostValue().setTaxConversionRate(args.getRequiredJNumber(0).toBigDecimal()));
-        DISPATCH.addBigDecimalProperty("taxConversionRate", self -> self.janitorGetHostValue().getTaxConversionRate(), (self, value) -> self.janitorGetHostValue().setTaxConversionRate(value));
+        DISPATCH.addBuilderMethod("setTaxConversionRate", (self, process, args) -> self.janitorGetHostValue().setTaxConversionRate(args.getRequiredJNumber(0).toBigDecimal()))
+                .setMetaData(Janitor.MetaData.HELP, "setTaxConversionRate(rate): Sets the exchange rate from the invoice currency to the tax currency, for VAT stated in another currency (EXTENDED and XRechnung profiles). Returns this invoice.");
+        DISPATCH.addBigDecimalProperty("taxConversionRate", self -> self.janitorGetHostValue().getTaxConversionRate(), (self, value) -> self.janitorGetHostValue().setTaxConversionRate(value))
+                .setMetaData(Janitor.MetaData.HELP, "taxConversionRate: The exchange rate from the invoice currency to the tax currency, or null; writable.");
 
         DISPATCH.addBuilderMethod("setTaxConversionRateDateTime", (self, process, args) ->
-                self.janitorGetHostValue().setTaxConversionRateDateTime(JDate.toLegacyJavaDate(args.getRequired(0, JDate.class).janitorGetHostValue())));
+                self.janitorGetHostValue().setTaxConversionRateDateTime(JDate.toLegacyJavaDate(args.getRequired(0, JDate.class).janitorGetHostValue())))
+                .setMetaData(Janitor.MetaData.HELP, "setTaxConversionRateDateTime(date): Sets the date of the exchange rate set with setTaxConversionRate(rate). Returns this invoice.");
         DISPATCH.addDateProperty("taxConversionRateDateTime", self -> DateTimeUtils.convertDateToLocalDate(self.janitorGetHostValue().getTaxConversionRateDateTime()),
-                (self, value) -> self.janitorGetHostValue().setTaxConversionRateDateTime(JDate.toLegacyJavaDate(value)));
+                (self, value) -> self.janitorGetHostValue().setTaxConversionRateDateTime(JDate.toLegacyJavaDate(value)))
+                .setMetaData(Janitor.MetaData.HELP, "taxConversionRateDateTime: The date of the exchange rate, or null; writable.");
 
         DISPATCH.addBuilderMethod("setRoundingAmount", (self, process, args) -> self.janitorGetHostValue().setRoundingAmount(args.getRequiredJNumber(0).toBigDecimal()))
                 .setMetaData(Janitor.MetaData.HELP, "setRoundingAmount(amount): Sets the amount by which the total was rounded. Returns this invoice.");
@@ -181,7 +190,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangPaymentTerms.DISPATCH));
 
         DISPATCH.addBuilderMethod("addPaymentTerms", (self, process, args) ->
-                self.janitorGetHostValue().addPaymentTerms(args.getRequired(0, MustangPaymentTerms.class).janitorGetHostValue()));
+                self.janitorGetHostValue().addPaymentTerms(args.getRequired(0, MustangPaymentTerms.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "addPaymentTerms(terms): Adds payment terms (a PaymentTerms), e.g. a Skonto term next to a net-payment term. Returns this invoice.");
         DISPATCH.addMethod("getExtendedPaymentTerms", (self, process, args) -> {
             final List<JanitorObject> result = new ArrayList<>();
             final IZUGFeRDPaymentTerms[] terms = self.janitorGetHostValue().getExtendedPaymentTerms();
@@ -194,6 +204,7 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
             }
             return Janitor.list(result);
         })
+                .setMetaData(Janitor.MetaData.HELP, "getExtendedPaymentTerms(): Returns the payment terms added with addPaymentTerms(terms).")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangPaymentTerms.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addCashDiscount", (self, process, args) ->
@@ -224,19 +235,23 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setInvoicer", (self, process, args) ->
-                self.janitorGetHostValue().setInvoicer(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
+                self.janitorGetHostValue().setInvoicer(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "setInvoicer(party): Sets the party that issues the invoice, if it is not the seller (sender). Returns this invoice.");
         DISPATCH.addObjectProperty("invoicer",
                 self -> self.janitorGetHostValue().getInvoicer() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getInvoicer()),
                 (self, value) -> self.janitorGetHostValue().setInvoicer(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.HELP, "invoicer: The party that issues the invoice, if it is not the seller (sender), or null; writable.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setInvoicee", (self, process, args) ->
-                self.janitorGetHostValue().setInvoicee(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
+                self.janitorGetHostValue().setInvoicee(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "setInvoicee(party): Sets the party that receives the invoice, if it is not the buyer (recipient). Returns this invoice.");
         DISPATCH.addObjectProperty("invoicee",
                 self -> self.janitorGetHostValue().getInvoicee() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getInvoicee()),
                 (self, value) -> self.janitorGetHostValue().setInvoicee(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.HELP, "invoicee: The party that receives the invoice, if it is not the buyer (recipient), or null; writable.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setTaxRepresentative", (self, process, args) ->
@@ -260,17 +275,21 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setEndCustomerDeliveryAddress", (self, process, args) ->
-                self.janitorGetHostValue().setEndCustomerDeliveryAddress(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
+                self.janitorGetHostValue().setEndCustomerDeliveryAddress(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "setEndCustomerDeliveryAddress(party): Sets the final recipient of the goods (ultimate ship-to party) as a TradeParty. Returns this invoice.");
         DISPATCH.addObjectProperty("endCustomerDeliveryAddress",
                 self -> self.janitorGetHostValue().getEndCustomerDeliveryAddress() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getEndCustomerDeliveryAddress()),
                 (self, value) -> self.janitorGetHostValue().setEndCustomerDeliveryAddress(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.HELP, "endCustomerDeliveryAddress: The final recipient of the goods (ultimate ship-to party), or null; writable.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         // -- ship-to (used e.g. for despatch advices) --------------------------------
 
-        DISPATCH.addBuilderMethod("setShipToOrganisationId", (self, process, args) -> self.janitorGetHostValue().setShipToOrganisationID(args.getRequiredStringValue(0)));
-        DISPATCH.addStringProperty("shipToOrganisationId", self -> self.janitorGetHostValue().getShipToOrganisationID(), (self, value) -> self.janitorGetHostValue().setShipToOrganisationID(value));
+        DISPATCH.addBuilderMethod("setShipToOrganisationId", (self, process, args) -> self.janitorGetHostValue().setShipToOrganisationID(args.getRequiredStringValue(0)))
+                .setMetaData(Janitor.MetaData.HELP, "setShipToOrganisationId(id): Sets the ID of the organisation the goods are shipped to, as assigned by the buyer. Returns this invoice.");
+        DISPATCH.addStringProperty("shipToOrganisationId", self -> self.janitorGetHostValue().getShipToOrganisationID(), (self, value) -> self.janitorGetHostValue().setShipToOrganisationID(value))
+                .setMetaData(Janitor.MetaData.HELP, "shipToOrganisationId: The ID of the organisation the goods are shipped to, as assigned by the buyer, or null; writable.");
         DISPATCH.addBuilderMethod("setShipToOrganisationName", (self, process, args) -> self.janitorGetHostValue().setShipToOrganisationName(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setShipToOrganisationName(name): Sets the name of the organisation the goods are shipped to. Returns this invoice.");
         DISPATCH.addStringProperty("shipToOrganisationName", self -> self.janitorGetHostValue().getShipToOrganisationName(), (self, value) -> self.janitorGetHostValue().setShipToOrganisationName(value))
@@ -295,13 +314,15 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         // -- "own organisation" read-only convenience getters (mirror sender) -------
 
         DISPATCH.addStringProperty("ownOrganisationFullPlaintextInfo", self -> self.janitorGetHostValue().getOwnOrganisationFullPlaintextInfo(),
-                (self, value) -> self.janitorGetHostValue().setOwnOrganisationFullPlaintextInfo(value));
+                (self, value) -> self.janitorGetHostValue().setOwnOrganisationFullPlaintextInfo(value))
+                .setMetaData(Janitor.MetaData.HELP, "ownOrganisationFullPlaintextInfo: Legal information about the seller as free text, written as a regulatory note (subject code \"REG\"), or null; writable.");
         DISPATCH.addStringProperty("ownTaxID", self -> self.janitorGetHostValue().getOwnTaxID(), (self, value) -> self.janitorGetHostValue().setOwnTaxID(value))
                 .setMetaData(Janitor.MetaData.HELP, "ownTaxID: The seller's tax number; writable.");
         DISPATCH.addStringProperty("ownVATID", self -> self.janitorGetHostValue().getOwnVATID(), (self, value) -> self.janitorGetHostValue().setOwnVATID(value))
                 .setMetaData(Janitor.MetaData.HELP, "ownVATID: The seller's VAT ID; writable.");
         DISPATCH.addStringProperty("ownForeignOrganisationID", self -> self.janitorGetHostValue().getOwnForeignOrganisationID(),
-                (self, value) -> self.janitorGetHostValue().setOwnForeignOrganisationID(value));
+                (self, value) -> self.janitorGetHostValue().setOwnForeignOrganisationID(value))
+                .setMetaData(Janitor.MetaData.HELP, "ownForeignOrganisationID: The seller's ID as assigned by the buyer (supplier number), or null; writable. Mustang recommends setting it on the sender TradeParty instead.");
         DISPATCH.addStringProperty("ownOrganisationName", self -> self.janitorGetHostValue().getOwnOrganisationName(),
                 (self, value) -> self.janitorGetHostValue().setOwnOrganisationName(value))
                 .setMetaData(Janitor.MetaData.HELP, "ownOrganisationName: The seller's name; writable.");
@@ -375,15 +396,19 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setObjectIdentifierReferencedDocument", (self, process, args) ->
-                self.janitorGetHostValue().setObjectIdentifierReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
+                self.janitorGetHostValue().setObjectIdentifierReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "setObjectIdentifierReferencedDocument(document): Sets the invoiced object (BT-18), e.g. a subscription or meter number, as a ReferencedDocument. Returns this invoice.");
         DISPATCH.addMethod("getObjectIdentifierReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().getObjectIdentifierReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL)
+                .setMetaData(Janitor.MetaData.HELP, "getObjectIdentifierReferencedDocument(): Returns the invoiced object (BT-18), or null.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setRelatedReferencedDocument", (self, process, args) ->
-                self.janitorGetHostValue().setRelatedReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
+                self.janitorGetHostValue().setRelatedReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
+                .setMetaData(Janitor.MetaData.HELP, "setRelatedReferencedDocument(document): Sets a supporting document as a ReferencedDocument; it is written with type code \"916\" (related document). Returns this invoice.");
         DISPATCH.addMethod("getRelatedReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().getRelatedReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL)
+                .setMetaData(Janitor.MetaData.HELP, "getRelatedReferencedDocument(): Returns the supporting document set with setRelatedReferencedDocument(document), or null.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("addInvoiceReferencedDocument", (self, process, args) ->
@@ -502,15 +527,20 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         DISPATCH.addStringProperty("creditorReferenceId", self -> self.janitorGetHostValue().getCreditorReferenceID(), (self, value) -> self.janitorGetHostValue().setCreditorReferenceID(value))
                 .setMetaData(Janitor.MetaData.HELP, "creditorReferenceId: The SEPA creditor identifier for direct debits; writable.");
 
-        DISPATCH.addBuilderMethod("setBusinessProcessId", (self, process, args) -> self.janitorGetHostValue().setBusinessProcessId(args.getRequiredStringValue(0)));
-        DISPATCH.addStringProperty("businessProcessId", self -> self.janitorGetHostValue().getBusinessProcessId(), (self, value) -> self.janitorGetHostValue().setBusinessProcessId(value));
+        DISPATCH.addBuilderMethod("setBusinessProcessId", (self, process, args) -> self.janitorGetHostValue().setBusinessProcessId(args.getRequiredStringValue(0)))
+                .setMetaData(Janitor.MetaData.HELP, "setBusinessProcessId(id): Sets the business process type (BT-23). Returns this invoice.");
+        DISPATCH.addStringProperty("businessProcessId", self -> self.janitorGetHostValue().getBusinessProcessId(), (self, value) -> self.janitorGetHostValue().setBusinessProcessId(value))
+                .setMetaData(Janitor.MetaData.HELP, "businessProcessId: The business process type (BT-23), e.g. \"urn:fdc:peppol.eu:2017:poacc:billing:01:1.0\", or null; writable.");
 
-        DISPATCH.addBuilderMethod("setVatDueDateTypeCode", (self, process, args) -> self.janitorGetHostValue().setVATDueDateTypeCode(args.getRequiredStringValue(0)));
-        DISPATCH.addStringProperty("vatDueDateTypeCode", self -> self.janitorGetHostValue().getVATDueDateTypeCode(), (self, value) -> self.janitorGetHostValue().setVATDueDateTypeCode(value));
+        DISPATCH.addBuilderMethod("setVatDueDateTypeCode", (self, process, args) -> self.janitorGetHostValue().setVATDueDateTypeCode(args.getRequiredStringValue(0)))
+                .setMetaData(Janitor.MetaData.HELP, "setVatDueDateTypeCode(code): Sets when the VAT becomes due (BT-8): \"5\" invoice date, \"29\" delivery date, \"72\" payment date. Returns this invoice.");
+        DISPATCH.addStringProperty("vatDueDateTypeCode", self -> self.janitorGetHostValue().getVATDueDateTypeCode(), (self, value) -> self.janitorGetHostValue().setVATDueDateTypeCode(value))
+                .setMetaData(Janitor.MetaData.HELP, "vatDueDateTypeCode: When the VAT becomes due (BT-8): \"5\" invoice date, \"29\" delivery date, \"72\" payment date, or null; writable.");
 
         // -- validation ------------------------------------------------------------------
 
-        DISPATCH.addBooleanProperty("valid", self -> self.janitorGetHostValue().isValid());
+        DISPATCH.addBooleanProperty("valid", self -> self.janitorGetHostValue().isValid())
+                .setMetaData(Janitor.MetaData.HELP, "valid: True if all fields that the export requires are set; read-only.");
 
 
         DISPATCH.addMethod("exportXmlEn16931", (self, process, args) -> {

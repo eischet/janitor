@@ -17,6 +17,7 @@ public class MustangContact extends JanitorWrapper<Contact> {
     public static final WrapperDispatchTable<Contact> DISPATCH = new WrapperDispatchTable<>(MustangContact.class, MustangContact::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A contact person at a trade party, with name, phone, fax and e-mail. Created with mustang.Contact() and set as the contact of a TradeParty.");
         DISPATCH.addBuilderMethod("setName", (self, process, args) -> self.janitorGetHostValue().setName(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setName(name): Sets the contact person's name. Returns this contact.");
         DISPATCH.addBuilderMethod("setPhone", (self, process, args) -> self.janitorGetHostValue().setPhone(args.getRequiredStringValue(0)))

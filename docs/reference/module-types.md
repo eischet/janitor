@@ -1318,38 +1318,38 @@ This module defines no object types of its own.
 | --- | --- | --- |
 | `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `basisAmount` | property, float, writable | The amount the percentage applies to; writable. |
-| `basisQuantity` | property, float, writable |  |
+| `basisQuantity` | property, float, writable | The quantity the percentage applies to, or null; the export does not write it; writable. |
 | `isCharge` | property, bool, read-only | True for a charge (surcharge), false for an allowance (discount); read-only. |
 | `percent` | property, float, writable | The amount as a percentage of the basis amount; writable. |
 | `reason` | property, string, writable | The reason as free text; writable. |
 | `reasonCode` | property, string, writable | The reason as a code; writable. |
-| `sequenceNumeric` | property, int, writable |  |
+| `sequenceNumeric` | property, int, writable | The order in which this charge or allowance is applied, or null; writable. |
 | `setBasisAmount(amount)` | method | Sets the amount the percentage applies to. Returns this charge or allowance. |
-| `setBasisQuantity(...)` | method |  |
+| `setBasisQuantity(quantity)` | method | Sets the quantity the percentage applies to; the export does not write it. Returns this charge or allowance. |
 | `setPercent(percent)` | method | Sets the amount as a percentage of the basis amount. Returns this charge or allowance. |
 | `setReason(text)` | method | Sets the reason as free text. Returns this charge or allowance. |
 | `setReasonCode(code)` | method | Sets the reason as a code. Returns this charge or allowance. |
-| `setSequenceNumeric(...)` | method |  |
-| `setTaxAllowanceChargeBasisAmount(...)` | method |  |
-| `setTaxBasisAmount(...)` | method |  |
-| `setTaxCalculatedAmount(...)` | method |  |
+| `setSequenceNumeric(number)` | method | Sets the order in which this charge or allowance is applied. Returns this charge or allowance. |
+| `setTaxAllowanceChargeBasisAmount(amount)` | method | Sets the total of allowances and charges the VAT is based on; the export does not write it. Returns this charge or allowance. |
+| `setTaxBasisAmount(amount)` | method | Sets the amount the VAT is calculated on; the export does not write it. Returns this charge or allowance. |
+| `setTaxCalculatedAmount(amount)` | method | Sets the VAT amount calculated for this charge or allowance; the export does not write it. Returns this charge or allowance. |
 | `setTaxCategoryCode(code)` | method | Sets the VAT category code, e.g. "S" for the standard rate. Returns this charge or allowance. |
-| `setTaxDueDateTypeCode(...)` | method |  |
+| `setTaxDueDateTypeCode(code)` | method | Sets when the VAT becomes due as a code ("5" invoice date, "29" delivery date, "72" payment date); the export does not write it. Returns this charge or allowance. |
 | `setTaxExemptionReason(text)` | method | Sets the reason for a VAT exemption as free text. Returns this charge or allowance. |
 | `setTaxExemptionReasonCode(code)` | method | Sets the reason for a VAT exemption as a code. Returns this charge or allowance. |
-| `setTaxLineTotalBasisAmount(...)` | method |  |
-| `setTaxPointDate(...)` | method |  |
+| `setTaxLineTotalBasisAmount(amount)` | method | Sets the line total the VAT is based on; the export does not write it. Returns this charge or allowance. |
+| `setTaxPointDate(date)` | method | Sets the date on which the VAT becomes due; the export does not write it. Returns this charge or allowance. |
 | `setTaxRateApplicablePercent(percent)` | method | Sets the VAT rate in percent. Returns this charge or allowance. |
 | `setTotalAmount(amount)` | method | Sets the absolute amount. Returns this charge or allowance. |
-| `taxAllowanceChargeBasisAmount` | property, float, writable |  |
-| `taxBasisAmount` | property, float, writable |  |
-| `taxCalculatedAmount` | property, float, writable |  |
+| `taxAllowanceChargeBasisAmount` | property, float, writable | The total of allowances and charges the VAT is based on, or null; the export does not write it; writable. |
+| `taxBasisAmount` | property, float, writable | The amount the VAT is calculated on, or null; the export does not write it; writable. |
+| `taxCalculatedAmount` | property, float, writable | The VAT amount calculated for this charge or allowance, or null; the export does not write it; writable. |
 | `taxCategoryCode` | property, string, writable | The VAT category code, e.g. "S" for the standard rate; writable. |
-| `taxDueDateTypeCode` | property, string, writable |  |
+| `taxDueDateTypeCode` | property, string, writable | When the VAT becomes due as a code ("5" invoice date, "29" delivery date, "72" payment date), or null; the export does not write it; writable. |
 | `taxExemptionReason` | property, string, writable | The reason for a VAT exemption as free text; writable. |
 | `taxExemptionReasonCode` | property, string, writable | The reason for a VAT exemption as a code; writable. |
-| `taxLineTotalBasisAmount` | property, float, writable |  |
-| `taxPointDate` | property, date, writable |  |
+| `taxLineTotalBasisAmount` | property, float, writable | The line total the VAT is based on, or null; the export does not write it; writable. |
+| `taxPointDate` | property, date, writable | The date on which the VAT becomes due, or null; the export does not write it; writable. |
 | `taxRateApplicablePercent` | property, float, writable | The VAT rate in percent; writable. |
 | `totalAmount` | property, float, writable | The absolute amount, or null while neither it nor a percentage is set; writable. |
 
@@ -1393,38 +1393,38 @@ This module defines no object types of its own.
 | --- | --- | --- |
 | `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `basisAmount` | property, float, writable | The amount the percentage applies to; writable. |
-| `basisQuantity` | property, float, writable |  |
+| `basisQuantity` | property, float, writable | The quantity the percentage applies to, or null; the export does not write it; writable. |
 | `isCharge` | property, bool, read-only | True for a charge (surcharge), false for an allowance (discount); read-only. |
 | `percent` | property, float, writable | The amount as a percentage of the basis amount; writable. |
 | `reason` | property, string, writable | The reason as free text; writable. |
 | `reasonCode` | property, string, writable | The reason as a code; writable. |
-| `sequenceNumeric` | property, int, writable |  |
+| `sequenceNumeric` | property, int, writable | The order in which this charge or allowance is applied, or null; writable. |
 | `setBasisAmount(amount)` | method | Sets the amount the percentage applies to. Returns this charge or allowance. |
-| `setBasisQuantity(...)` | method |  |
+| `setBasisQuantity(quantity)` | method | Sets the quantity the percentage applies to; the export does not write it. Returns this charge or allowance. |
 | `setPercent(percent)` | method | Sets the amount as a percentage of the basis amount. Returns this charge or allowance. |
 | `setReason(text)` | method | Sets the reason as free text. Returns this charge or allowance. |
 | `setReasonCode(code)` | method | Sets the reason as a code. Returns this charge or allowance. |
-| `setSequenceNumeric(...)` | method |  |
-| `setTaxAllowanceChargeBasisAmount(...)` | method |  |
-| `setTaxBasisAmount(...)` | method |  |
-| `setTaxCalculatedAmount(...)` | method |  |
+| `setSequenceNumeric(number)` | method | Sets the order in which this charge or allowance is applied. Returns this charge or allowance. |
+| `setTaxAllowanceChargeBasisAmount(amount)` | method | Sets the total of allowances and charges the VAT is based on; the export does not write it. Returns this charge or allowance. |
+| `setTaxBasisAmount(amount)` | method | Sets the amount the VAT is calculated on; the export does not write it. Returns this charge or allowance. |
+| `setTaxCalculatedAmount(amount)` | method | Sets the VAT amount calculated for this charge or allowance; the export does not write it. Returns this charge or allowance. |
 | `setTaxCategoryCode(code)` | method | Sets the VAT category code, e.g. "S" for the standard rate. Returns this charge or allowance. |
-| `setTaxDueDateTypeCode(...)` | method |  |
+| `setTaxDueDateTypeCode(code)` | method | Sets when the VAT becomes due as a code ("5" invoice date, "29" delivery date, "72" payment date); the export does not write it. Returns this charge or allowance. |
 | `setTaxExemptionReason(text)` | method | Sets the reason for a VAT exemption as free text. Returns this charge or allowance. |
 | `setTaxExemptionReasonCode(code)` | method | Sets the reason for a VAT exemption as a code. Returns this charge or allowance. |
-| `setTaxLineTotalBasisAmount(...)` | method |  |
-| `setTaxPointDate(...)` | method |  |
+| `setTaxLineTotalBasisAmount(amount)` | method | Sets the line total the VAT is based on; the export does not write it. Returns this charge or allowance. |
+| `setTaxPointDate(date)` | method | Sets the date on which the VAT becomes due; the export does not write it. Returns this charge or allowance. |
 | `setTaxRateApplicablePercent(percent)` | method | Sets the VAT rate in percent. Returns this charge or allowance. |
 | `setTotalAmount(amount)` | method | Sets the absolute amount. Returns this charge or allowance. |
-| `taxAllowanceChargeBasisAmount` | property, float, writable |  |
-| `taxBasisAmount` | property, float, writable |  |
-| `taxCalculatedAmount` | property, float, writable |  |
+| `taxAllowanceChargeBasisAmount` | property, float, writable | The total of allowances and charges the VAT is based on, or null; the export does not write it; writable. |
+| `taxBasisAmount` | property, float, writable | The amount the VAT is calculated on, or null; the export does not write it; writable. |
+| `taxCalculatedAmount` | property, float, writable | The VAT amount calculated for this charge or allowance, or null; the export does not write it; writable. |
 | `taxCategoryCode` | property, string, writable | The VAT category code, e.g. "S" for the standard rate; writable. |
-| `taxDueDateTypeCode` | property, string, writable |  |
+| `taxDueDateTypeCode` | property, string, writable | When the VAT becomes due as a code ("5" invoice date, "29" delivery date, "72" payment date), or null; the export does not write it; writable. |
 | `taxExemptionReason` | property, string, writable | The reason for a VAT exemption as free text; writable. |
 | `taxExemptionReasonCode` | property, string, writable | The reason for a VAT exemption as a code; writable. |
-| `taxLineTotalBasisAmount` | property, float, writable |  |
-| `taxPointDate` | property, date, writable |  |
+| `taxLineTotalBasisAmount` | property, float, writable | The line total the VAT is based on, or null; the export does not write it; writable. |
+| `taxPointDate` | property, date, writable | The date on which the VAT becomes due, or null; the export does not write it; writable. |
 | `taxRateApplicablePercent` | property, float, writable | The VAT rate in percent; writable. |
 | `totalAmount` | property, float, writable | The absolute amount, or null while neither it nor a percentage is set; writable. |
 
@@ -1478,12 +1478,12 @@ This module defines no object types of its own.
 | `attachFile(attachment)` | method | Attaches an additional file to the PDF. Returns this exporter. |
 | `close()` | method | Closes the exporter and its PDF. |
 | `disableAutoClose(yes)` | method | If true, the PDF is not closed after export, so close() must be called. Returns this exporter. |
-| `disableFacturX(...)` | method |  |
+| `disableFacturX()` | method | Writes the invoice data as zugferd-invoice.xml instead of factur-x.xml, the default since ZUGFeRD 2.1. Returns this exporter. |
 | `export(path)` | method | Writes the PDF with the embedded invoice data to a file. |
 | `ignorePDFAErrors()` | method | Accepts a source PDF that is not valid PDF/A; only works for exporters from PDF/A-3, otherwise it only logs a warning. Returns this exporter. |
 | `load(source)` | method | Loads the PDF to embed the invoice into, from a file path or from binary data. Returns this exporter. |
 | `setCreator(creator)` | method | Sets the creator in the PDF's metadata. Returns this exporter. |
-| `setFacturX(...)` | method |  |
+| `setFacturX()` | method | Writes the invoice data as factur-x.xml, which is the default anyway; only works for exporters from PDF/A-3, otherwise it only logs a warning. Returns this exporter. |
 | `setProducer(producer)` | method | Sets the producer in the PDF's metadata. Returns this exporter. |
 | `setProfile(profileName)` | method | Sets the ZUGFeRD/Factur-X profile by name; on other exporter types, it only logs a warning. Returns this exporter. |
 | `setTransaction(invoice)` | method | Sets the invoice whose data is embedded into the PDF. Returns this exporter. |
@@ -1539,12 +1539,12 @@ This module defines no object types of its own.
 | `addItem(item)` | method | Adds an item (line) to the invoice. Returns this invoice. |
 | `addLegalNote(text)` | method | Adds a note with the subject code for legal information. Returns this invoice. |
 | `addNote(text)` | method | Adds a plain-text note without subject code; see getPlainNotes(). Returns this invoice. |
-| `addPaymentTerms(...)` | method |  |
+| `addPaymentTerms(terms)` | method | Adds payment terms (a PaymentTerms), e.g. a Skonto term next to a net-payment term. Returns this invoice. |
 | `addRegulatoryNote(text)` | method | Adds a note with the subject code for regulatory information. Returns this invoice. |
 | `addSellerNote(text)` | method | Adds a note with the subject code for remarks by the seller. Returns this invoice. |
 | `addTaxNote(text)` | method | Adds a note with the subject code for tax information. Returns this invoice. |
 | `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
-| `businessProcessId` | property, string, writable |  |
+| `businessProcessId` | property, string, writable | The business process type (BT-23), e.g. "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0", or null; writable. |
 | `buyerOrderReferencedDocument` | property, writable | The reference to the buyer's order, or null; writable. |
 | `contractReferencedDocument` | property, writable | The reference to the contract, or null; writable. |
 | `creditorReferenceId` | property, string, writable | The SEPA creditor identifier for direct debits; writable. |
@@ -1552,7 +1552,7 @@ This module defines no object types of its own.
 | `deliveryAddress` | property, writable | The party and address the goods are delivered to, or null; writable. |
 | `deliveryDate` | property, date, writable | The date of delivery, or null; writable. |
 | `deliveryNoteReferencedDocument` | property, writable | The reference to the delivery note, or null; writable. |
-| `deliveryTypeCode` | property, string, writable |  |
+| `deliveryTypeCode` | property, string, writable | The delivery terms code, e.g. an Incoterms code such as "EXW", or null; only written in the EXTENDED profile; writable. |
 | `despatchAdviceReferencedDocument` | property, writable | The reference to the despatch advice, or null; writable. |
 | `detailedDeliveryPeriodFrom` | property, date, writable | The first day of the delivery (service) period, or null; writable. |
 | `detailedDeliveryPeriodTo` | property, date, writable | The last day of the delivery (service) period, or null; writable. |
@@ -1560,28 +1560,28 @@ This module defines no object types of its own.
 | `documentName` | property, string, writable | The name (title) of the document; writable. |
 | `dueDate` | property, date, writable | The date by which the invoice must be paid; writable. |
 | `embedFileInXML(attachment)` | method | Embeds a file into the invoice XML as an additional referenced document. Returns this invoice. |
-| `endCustomerDeliveryAddress` | property, writable |  |
+| `endCustomerDeliveryAddress` | property, writable | The final recipient of the goods (ultimate ship-to party), or null; writable. |
 | `exportXmlEn16931()` | method | Returns the invoice as ZUGFeRD/Factur-X XML in the EN 16931 profile, as a string. |
 | `getAdditionalReferencedDocuments()` | method | Returns a list of the files embedded into the invoice XML. |
 | `getAllowances()` | method | Returns a list of the document-level allowances (discounts). |
 | `getCashDiscounts()` | method | Returns a list of the invoice's early-payment discounts. |
 | `getCharges()` | method | Returns a list of the document-level charges (surcharges). |
-| `getExtendedPaymentTerms(...)` | method |  |
+| `getExtendedPaymentTerms()` | method | Returns the payment terms added with addPaymentTerms(terms). |
 | `getInvoiceReferencedDocuments()` | method | Returns a list of the references to preceding invoices. |
 | `getItems()` | method | Returns a list of the invoice's items (lines). |
 | `getNotes()` | method | Returns a list of the notes with subject codes as note objects; plain notes are in getPlainNotes(). |
-| `getObjectIdentifierReferencedDocument(...)` | method |  |
+| `getObjectIdentifierReferencedDocument()` | method | Returns the invoiced object (BT-18), or null. |
 | `getPlainNotes()` | method | Returns a list of the notes added with addNote(), as strings. |
-| `getRelatedReferencedDocument(...)` | method |  |
+| `getRelatedReferencedDocument()` | method | Returns the supporting document set with setRelatedReferencedDocument(document), or null. |
 | `getTenderReferencedDocument()` | method | Returns the reference to the tender or lot, or null. |
-| `invoicee` | property, writable |  |
-| `invoicer` | property, writable |  |
+| `invoicee` | property, writable | The party that receives the invoice, if it is not the buyer (recipient), or null; writable. |
+| `invoicer` | property, writable | The party that issues the invoice, if it is not the seller (sender), or null; writable. |
 | `issueDate` | property, date, writable | The invoice date; writable. |
 | `number` | property, string, writable | The invoice number; writable. |
 | `ownCountry` | property, string, read-only | The seller's country; read-only. |
-| `ownForeignOrganisationID` | property, string, writable |  |
+| `ownForeignOrganisationID` | property, string, writable | The seller's ID as assigned by the buyer (supplier number), or null; writable. Mustang recommends setting it on the sender TradeParty instead. |
 | `ownLocation` | property, string, read-only | The seller's city; read-only. |
-| `ownOrganisationFullPlaintextInfo` | property, string, writable |  |
+| `ownOrganisationFullPlaintextInfo` | property, string, writable | Legal information about the seller as free text, written as a regulatory note (subject code "REG"), or null; writable. |
 | `ownOrganisationName` | property, string, writable | The seller's name; writable. |
 | `ownStreet` | property, string, read-only | The seller's street; read-only. |
 | `ownTaxID` | property, string, writable | The seller's tax number; writable. |
@@ -1596,71 +1596,71 @@ This module defines no object types of its own.
 | `roundingAmount` | property, float, writable | The amount by which the total was rounded, or null; writable. |
 | `sellerOrderReferencedDocument` | property, writable | The reference to the seller's order (order confirmation), or null; writable. |
 | `sender` | property, writable | The sender (seller) of the invoice, or null; writable. |
-| `setBusinessProcessId(...)` | method |  |
+| `setBusinessProcessId(id)` | method | Sets the business process type (BT-23). Returns this invoice. |
 | `setBuyerOrderReferencedDocument(document)` | method | Sets the reference to the buyer's order. Returns this invoice. |
 | `setContractReferencedDocument(document)` | method | Sets the reference to the contract. Returns this invoice. |
 | `setCorrection(number)` | method | Makes this invoice a correction of the invoice with the given number. Returns this invoice. |
-| `setCreditNote(...)` | method |  |
+| `setCreditNote([number])` | method | Makes this invoice a credit note (document type code "381"), optionally referring to the invoice with the given number. Returns this invoice. |
 | `setCreditorReferenceId(id)` | method | Sets the SEPA creditor identifier for direct debits. Returns this invoice. |
 | `setCurrency(currency)` | method | Sets the invoice currency as an ISO 4217 code, e.g. "EUR". Returns this invoice. |
 | `setDeliveryAddress(tradeParty)` | method | Sets the party and address the goods are delivered to. Returns this invoice. |
 | `setDeliveryDate(date)` | method | Sets the date of delivery. Returns this invoice. |
 | `setDeliveryNoteReferencedDocument(document)` | method | Sets the reference to the delivery note. Returns this invoice. |
-| `setDeliveryTypeCode(...)` | method |  |
+| `setDeliveryTypeCode(code)` | method | Sets the delivery terms code, e.g. an Incoterms code such as "EXW"; only written in the EXTENDED profile. Returns this invoice. |
 | `setDespatchAdviceReferencedDocument(document)` | method | Sets the reference to the despatch advice. Returns this invoice. |
 | `setDetailedDeliveryPeriod(fromDate, toDate)` | method | Sets the delivery (service) period. Returns this invoice. |
-| `setDetailedDeliveryPeriodFrom(...)` | method |  |
+| `setDetailedDeliveryPeriodFrom(date)` | method | Sets the delivery (service) period to start on the given date, without a last day. Returns this invoice. |
 | `setDetailedDeliveryPeriodTo(date)` | method | Sets the last day of the delivery (service) period. Returns this invoice. |
 | `setDocumentName(name)` | method | Sets the name (title) of the document. Returns this invoice. |
 | `setDueDate(date)` | method | Sets the date by which the invoice must be paid. Returns this invoice. |
-| `setEndCustomerDeliveryAddress(...)` | method |  |
-| `setInvoicee(...)` | method |  |
-| `setInvoicer(...)` | method |  |
+| `setEndCustomerDeliveryAddress(party)` | method | Sets the final recipient of the goods (ultimate ship-to party) as a TradeParty. Returns this invoice. |
+| `setInvoicee(party)` | method | Sets the party that receives the invoice, if it is not the buyer (recipient). Returns this invoice. |
+| `setInvoicer(party)` | method | Sets the party that issues the invoice, if it is not the seller (sender). Returns this invoice. |
 | `setIssueDate(date)` | method | Sets the invoice date. Returns this invoice. |
 | `setNumber(number)` | method | Sets the invoice number. Returns this invoice. |
-| `setObjectIdentifierReferencedDocument(...)` | method |  |
+| `setObjectIdentifierReferencedDocument(document)` | method | Sets the invoiced object (BT-18), e.g. a subscription or meter number, as a ReferencedDocument. Returns this invoice. |
 | `setPayee(tradeParty)` | method | Sets the party that receives the payment, if it is not the seller. Returns this invoice. |
 | `setPaymentReference(reference)` | method | Sets the reference the payer should give with the payment. Returns this invoice. |
 | `setPaymentTermDescription(text)` | method | Sets the payment terms as free text. Returns this invoice. |
 | `setPaymentTerms(paymentTerms)` | method | Sets the payment terms. Returns this invoice. |
 | `setRecipient(tradeParty)` | method | Sets the recipient (buyer) of the invoice. Returns this invoice. |
 | `setReferenceNumber(reference)` | method | Sets the buyer reference, e.g. the routing ID required by public buyers. Returns this invoice. |
-| `setRelatedReferencedDocument(...)` | method |  |
+| `setRelatedReferencedDocument(document)` | method | Sets a supporting document as a ReferencedDocument; it is written with type code "916" (related document). Returns this invoice. |
 | `setRoundingAmount(amount)` | method | Sets the amount by which the total was rounded. Returns this invoice. |
 | `setSellerOrderReferencedDocument(document)` | method | Sets the reference to the seller's order (order confirmation). Returns this invoice. |
 | `setSender(tradeParty)` | method | Sets the sender (seller) of the invoice. Returns this invoice. |
 | `setShipToCountry(country)` | method | Sets the country of the ship-to address. Returns this invoice. |
 | `setShipToLocation(city)` | method | Sets the city of the ship-to address. Returns this invoice. |
-| `setShipToOrganisationId(...)` | method |  |
+| `setShipToOrganisationId(id)` | method | Sets the ID of the organisation the goods are shipped to, as assigned by the buyer. Returns this invoice. |
 | `setShipToOrganisationName(name)` | method | Sets the name of the organisation the goods are shipped to. Returns this invoice. |
 | `setShipToStreet(street)` | method | Sets the street of the ship-to address. Returns this invoice. |
 | `setShipToZip(zip)` | method | Sets the postal code of the ship-to address. Returns this invoice. |
 | `setSpecifiedProcuringProjectId(id)` | method | Sets the ID of the project the invoice refers to. Returns this invoice. |
 | `setSpecifiedProcuringProjectName(name)` | method | Sets the name of the project the invoice refers to. Returns this invoice. |
-| `setTaxConversionRate(...)` | method |  |
-| `setTaxConversionRateDateTime(...)` | method |  |
+| `setTaxConversionRate(rate)` | method | Sets the exchange rate from the invoice currency to the tax currency, for VAT stated in another currency (EXTENDED and XRechnung profiles). Returns this invoice. |
+| `setTaxConversionRateDateTime(date)` | method | Sets the date of the exchange rate set with setTaxConversionRate(rate). Returns this invoice. |
 | `setTaxCurrency(currency)` | method | Sets the currency for the VAT amounts if it differs from the invoice currency. Returns this invoice. |
 | `setTaxRepresentative(tradeParty)` | method | Sets the seller's tax representative. Returns this invoice. |
 | `setTenderReferencedDocument(document)` | method | Sets the reference to the tender or lot. Returns this invoice. |
 | `setTestIndicator()` | method | Marks the invoice as a test. Returns this invoice. |
 | `setTotalPrepaidAmount(amount)` | method | Sets the amount that has already been paid. Returns this invoice. |
-| `setVatDueDateTypeCode(...)` | method |  |
+| `setVatDueDateTypeCode(code)` | method | Sets when the VAT becomes due (BT-8): "5" invoice date, "29" delivery date, "72" payment date. Returns this invoice. |
 | `shipToCountry` | property, string, writable | The country of the ship-to address; writable. |
 | `shipToLocation` | property, string, writable | The city of the ship-to address; writable. |
-| `shipToOrganisationId` | property, string, writable |  |
+| `shipToOrganisationId` | property, string, writable | The ID of the organisation the goods are shipped to, as assigned by the buyer, or null; writable. |
 | `shipToOrganisationName` | property, string, writable | The name of the organisation the goods are shipped to; writable. |
 | `shipToStreet` | property, string, writable | The street of the ship-to address; writable. |
 | `shipToZip` | property, string, writable | The postal code of the ship-to address; writable. |
 | `specifiedProcuringProjectId` | property, string, writable | The ID of the project the invoice refers to; writable. |
 | `specifiedProcuringProjectName` | property, string, writable | The name of the project the invoice refers to; writable. |
-| `taxConversionRate` | property, float, writable |  |
-| `taxConversionRateDateTime` | property, date, writable |  |
+| `taxConversionRate` | property, float, writable | The exchange rate from the invoice currency to the tax currency, or null; writable. |
+| `taxConversionRateDateTime` | property, date, writable | The date of the exchange rate, or null; writable. |
 | `taxCurrency` | property, string, writable | The currency for the VAT amounts if it differs from the invoice currency, or null; writable. |
 | `taxRepresentative` | property, writable | The seller's tax representative, or null; writable. |
 | `testIndicator` | property, bool, read-only | True if the invoice is marked as a test; read-only. |
 | `totalPrepaidAmount` | property, float, writable | The amount that has already been paid, or null; writable. |
-| `valid` | property, bool, read-only |  |
-| `vatDueDateTypeCode` | property, string, writable |  |
+| `valid` | property, bool, read-only | True if all fields that the export requires are set; read-only. |
+| `vatDueDateTypeCode` | property, string, writable | When the VAT becomes due (BT-8): "5" invoice date, "29" delivery date, "72" payment date, or null; writable. |
 
 <a id="types-mustang-mustangitem"></a>
 
@@ -1669,12 +1669,12 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `accountingReference` | property, string, writable | The buyer's accounting reference for the line; writable. |
-| `addAdditionalReference(...)` | method |  |
+| `addAdditionalReference(document)` | method | Adds a further reference of this item, e.g. a contract ID or a cost centre, as a ReferencedDocument. Returns this item. |
 | `addAllowance(allowance)` | method | Adds an allowance (discount) to the line. Returns this item. |
 | `addCharge(charge)` | method | Adds a charge (surcharge) to the line. Returns this item. |
 | `addIncludedNote(note)` | method | Adds a note, possibly with a subject code, to the line. Returns this item. |
 | `addNote(text)` | method | Adds a free-text note to the line. Returns this item. |
-| `addReferencedDocument(...)` | method |  |
+| `addReferencedDocument(document)` | method | Adds a document referenced by this item, with its type code and ID, as a ReferencedDocument. Returns this item. |
 | `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `basisQuantity` | property, float, writable | The quantity the price refers to, e.g. 100 for a price per hundred; writable. |
 | `buyerOrderReferencedDocument` | property, writable | The reference to the buyer's order for this line, or null; writable. |
@@ -1683,16 +1683,16 @@ This module defines no object types of its own.
 | `despatchAdviceReferencedDocument` | property, writable | The reference to the despatch advice for this line, or null; writable. |
 | `detailedDeliveryPeriodFrom` | property, date, read-only | The first day of the line's delivery period, or null; read-only. |
 | `detailedDeliveryPeriodTo` | property, date, read-only | The last day of the line's delivery period, or null; read-only. |
-| `getAdditionalReferences(...)` | method |  |
+| `getAdditionalReferences()` | method | Returns the references added with addAdditionalReference(document). |
 | `getAllowances()` | method | Returns a list of the line's allowances (discounts). |
 | `getCharges()` | method | Returns a list of the line's charges (surcharges). |
 | `getNotes()` | method | Returns a list of the line's notes as note objects with content and subject code. |
 | `getPlainNotes()` | method | Returns a list of the texts of the line's notes as strings. |
-| `getReferencedDocuments(...)` | method |  |
+| `getReferencedDocuments()` | method | Returns the documents added with addReferencedDocument(document). |
 | `grossPrice` | property, float, writable | The unit price before item allowances and charges; writable. |
 | `id` | property, string, writable | The ID of the line; writable. |
 | `lineSeller` | property, writable | The seller of this line, if it differs from the invoice's seller, or null; writable. |
-| `lineStatusReasonCode` | property, string, writable |  |
+| `lineStatusReasonCode` | property, string, writable | For sub-lines: the line status reason code "DETAIL", "GROUP" or "INFORMATION", or null; writable. |
 | `lineTotalAmount` | property, float, writable | The net total amount of the line; writable. |
 | `parentLineId` | property, string, writable | The ID of the line this line belongs to, or null; writable. |
 | `price` | property, float, writable | The net unit price; writable. |
@@ -1709,15 +1709,15 @@ This module defines no object types of its own.
 | `setGrossPrice(price)` | method | Sets the unit price before item allowances and charges. Returns this item. |
 | `setId(id)` | method | Sets the ID of the line. Returns this item. |
 | `setLineSeller(tradeParty)` | method | Sets a seller for this line that differs from the invoice's seller. Returns this item. |
-| `setLineStatusReasonCode(...)` | method |  |
+| `setLineStatusReasonCode(code)` | method | For sub-lines: sets the line status reason code "DETAIL", "GROUP" or "INFORMATION". Returns this item. |
 | `setLineTotalAmount(amount)` | method | Sets the net total amount of the line. Returns this item. |
 | `setParentLineId(id)` | method | Sets the ID of the line this line belongs to, making it a sub-line. Returns this item. |
 | `setPrice(price)` | method | Sets the net unit price. Returns this item. |
 | `setProduct(product)` | method | Sets the product of the line. Returns this item. |
 | `setQuantity(quantity)` | method | Sets the invoiced quantity. Returns this item. |
 | `setSellerOrderReferencedDocument(document)` | method | Sets the reference to the seller's order (order confirmation) for this line. Returns this item. |
-| `setTax(...)` | method |  |
-| `tax` | property, float, writable |  |
+| `setTax(amount)` | method | Sets the VAT amount of the line; the export calculates the VAT itself and does not write this value. Returns this item. |
+| `tax` | property, float, writable | The VAT amount of the line as read from an imported invoice, or null; the export calculates the VAT itself and does not write it; writable. |
 
 <a id="types-mustang-mustanglegalorganisation"></a>
 

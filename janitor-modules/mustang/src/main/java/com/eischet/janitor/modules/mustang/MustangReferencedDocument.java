@@ -20,6 +20,7 @@ public class MustangReferencedDocument extends JanitorWrapper<ReferencedDocument
     public static final WrapperDispatchTable<ReferencedDocument> DISPATCH = new WrapperDispatchTable<>(MustangReferencedDocument.class, MustangReferencedDocument::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "A reference to another document (order, contract, delivery note, ...) with its ID, type code and date, used for references of an invoice or an item. Created with mustang.ReferencedDocument().");
         DISPATCH.addBuilderMethod("setIssuerAssignedID", (self, process, args) -> self.janitorGetHostValue().setIssuerAssignedID(args.getRequiredStringValue(0)))
             .setMetaData(Janitor.MetaData.HELP, "setIssuerAssignedID(id): Sets the ID (e.g. the order number) the issuer assigned to the referenced document; returns the reference.");
         DISPATCH.addBuilderMethod("setUriID", (self, process, args) -> self.janitorGetHostValue().setUriID(args.getRequiredStringValue(0)))

@@ -17,6 +17,7 @@ public class MustangLegalOrganisation extends JanitorWrapper<LegalOrganisation> 
     public static final WrapperDispatchTable<LegalOrganisation> DISPATCH = new WrapperDispatchTable<>(MustangLegalOrganisation.class, MustangLegalOrganisation::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "The legal registration of a trade party, e.g. its trade register ID and its trading business name. Created with mustang.LegalOrganisation().");
         DISPATCH.addBuilderMethod("setSchemedID", (self, process, args) ->
             self.janitorGetHostValue().setSchemedID(args.getRequired(0, MustangSchemedID.class).janitorGetHostValue()))
             .setMetaData(Janitor.MetaData.HELP, "setSchemedID(schemedID): Sets the registration ID (a SchemedID) of the organisation; returns the organisation.");

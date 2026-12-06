@@ -16,6 +16,7 @@ public class MustangDirectDebit extends JanitorWrapper<DirectDebit> {
     public static final WrapperDispatchTable<DirectDebit> DISPATCH = new WrapperDispatchTable<>(MustangDirectDebit.class, MustangDirectDebit::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "SEPA direct debit details: the IBAN to be debited and the mandate reference that authorizes the debit. Created with mustang.DirectDebit().");
         DISPATCH.addBuilderMethod("setIban", (self, process, args) -> self.janitorGetHostValue().setIBAN(args.getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setIban(iban): Sets the IBAN of the debited account. Returns this direct debit.");
         DISPATCH.addBuilderMethod("setMandate", (self, process, args) -> self.janitorGetHostValue().setMandate(args.getRequiredStringValue(0)))

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
 import org.mustangproject.Allowance;
 import org.mustangproject.Charge;
@@ -16,6 +17,10 @@ import org.mustangproject.Charge;
 public class MustangAllowance extends MustangCharge {
 
     public static final WrapperDispatchTable<Charge> DISPATCH = new WrapperDispatchTable<>(MustangAllowance.class, MustangCharge.DISPATCH, it -> it);
+
+    static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "An allowance (discount, e.g. a rebate) on item or document level, absolute or as a percentage of a basis amount. As in Mustang, it is a Charge whose isCharge is false, so it has all members of Charge and is accepted wherever a Charge is expected. Created with mustang.Allowance().");
+    }
 
     public MustangAllowance() {
         super(DISPATCH, new Allowance());

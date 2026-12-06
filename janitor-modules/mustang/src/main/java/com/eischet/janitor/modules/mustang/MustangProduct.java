@@ -20,6 +20,7 @@ public class MustangProduct extends JanitorWrapper<Product> {
     public static final WrapperDispatchTable<Product> DISPATCH = new WrapperDispatchTable<>(MustangProduct.class, MustangProduct::new);
 
     static {
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "What an item sells: name, description, unit, VAT rate and category, and identifiers such as the seller's article number or a GTIN. Created with mustang.Product().");
         DISPATCH.addBuilderMethod("setName", (self, process, args) -> self.janitorGetHostValue().setName(args.getRequiredStringValue(0)))
             .setMetaData(Janitor.MetaData.HELP, "setName(name): Sets the name of the product; returns the product.");
         DISPATCH.addStringProperty("name", self -> self.janitorGetHostValue().getName(), (self, value) -> self.janitorGetHostValue().setName(value))
