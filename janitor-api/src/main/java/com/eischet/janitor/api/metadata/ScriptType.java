@@ -41,6 +41,8 @@ public sealed interface ScriptType {
     ScriptType DATETIME = new Builtin("datetime");
     /** A duration. */
     ScriptType DURATION = new Builtin("duration");
+    /** Binary data. */
+    ScriptType BINARY = new Builtin("binary");
     /** A map. */
     ScriptType MAP = new Builtin("map");
     /** A list of unknown elements. */
@@ -210,7 +212,7 @@ public sealed interface ScriptType {
             case JDuration ignored -> DURATION;
             case JList ignored -> LIST;
             case JMap ignored -> MAP;
-            case JBinary ignored -> new Builtin("binary");
+            case JBinary ignored -> BINARY;
             case JRegex ignored -> new Builtin("regex");
             case HasDispatcher<?> object -> of(object.getDispatcher());
             default -> ANY;

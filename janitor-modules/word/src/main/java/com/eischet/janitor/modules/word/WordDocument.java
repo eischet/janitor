@@ -64,7 +64,6 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
 
     public static final DispatchTable<WordDocument> DISPATCH = new DispatchTable<>(WordDocument.class, false);
 
-    private static final ScriptType BINARY = new ScriptType.Builtin("binary");
     private static final QName XML_SPACE = new QName("http://www.w3.org/XML/1998/namespace", "space");
 
     private static final Signature REPLACE = Signature.method("replace")
@@ -117,7 +116,7 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
             .returns(ScriptType.SELF)
             .help("Adds a page break at the end of the document. Returns the document.");
     private static final Signature TO_BINARY = Signature.method("toBinary")
-            .returns(BINARY)
+            .returns(ScriptType.BINARY)
             .help("Returns the document as binary data, the contents of a .docx file.");
     private static final Signature SAVE = Signature.method("save")
             .param("path", ScriptType.STRING)

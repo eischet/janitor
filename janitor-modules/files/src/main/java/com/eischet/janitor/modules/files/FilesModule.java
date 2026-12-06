@@ -59,7 +59,6 @@ public class FilesModule extends JanitorComposed<FilesModule> implements Janitor
     public static final JanitorModuleRegistration REGISTRATION = new JanitorModuleRegistration("files", FilesModule::new).withDispatcher(() -> FilesModule.dispatcher);
 
     private static final String UTF_8 = "UTF-8";
-    private static final ScriptType BINARY = new ScriptType.Builtin("binary");
     private static final ScriptType ELEMENT = ScriptType.of(JElement.DISPATCH);
 
     private static final Signature EXISTS = Signature.method("exists")
@@ -87,11 +86,11 @@ public class FilesModule extends JanitorComposed<FilesModule> implements Janitor
             .help("Parses an XML text and returns its root element, as readXml does for a file.");
     private static final Signature WRITE_BINARY = Signature.method("writeBinary")
             .param("path", ScriptType.STRING)
-            .param("data", BINARY)
+            .param("data", ScriptType.BINARY)
             .help("Writes binary data to a file, replacing its contents. Returns null.");
     private static final Signature READ_BINARY = Signature.method("readBinary")
             .param("path", ScriptType.STRING)
-            .returns(BINARY)
+            .returns(ScriptType.BINARY)
             .help("Returns the contents of a file as binary data.");
     private static final Signature LIST = Signature.method("list")
             .param("folder", ScriptType.STRING)

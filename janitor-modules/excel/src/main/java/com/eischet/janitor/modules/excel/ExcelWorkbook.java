@@ -47,7 +47,6 @@ public class ExcelWorkbook extends JanitorComposed<ExcelWorkbook> implements Jan
         DISPATCH.setMetaData(Janitor.MetaData.CLASS, "ExcelWorkbook");
     }
 
-    private static final ScriptType BINARY = new ScriptType.Builtin("binary");
 
     private static final Signature SHEET = Signature.method("sheet")
             .param("sheet", ScriptType.ANY)
@@ -55,7 +54,7 @@ public class ExcelWorkbook extends JanitorComposed<ExcelWorkbook> implements Jan
             .help("Returns the sheet with the given name, creating it if the workbook has none of that name; "
                   + "a number returns the existing sheet at that position, counted from 0.");
     private static final Signature TO_BINARY = Signature.method("toBinary")
-            .returns(BINARY)
+            .returns(ScriptType.BINARY)
             .help("Returns the workbook as binary data, the contents of an Excel file.");
     private static final Signature SAVE = Signature.method("save")
             .param("path", ScriptType.STRING)

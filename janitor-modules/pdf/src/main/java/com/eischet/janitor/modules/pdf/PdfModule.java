@@ -105,7 +105,7 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
             }
             return Janitor.binary(out.toByteArray());
         }).setMetaData(Janitor.MetaData.HELP, "concatBinary(sources, pdfALevel): Like concat, but returns the result as binary data instead of writing a file.")
-                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
 
         // Text building blocks
         dispatcher.addMethod("Chunk", (self, process, args) -> JPDFChunk.fromArgs(process, args))
@@ -160,7 +160,7 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
                 throw new JanitorNativeException(process, "error converting image to pdf", e);
             }
         }).setMetaData(Janitor.MetaData.HELP, "convertImageBytesToPdf(imageBytes): Converts the image data (binary) into a one-page PDF of the image's size in pixels and returns it as binary.")
-                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
 
         // Layout / styling primitives
         dispatcher.addMethod("Font", (self, process, args) -> switch (args.size()) {

@@ -80,7 +80,7 @@ public class DocusignEnvelopesApi extends JanitorComposed<DocusignEnvelopesApi> 
             }
         })
                 .setMetaData(Janitor.MetaData.HELP, "getDocumentWithHttpInfo(accountId, envelopeId, documentId, options): Downloads a document of the envelope and returns its content as binary, or null; options is an optional map with the get document options, e.g. certificate.")
-                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
 
     }
 

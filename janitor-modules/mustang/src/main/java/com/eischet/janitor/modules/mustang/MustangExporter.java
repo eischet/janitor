@@ -87,7 +87,7 @@ public class MustangExporter extends JanitorWrapper<IZUGFeRDExporter> {
             }
             return Janitor.binary(out.toByteArray());
         }).setMetaData(Janitor.MetaData.HELP, "toBinary(): Returns the PDF with the embedded invoice data as binary data, like export(path) without a file.")
-                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
 
         DISPATCH.addBuilderMethod("setProfile", (self, process, args) -> {
             final String profileName = args.getRequiredStringValue(0);

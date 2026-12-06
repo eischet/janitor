@@ -69,7 +69,6 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
     /**
      * The type of binary data, which has no constant in {@link ScriptType}.
      */
-    private static final ScriptType BINARY = new ScriptType.Builtin("binary");
 
     public static final String authHeaderName = "Authorization";
 
@@ -168,7 +167,7 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
         }).setMetaData(Janitor.MetaData.HELP, "getBinary(url): Sends a GET request and returns the response body as binary data, or null if it is empty; a failed request is an error.")
-                .setMetaData(Janitor.MetaData.RETURNS, BINARY);
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
 
         DISPATCH.addMethod("getJson", (self, process, args) -> {
             try {

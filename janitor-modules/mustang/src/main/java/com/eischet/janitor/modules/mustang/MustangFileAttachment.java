@@ -43,7 +43,7 @@ public class MustangFileAttachment extends JanitorWrapper<FileAttachment> {
             final byte[] data = self.janitorGetHostValue().getData();
             return data == null ? Janitor.NULL : Janitor.binary(data);
         }).setMetaData(Janitor.MetaData.HELP, "getData(): Returns the content of the file as binary data, or null if none is set.")
-                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BINARY);
     }
 
     public MustangFileAttachment() {
