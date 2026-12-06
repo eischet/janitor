@@ -57,11 +57,6 @@ public class ExcelFileRow implements FileRow {
     }
 
     @Override
-    public @NotNull String janitorClassName() {
-        return "file-row";
-    }
-
-    @Override
     public String toString() {
         return row.toString();
     }

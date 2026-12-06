@@ -120,4 +120,9 @@ public interface FileRow extends JanitorObject, HasDispatcher<FileRow> {
     default Dispatcher<FileRow> getDispatcher() {
         return DISPATCH;
     }
+
+    @Override
+    default @NotNull String janitorClassName() {
+        return DISPATCH.getMetaData(Janitor.MetaData.CLASS);
+    }
 }

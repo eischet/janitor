@@ -157,9 +157,4 @@ public class ExcelFileReader extends TabularFileReader implements AutoCloseable 
             wasClosed = true;
         }
     }
-
-    @Override
-    public @NotNull String janitorClassName() {
-        return "excel-file-reader";
-    }
 }

@@ -91,9 +91,4 @@ public class CsvFileReader extends TabularFileReader {
         };
     }
 
-
-    @Override
-    public @NotNull String janitorClassName() {
-        return "csv-reader";
-    }
 }

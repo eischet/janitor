@@ -133,4 +133,8 @@ public abstract class TabularFileReader extends JanitorComposed<TabularFileReade
         return iterator();
     }
 
+    @Override
+    public @NotNull String janitorClassName() {
+        return DISPATCH.getMetaData(Janitor.MetaData.CLASS);
+    }
 }

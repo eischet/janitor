@@ -68,9 +68,4 @@ public class CsvFileRow implements FileRow {
     public String toString() {
         return row.toString();
     }
-
-    @Override
-    public @NotNull String janitorClassName() {
-        return "csv-row";
-    }
 }
