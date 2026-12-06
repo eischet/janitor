@@ -173,9 +173,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -207,9 +207,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -246,9 +246,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -271,9 +271,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -301,9 +301,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -324,9 +324,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -348,9 +348,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -372,9 +372,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -396,9 +396,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -421,9 +421,9 @@ This module defines no object types of its own.
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
 | `title` | property, string | The title of the image; writable. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -445,9 +445,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -470,9 +470,9 @@ This module defines no object types of its own.
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
 | `title` | property, string | The title of the link; writable. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -496,9 +496,9 @@ This module defines no object types of its own.
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
 | `title` | property, string | The title of the definition; writable. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -530,9 +530,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -553,9 +553,9 @@ This module defines no object types of its own.
 | `parent` | property, read-only | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property, read-only | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string, read-only | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -588,9 +588,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -611,9 +611,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -636,9 +636,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -659,9 +659,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -682,9 +682,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -707,9 +707,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -731,9 +731,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -754,9 +754,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -778,9 +778,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |
@@ -802,9 +802,9 @@ This module defines no object types of its own.
 | `parent` | property | The parent node, or null if the node has none; read-only. |
 | `prependChild(node)` | method | Adds the given node as the first child of this node. |
 | `previous` | property | The previous sibling node, or null if there is none; read-only. |
-| `toHtml(...)` | method | Converts the node to html representation |
-| `toMarkdown(...)` | method | Converts the node to markdown representation |
-| `toText(...)` | method | Converts the node to plain text representation |
+| `toHtml()` | method | Renders the node and its children as HTML, including GitHub-flavored tables. |
+| `toMarkdown()` | method | Renders the node and its children as Markdown text. |
+| `toText()` | method | Renders the text of the node and its children as plain text, without markup. |
 | `type` | property, string | The kind of node, e.g. "Paragraph", "Heading" or "Text"; read-only. |
 | `unlink()` | method | Removes the node, with its children, from its parent and siblings. |
 | `visit(...)` | method |  |

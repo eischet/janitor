@@ -9,6 +9,7 @@ import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.dispatch.Dispatcher;
 import com.eischet.janitor.api.types.functions.JCallable;
+import com.eischet.janitor.api.types.functions.Signature;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
 import com.eischet.janitor.logging.JanitorLogger;
@@ -54,6 +55,16 @@ public abstract class CMNode extends JanitorWrapper<Node> {
 
     public static final WrapperDispatchTable<Node> dispatch = new WrapperDispatchTable<>(CMNode.class);
 
+    private static final Signature TO_HTML = Signature.method("toHtml")
+            .returns(ScriptType.STRING)
+            .help("Renders the node and its children as HTML, including GitHub-flavored tables.");
+    private static final Signature TO_MARKDOWN = Signature.method("toMarkdown")
+            .returns(ScriptType.STRING)
+            .help("Renders the node and its children as Markdown text.");
+    private static final Signature TO_TEXT = Signature.method("toText")
+            .returns(ScriptType.STRING)
+            .help("Renders the text of the node and its children as plain text, without markup.");
+
     static {
         dispatch.addStringProperty("type", self -> self.janitorGetHostValue().getClass().getSimpleName())
                 .setMetaData(Janitor.MetaData.HELP, "type: The kind of node, e.g. \"Paragraph\", \"Heading\" or \"Text\"; read-only.");
@@ -90,21 +101,18 @@ public abstract class CMNode extends JanitorWrapper<Node> {
             self.janitorGetHostValue().prependChild(args.getRequired(0, CMNode.class).janitorGetHostValue());
         })
                 .setMetaData(Janitor.MetaData.HELP, "prependChild(node): Adds the given node as the first child of this node.");
-        dispatch.addMethod("toHtml", (self, process, args) -> {
+        dispatch.addMethod(TO_HTML, (self, process, args) -> {
             var renderer = HtmlRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to html representation")
-                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
-        dispatch.addMethod("toMarkdown", (self, process, args) -> {
+        });
+        dispatch.addMethod(TO_MARKDOWN, (self, process, args) -> {
             var renderer = MarkdownRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to markdown representation")
-                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
-        dispatch.addMethod("toText", (self, process, args) -> {
+        });
+        dispatch.addMethod(TO_TEXT, (self, process, args) -> {
             var renderer = TextContentRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to plain text representation")
-                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
+        });
         dispatch.addVoidMethod("visit", (self, process, args) -> {
             final JanitorObject callback = args.getRequired(0, JanitorObject.class);
             if (callback instanceof JCallable callable) {
