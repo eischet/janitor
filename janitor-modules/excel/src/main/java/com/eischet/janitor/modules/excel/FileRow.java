@@ -31,14 +31,23 @@ public interface FileRow extends JanitorObject, HasDispatcher<FileRow> {
     private static DispatchTable<FileRow> dispatchTable() {
         final DispatchTable<FileRow> dispatch = new DispatchTable<>();
         dispatch.setMetaData(Janitor.MetaData.CLASS, "FileRow");
-        dispatch.setMetaData(Janitor.MetaData.HELP, "A row of an Excel or CSV file, as a loop over a reader returns them. "
-                + "row[0] and row[\"Name\"] read a value by its column number (from 0) or header (see useHeaders()), row.B by the column's letters "
-                + "as in Excel; all three return it as a string. row.dateB returns the value of column B as a date.");
+        dispatch.setMetaData(Janitor.MetaData.HELP, "A row of an Excel or CSV file. A reader from excel.read, excel.fromString or "
+                + "excel.fromBinary hands them out one by one in a loop: for (row in reader) { ... }. A row offers four ways to read a value. "
+                + "row[0] reads the column with that number, counted from 0. "
+                + "row[\"Name\"] reads the column with that header; this needs reader.useHeaders() before the loop, which takes the first "
+                + "row read (after startAt) as the headers instead of handing it out, and the header must match exactly, including case. "
+                + "row.B reads the column with these letters as in Excel (A, B, ..., Z, AA, ...; upper or lower case, at most three letters). "
+                + "row.dateB reads column B as a date-time at midnight, for date cells of Excel files; CSV rows always return null there. "
+                + "row[...] and row.B return strings or null. In Excel files, empty cells and cells that are neither text nor number "
+                + "(formulas, booleans) are null; text has its white space collapsed and trimmed; numbers are cut to whole numbers, so 2.5 "
+                + "becomes \"2\" and a date cell gives the day's serial number. In CSV files, the value is the text as written, without "
+                + "surrounding quotes. A missing header gives null; a column number beyond the end gives null in Excel files and an error in "
+                + "CSV files. asMap() returns all columns by header.");
         dispatch.addMethod("asMap", (self, process, arguments) -> {
             @NotNull final JMap map = Janitor.map();
             self.getHeaders().forEach(header -> map.put(header, Janitor.nullableString(self.getStringByHeader(header))));
             return map;
-        }).setMetaData(Janitor.MetaData.HELP, "asMap(): Returns the row as a map from column header to value.")
+        }).setMetaData(Janitor.MetaData.HELP, "asMap(): Returns the row as a map from each header to the value of its column, as strings or null; empty without reader.useHeaders().")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.MAP);
         dispatch.addMethod(JanitorAntlrCompiler.INDEXED_GET_METHOD, (self, process, arguments) -> {
             final JanitorObject index = arguments.get(0);
