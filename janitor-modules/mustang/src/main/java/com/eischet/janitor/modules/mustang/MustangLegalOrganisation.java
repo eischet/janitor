@@ -13,7 +13,7 @@ import org.mustangproject.LegalOrganisation;
  */
 public class MustangLegalOrganisation extends JanitorWrapper<LegalOrganisation> {
 
-    public static final WrapperDispatchTable<LegalOrganisation> DISPATCH = new WrapperDispatchTable<>(MustangLegalOrganisation::new);
+    public static final WrapperDispatchTable<LegalOrganisation> DISPATCH = new WrapperDispatchTable<>(MustangLegalOrganisation.class, MustangLegalOrganisation::new);
 
     static {
         DISPATCH.addBuilderMethod("setSchemedID", (self, process, args) ->

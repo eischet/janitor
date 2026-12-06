@@ -10,7 +10,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the options that are used when an envelope is created. */
 public class DocusignCreateEnvelopeOptions extends JanitorComposed<DocusignEnvelopeDefinition> {
 
-    public static final DispatchTable<DocusignEnvelopeDefinition> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignEnvelopeDefinition> DISPATCHER = new DispatchTable<>(DocusignCreateEnvelopeOptions.class);
 
     protected final EnvelopesApi.CreateEnvelopeOptions wrapped;
 

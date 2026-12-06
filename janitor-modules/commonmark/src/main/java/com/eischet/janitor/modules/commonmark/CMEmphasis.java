@@ -10,7 +10,7 @@ import org.commonmark.node.Emphasis;
 
 /** Wrapper for the CommonMark emphasis node. */
 public class CMEmphasis extends CMNode {
-    public static final WrapperDispatchTable<Emphasis> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Emphasis> dispatch = new WrapperDispatchTable<>(CMEmphasis.class);
 
     static {
         // TODO: method accept

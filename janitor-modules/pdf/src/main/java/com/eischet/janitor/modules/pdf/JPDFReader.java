@@ -22,7 +22,7 @@ import java.io.IOException;
  */
 public class JPDFReader extends JanitorWrapper<PdfReader> {
 
-    public static final WrapperDispatchTable<PdfReader> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<PdfReader> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFReader.class);
 
     static {
         DISPATCH_TABLE.addIntegerProperty("numberOfPages", self -> self.janitorGetHostValue().getNumberOfPages())

@@ -10,7 +10,7 @@ import org.commonmark.node.ListBlock;
 
 /** Base class for the script wrappers of CommonMark list blocks, i.e. bullet lists and ordered lists. */
 public abstract class CMListBlock extends CMNode {
-    public static final WrapperDispatchTable<ListBlock> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<ListBlock> dispatch = new WrapperDispatchTable<>(CMListBlock.class);
 
     static {
         dispatch.addBooleanProperty("tight",

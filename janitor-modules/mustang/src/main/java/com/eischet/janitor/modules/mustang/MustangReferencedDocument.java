@@ -16,7 +16,7 @@ import org.mustangproject.ReferencedDocument;
  */
 public class MustangReferencedDocument extends JanitorWrapper<ReferencedDocument> {
 
-    public static final WrapperDispatchTable<ReferencedDocument> DISPATCH = new WrapperDispatchTable<>(MustangReferencedDocument::new);
+    public static final WrapperDispatchTable<ReferencedDocument> DISPATCH = new WrapperDispatchTable<>(MustangReferencedDocument.class, MustangReferencedDocument::new);
 
     static {
         DISPATCH.addBuilderMethod("setIssuerAssignedID", (self, process, args) -> self.janitorGetHostValue().setIssuerAssignedID(args.getRequiredStringValue(0)))

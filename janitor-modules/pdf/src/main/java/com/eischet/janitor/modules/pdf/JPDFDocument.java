@@ -24,7 +24,7 @@ import org.openpdf.text.Document;
  */
 public class JPDFDocument extends JanitorWrapper<Document> {
 
-    public static final WrapperDispatchTable<Document> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Document> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFDocument.class);
 
     static {
         DISPATCH_TABLE.addBuilderMethod("add", (self, process, args) -> self.janitorGetHostValue().add(PdfElements.requireElement(process, args, 0)))

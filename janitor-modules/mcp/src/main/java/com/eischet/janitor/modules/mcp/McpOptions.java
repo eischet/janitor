@@ -28,7 +28,7 @@ public class McpOptions extends JanitorComposed<McpOptions> {
     /** The older HTTP+SSE transport, for servers that still require it. */
     public static final String TRANSPORT_SSE = "sse";
 
-    public static final DispatchTable<McpOptions> DISPATCH = new DispatchTable<>(McpOptions::new);
+    public static final DispatchTable<McpOptions> DISPATCH = new DispatchTable<>(McpOptions.class, McpOptions::new);
 
     static {
         DISPATCH.addSecondsProperty("timeout", McpOptions::getTimeoutSeconds, McpOptions::setTimeoutSeconds)

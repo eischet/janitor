@@ -18,7 +18,7 @@ import org.openpdf.text.List;
  */
 public class JPDFList extends JanitorWrapper<List> {
 
-    public static final WrapperDispatchTable<List> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<List> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFList.class);
 
     static {
         DISPATCH_TABLE.addBuilderMethod("add", (self, process, args) -> {

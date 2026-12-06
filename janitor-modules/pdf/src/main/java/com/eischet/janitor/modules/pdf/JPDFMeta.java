@@ -16,7 +16,7 @@ import org.openpdf.text.Meta;
  */
 public class JPDFMeta extends JanitorWrapper<Meta> {
 
-    public static final WrapperDispatchTable<Meta> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Meta> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFMeta.class);
 
     static {
         DISPATCH_TABLE.addStringProperty("name", self -> self.janitorGetHostValue().getName())

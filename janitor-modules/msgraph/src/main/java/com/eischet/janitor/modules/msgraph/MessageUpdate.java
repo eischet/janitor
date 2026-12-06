@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class MessageUpdate extends JanitorComposed<MessageUpdate> {
 
-    public static final DispatchTable<MessageUpdate> DISPATCH = new DispatchTable<>(MessageUpdate::new);
+    public static final DispatchTable<MessageUpdate> DISPATCH = new DispatchTable<>(MessageUpdate.class, MessageUpdate::new);
 
     static {
         DISPATCH.addStringProperty("subject", MessageUpdate::getSubject, MessageUpdate::setSubject)

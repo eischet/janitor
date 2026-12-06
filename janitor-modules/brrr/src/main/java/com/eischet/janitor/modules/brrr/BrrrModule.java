@@ -25,7 +25,7 @@ public class BrrrModule extends JanitorComposed<BrrrModule> implements JanitorMo
 
     public static final JanitorModuleRegistration REGISTRATION = new JanitorModuleRegistration("brrr", BrrrModule::new).withDispatcher(() -> BrrrModule.DISPATCH);
 
-    public static final DispatchTable<BrrrModule> DISPATCH = new DispatchTable<>(BrrrModule::new, false);
+    public static final DispatchTable<BrrrModule> DISPATCH = new DispatchTable<>(BrrrModule.class, BrrrModule::new, false);
 
     static {
         DISPATCH.setMetaData(com.eischet.janitor.api.Janitor.MetaData.HELP, "Sends push notifications through the Brrr service.");

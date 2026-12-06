@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the DocuSign sign here. */
 public class DocusignSignHere extends JanitorComposed<DocusignSignHere> {
 
-    public static final DispatchTable<DocusignSignHere> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignSignHere> DISPATCHER = new DispatchTable<>(DocusignSignHere.class);
 
     static {
         // String properties

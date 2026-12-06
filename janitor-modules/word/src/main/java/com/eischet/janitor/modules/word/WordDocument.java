@@ -62,7 +62,7 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
 
     private static final JanitorLogger log = JanitorLogger.getLogger(WordDocument.class);
 
-    public static final DispatchTable<WordDocument> DISPATCH = new DispatchTable<>(false);
+    public static final DispatchTable<WordDocument> DISPATCH = new DispatchTable<>(WordDocument.class, false);
 
     private static final ScriptType BINARY = new ScriptType.Builtin("binary");
     private static final QName XML_SPACE = new QName("http://www.w3.org/XML/1998/namespace", "space");

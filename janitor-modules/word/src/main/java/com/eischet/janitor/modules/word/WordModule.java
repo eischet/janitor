@@ -43,7 +43,7 @@ import java.nio.file.Path;
  */
 public class WordModule extends JanitorComposed<WordModule> implements JanitorModule {
 
-    public static final DispatchTable<WordModule> dispatcher = new DispatchTable<>(WordModule::new, false);
+    public static final DispatchTable<WordModule> dispatcher = new DispatchTable<>(WordModule.class, WordModule::new, false);
 
     static {
         dispatcher.setMetaData(Janitor.MetaData.HELP, "Fills in, creates and reads Word documents (.docx).");

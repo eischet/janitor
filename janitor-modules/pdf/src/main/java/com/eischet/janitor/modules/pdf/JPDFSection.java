@@ -18,7 +18,7 @@ import org.openpdf.text.Section;
  */
 public class JPDFSection extends JanitorWrapper<Section> {
 
-    public static final WrapperDispatchTable<Section> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Section> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFSection.class);
 
     static {
         addCommonSectionAttributes(DISPATCH_TABLE);

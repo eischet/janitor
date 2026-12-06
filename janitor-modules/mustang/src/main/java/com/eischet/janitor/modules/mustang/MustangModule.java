@@ -14,7 +14,7 @@ public class MustangModule extends JanitorComposed<MustangModule> implements Jan
 
     public static final JanitorModuleRegistration REGISTRATION = new JanitorModuleRegistration("mustang", MustangModule::new).withDispatcher(() -> MustangModule.DISPATCH);
 
-    public static final DispatchTable<MustangModule> DISPATCH = new DispatchTable<>(MustangModule::new, false);
+    public static final DispatchTable<MustangModule> DISPATCH = new DispatchTable<>(MustangModule.class, MustangModule::new, false);
 
     static {
         DISPATCH.setMetaData(com.eischet.janitor.api.Janitor.MetaData.HELP, "Creates electronic invoices in the ZUGFeRD / Factur-X / XRechnung formats, based on the Mustang project.");

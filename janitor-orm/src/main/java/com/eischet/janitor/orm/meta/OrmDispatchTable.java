@@ -3,7 +3,6 @@
 
 package com.eischet.janitor.orm.meta;
 
-import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.dispatch.DispatchTable;
 import com.eischet.janitor.api.types.interop.*;
 import com.eischet.janitor.orm.dao.Uplink;
@@ -29,10 +28,9 @@ public class OrmDispatchTable<T extends OrmObject, U extends Uplink> extends Dis
     protected final @NotNull Function<U, T> constructor;
 
     public OrmDispatchTable(final @NotNull Class<T> wrangledClass, final @NotNull Function<U, T> constructor) {
-        super(null, true);
+        super(wrangledClass, null, true);
         this.wrangledClass = wrangledClass;
         this.constructor = constructor;
-        setMetaData(Janitor.MetaData.CLASS, wrangledClass.getSimpleName());
     }
 
     /**

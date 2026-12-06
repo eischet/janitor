@@ -14,7 +14,7 @@ import java.util.Locale;
  * Wrapper for the GFM table cell node; its children are the inline contents of the cell.
  */
 public class CMTableCell extends CMNode {
-    public static final WrapperDispatchTable<TableCell> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<TableCell> dispatch = new WrapperDispatchTable<>(CMTableCell.class);
 
     static {
         dispatch.addBooleanProperty("header",

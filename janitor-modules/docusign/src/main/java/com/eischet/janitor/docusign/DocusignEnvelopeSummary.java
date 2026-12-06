@@ -12,7 +12,7 @@ import com.eischet.janitor.api.types.dispatch.Dispatcher;
 /** Wrapper for the summary that DocuSign returns after an envelope was created. */
 public class DocusignEnvelopeSummary extends JanitorComposed<DocusignEnvelopeSummary> {
 
-    public static final DispatchTable<DocusignEnvelopeSummary> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignEnvelopeSummary> DISPATCHER = new DispatchTable<>(DocusignEnvelopeSummary.class);
 
     static {
         // String properties

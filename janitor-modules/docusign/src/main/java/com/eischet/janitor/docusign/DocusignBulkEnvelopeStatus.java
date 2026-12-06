@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the DocuSign bulk envelope status. */
 public class DocusignBulkEnvelopeStatus extends JanitorComposed<DocusignBulkEnvelopeStatus> {
 
-    public static final DispatchTable<DocusignBulkEnvelopeStatus> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignBulkEnvelopeStatus> DISPATCHER = new DispatchTable<>(DocusignBulkEnvelopeStatus.class);
 
     static {
         // String properties

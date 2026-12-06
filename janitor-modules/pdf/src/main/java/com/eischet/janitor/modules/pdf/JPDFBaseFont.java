@@ -26,7 +26,7 @@ import java.io.IOException;
  */
 public class JPDFBaseFont extends JanitorWrapper<BaseFont> {
 
-    public static final WrapperDispatchTable<BaseFont> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<BaseFont> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFBaseFont.class);
 
     private static final String BINARY_FONT_NAME = "binary.ttf";
 

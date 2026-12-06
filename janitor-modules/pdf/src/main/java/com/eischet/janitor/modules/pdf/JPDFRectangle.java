@@ -18,7 +18,7 @@ import java.awt.Color;
  */
 public class JPDFRectangle extends JanitorWrapper<Rectangle> {
 
-    public static final WrapperDispatchTable<Rectangle> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Rectangle> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFRectangle.class);
 
     static {
         DISPATCH_TABLE.addDoubleProperty("left", self -> self.janitorGetHostValue().getLeft(), (self, value) -> self.janitorGetHostValue().setLeft((float) value))

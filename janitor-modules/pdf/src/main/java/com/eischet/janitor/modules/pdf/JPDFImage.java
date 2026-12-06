@@ -24,7 +24,7 @@ import java.io.IOException;
  */
 public class JPDFImage extends JanitorWrapper<Image> {
 
-    public static final WrapperDispatchTable<Image> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Image> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFImage.class);
 
     static {
         DISPATCH_TABLE.addIntegerProperty("alignment", self -> self.janitorGetHostValue().getAlignment(), (self, value) -> self.janitorGetHostValue().setAlignment(value))

@@ -10,7 +10,7 @@ import org.commonmark.node.ListItem;
 
 /** Wrapper for the CommonMark list item node. */
 public class CMListItem extends CMNode {
-    public static final WrapperDispatchTable<ListItem> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<ListItem> dispatch = new WrapperDispatchTable<>(CMListItem.class);
 
     static {
         // TODO: method accept

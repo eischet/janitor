@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 /** A Java class that is going to be generated: it consists of a name and fields, for which accessors and a dispatch table are generated. */
 public class GeneratedClass extends JanitorComposed<GeneratedClass> implements JavaType {
 
-    public static final DispatchTable<GeneratedClass> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<GeneratedClass> DISPATCH = new DispatchTable<>(GeneratedClass.class);
 
     static {
         DISPATCH.addStringProperty("name", GeneratedClass::getName)

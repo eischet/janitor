@@ -97,7 +97,7 @@ public class JsonConfidentialFieldsTestCase extends JanitorTest {
     }
 
     private static class Login extends JanitorComposed<Login> {
-        public static final DispatchTable<Login> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<Login> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addStringProperty("user", self -> self.user, (self, value) -> self.user = value);

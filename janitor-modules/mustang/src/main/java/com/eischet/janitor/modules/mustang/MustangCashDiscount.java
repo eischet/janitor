@@ -13,7 +13,7 @@ import org.mustangproject.CashDiscount;
  */
 public class MustangCashDiscount extends JanitorWrapper<CashDiscount> {
 
-    public static final WrapperDispatchTable<CashDiscount> DISPATCH = new WrapperDispatchTable<>(MustangCashDiscount::new);
+    public static final WrapperDispatchTable<CashDiscount> DISPATCH = new WrapperDispatchTable<>(MustangCashDiscount.class, MustangCashDiscount::new);
 
     static {
         DISPATCH.addBuilderMethod("setPercent", (self, process, args) -> self.janitorGetHostValue().setPercent(args.getRequiredJNumber(0).toBigDecimal()))

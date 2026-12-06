@@ -18,7 +18,7 @@ import org.openpdf.text.ListItem;
  */
 public class JPDFListItem extends JanitorWrapper<ListItem> {
 
-    public static final WrapperDispatchTable<ListItem> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<ListItem> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFListItem.class);
 
     static {
         JPDFPhrase.addCommonPhraseAttributes(DISPATCH_TABLE);

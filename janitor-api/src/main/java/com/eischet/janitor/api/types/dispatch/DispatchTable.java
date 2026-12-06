@@ -3,7 +3,9 @@
 
 package com.eischet.janitor.api.types.dispatch;
 
+import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
@@ -11,6 +13,10 @@ import java.util.function.Supplier;
 
 /**
  * Dispatch Table variant for most object.
+ * <p>
+ * The constructors that take a class name, or a Java class whose simple name is used, store it as
+ * {@link Janitor.MetaData#CLASS}, the name under which scripts, editors and documentation know the class.
+ * </p>
  *
  * @param <T> any type of JanitorObject
  * @see com.eischet.janitor.api.types.composed.JanitorComposed for the main user of this class
@@ -63,6 +69,114 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      */
     public <P extends JanitorObject> DispatchTable(final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
         super(parent, caster, includeApplyMethod);
+    }
+
+    /**
+     * Create a "root" dispatch table for a class named as scripts and documentation see it.
+     *
+     * @param className              the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
+     * @param javaDefaultConstructor a default constructor for the type
+     * @param includeApplyMethod     whether to include the apply method
+     */
+    public DispatchTable(final @NotNull String className, final @Nullable Supplier<T> javaDefaultConstructor, final boolean includeApplyMethod) {
+        this(javaDefaultConstructor, includeApplyMethod);
+        setMetaData(Janitor.MetaData.CLASS, className);
+    }
+
+    /**
+     * Create a "root" dispatch table, named after the simple name of a Java class.
+     *
+     * @param type                   the Java class whose simple name becomes the class name
+     * @param javaDefaultConstructor a default constructor for the type
+     * @param includeApplyMethod     whether to include the apply method
+     */
+    public DispatchTable(final @NotNull Class<?> type, final @Nullable Supplier<T> javaDefaultConstructor, final boolean includeApplyMethod) {
+        this(type.getSimpleName(), javaDefaultConstructor, includeApplyMethod);
+    }
+
+    /**
+     * Create a "root" dispatch table with the apply method, for a class named as scripts and documentation see it.
+     *
+     * @param className              the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
+     * @param javaDefaultConstructor a default constructor for the type
+     */
+    public DispatchTable(final @NotNull String className, final @Nullable Supplier<T> javaDefaultConstructor) {
+        this(className, javaDefaultConstructor, true);
+    }
+
+    /**
+     * Create a "root" dispatch table with the apply method, named after the simple name of a Java class.
+     *
+     * @param type                   the Java class whose simple name becomes the class name
+     * @param javaDefaultConstructor a default constructor for the type
+     */
+    public DispatchTable(final @NotNull Class<?> type, final @Nullable Supplier<T> javaDefaultConstructor) {
+        this(type.getSimpleName(), javaDefaultConstructor, true);
+    }
+
+    /**
+     * Create a "root" dispatch table for a class named as scripts and documentation see it.
+     *
+     * @param className          the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
+     * @param includeApplyMethod whether to include the apply method
+     */
+    public DispatchTable(final @NotNull String className, final boolean includeApplyMethod) {
+        this(className, null, includeApplyMethod);
+    }
+
+    /**
+     * Create a "root" dispatch table, named after the simple name of a Java class.
+     *
+     * @param type               the Java class whose simple name becomes the class name
+     * @param includeApplyMethod whether to include the apply method
+     */
+    public DispatchTable(final @NotNull Class<?> type, final boolean includeApplyMethod) {
+        this(type.getSimpleName(), null, includeApplyMethod);
+    }
+
+    /**
+     * Create a "root" dispatch table with the apply method, for a class named as scripts and documentation see it.
+     *
+     * @param className the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
+     */
+    public DispatchTable(final @NotNull String className) {
+        this(className, null, true);
+    }
+
+    /**
+     * Create a "root" dispatch table with the apply method, named after the simple name of a Java class.
+     *
+     * @param type the Java class whose simple name becomes the class name
+     */
+    public DispatchTable(final @NotNull Class<?> type) {
+        this(type.getSimpleName(), null, true);
+    }
+
+    /**
+     * Create a "child" or "subclass" dispatch table for a class named as scripts and documentation see it.
+     *
+     * @param className          the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
+     * @param parent             the parent or super "class" dispatch table
+     * @param caster             a function to case from our T type to the parent P type, because Java cannot provide this automatically
+     * @param includeApplyMethod whether to include the apply method
+     * @param <P>                the type of the parent dispatch table
+     */
+    public <P extends JanitorObject> DispatchTable(final @NotNull String className, final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
+        this(parent, caster, includeApplyMethod);
+        setMetaData(Janitor.MetaData.CLASS, className);
+    }
+
+    /**
+     * Create a "child" or "subclass" dispatch table, named after the simple name of a Java class.
+     *
+     * @param type               the Java class whose simple name becomes the class name
+     * @param parent             the parent or super "class" dispatch table
+     * @param caster             a function to case from our T type to the parent P type, because Java cannot provide this automatically
+     * @param includeApplyMethod whether to include the apply method
+     * @param <P>                the type of the parent dispatch table
+     */
+    public <P extends JanitorObject> DispatchTable(final @NotNull Class<?> type, final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
+        this(type.getSimpleName(), parent, caster, includeApplyMethod);
     }
 
     /**

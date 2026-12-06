@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the DocuSign error details. */
 public class DocusignErrorDetails extends JanitorComposed<DocusignErrorDetails> {
 
-    public static final DispatchTable<DocusignErrorDetails> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignErrorDetails> DISPATCHER = new DispatchTable<>(DocusignErrorDetails.class);
 
     static {
         // String properties

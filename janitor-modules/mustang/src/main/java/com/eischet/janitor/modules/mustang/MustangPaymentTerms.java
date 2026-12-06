@@ -16,7 +16,7 @@ import org.mustangproject.PaymentTerms;
  */
 public class MustangPaymentTerms extends JanitorWrapper<PaymentTerms> {
 
-    public static final WrapperDispatchTable<PaymentTerms> DISPATCH = new WrapperDispatchTable<>(MustangPaymentTerms::new);
+    public static final WrapperDispatchTable<PaymentTerms> DISPATCH = new WrapperDispatchTable<>(MustangPaymentTerms.class, MustangPaymentTerms::new);
 
     static {
         DISPATCH.addBuilderMethod("setDescription", (self, process, args) -> self.janitorGetHostValue().setDescription(args.getRequiredStringValue(0)))

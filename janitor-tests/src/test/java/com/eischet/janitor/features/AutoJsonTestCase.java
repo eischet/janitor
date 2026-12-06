@@ -262,7 +262,7 @@ public class AutoJsonTestCase extends JanitorTest {
      */
 
     private static class SimpleObject extends JanitorComposed<SimpleObject> {
-        public static final DispatchTable<SimpleObject> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<SimpleObject> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addStringProperty("foo", SimpleObject::getFoo, SimpleObject::setFoo);
@@ -302,7 +302,7 @@ public class AutoJsonTestCase extends JanitorTest {
     }
 
     private static class ThingWithListProp extends JanitorComposed<ThingWithListProp> {
-        public static final DispatchTable<ThingWithListProp> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<ThingWithListProp> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addListOfStringsProperty("list", ThingWithListProp::getList, ThingWithListProp::setList);
@@ -324,7 +324,7 @@ public class AutoJsonTestCase extends JanitorTest {
     }
 
     private static class ThingWithLongListProp extends JanitorComposed<ThingWithLongListProp> {
-        public static final DispatchTable<ThingWithLongListProp> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<ThingWithLongListProp> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addListOfLongsProperty("list", ThingWithLongListProp::getList, ThingWithLongListProp::setList);
@@ -346,7 +346,7 @@ public class AutoJsonTestCase extends JanitorTest {
     }
 
     private static class Mixed extends JanitorComposed<Mixed> {
-        public static final DispatchTable<Mixed> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<Mixed> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addObjectProperty("a", Mixed::getA, Mixed::setA, ThingWithListProp::new);
@@ -417,7 +417,7 @@ public class AutoJsonTestCase extends JanitorTest {
     }
 
     private static class Inheritor extends Mixed {
-        public static final DispatchTable<Inheritor> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<Inheritor> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addStringProperty("gumbo", Inheritor::getGumbo, Inheritor::setGumbo);

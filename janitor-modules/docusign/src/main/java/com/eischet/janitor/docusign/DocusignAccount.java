@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for a DocuSign account, as listed in the user information. */
 public class DocusignAccount extends JanitorComposed<DocusignAccount> {
 
-    public static final DispatchTable<DocusignAccount> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<DocusignAccount> DISPATCH = new DispatchTable<>(DocusignAccount.class);
 
     static {
         DISPATCH.addStringProperty("accountId", self -> self.account.getAccountId())

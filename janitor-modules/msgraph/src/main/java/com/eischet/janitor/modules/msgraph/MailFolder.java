@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /** A Graph "mailFolder" resource, reduced to the properties this module uses. */
 public class MailFolder extends JanitorComposed<MailFolder> {
 
-    public static final DispatchTable<MailFolder> DISPATCH = new DispatchTable<>(MailFolder::new);
+    public static final DispatchTable<MailFolder> DISPATCH = new DispatchTable<>(MailFolder.class, MailFolder::new);
 
     static {
         DISPATCH.addStringProperty("id", MailFolder::getId, MailFolder::setId)

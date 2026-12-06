@@ -10,7 +10,7 @@ import org.commonmark.node.Heading;
 
 /** Wrapper for the CommonMark heading node. */
 public class CMHeading extends CMNode {
-    public static final WrapperDispatchTable<Heading> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Heading> dispatch = new WrapperDispatchTable<>(CMHeading.class);
 
     static {
         // TODO: method accept

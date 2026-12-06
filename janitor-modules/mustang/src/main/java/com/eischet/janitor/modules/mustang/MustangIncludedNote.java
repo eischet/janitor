@@ -16,7 +16,7 @@ import org.mustangproject.SubjectCode;
  */
 public class MustangIncludedNote extends JanitorWrapper<IncludedNote> {
 
-    public static final WrapperDispatchTable<IncludedNote> DISPATCH = new WrapperDispatchTable<>(MustangIncludedNote::new);
+    public static final WrapperDispatchTable<IncludedNote> DISPATCH = new WrapperDispatchTable<>(MustangIncludedNote.class, MustangIncludedNote::new);
 
     static {
         DISPATCH.addBuilderMethod("setContent", (self, process, args) -> self.janitorGetHostValue().setContent(args.getRequiredStringValue(0)))

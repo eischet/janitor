@@ -10,7 +10,7 @@ import org.commonmark.node.HtmlInline;
 
 /** Wrapper for the CommonMark html inline node. */
 public class CMHtmlInline extends CMNode {
-    public static final WrapperDispatchTable<HtmlInline> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<HtmlInline> dispatch = new WrapperDispatchTable<>(CMHtmlInline.class);
 
     static {
         // TODO: method accept

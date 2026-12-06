@@ -22,7 +22,7 @@ import org.openpdf.text.pdf.PdfPTable;
  */
 public class JPDFPTable extends JanitorWrapper<PdfPTable> {
 
-    public static final WrapperDispatchTable<PdfPTable> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<PdfPTable> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFPTable.class);
 
     static {
         DISPATCH_TABLE.addMethod("addCell", (self, process, args) -> {

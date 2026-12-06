@@ -15,7 +15,7 @@ import org.openpdf.text.Chunk;
  */
 public class JPDFChunk extends JanitorWrapper<Chunk> {
 
-    public static final WrapperDispatchTable<Chunk> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Chunk> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFChunk.class);
 
     static {
         DISPATCH_TABLE.addStringProperty("content", self -> self.janitorGetHostValue().getContent())

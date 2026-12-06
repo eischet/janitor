@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /** A Graph "emailAddress" resource: an address and an optional display name. */
 public class EmailAddress extends JanitorComposed<EmailAddress> {
 
-    public static final DispatchTable<EmailAddress> DISPATCH = new DispatchTable<>(EmailAddress::new);
+    public static final DispatchTable<EmailAddress> DISPATCH = new DispatchTable<>(EmailAddress.class, EmailAddress::new);
 
     static {
         DISPATCH.addStringProperty("address", EmailAddress::getAddress, EmailAddress::setAddress)

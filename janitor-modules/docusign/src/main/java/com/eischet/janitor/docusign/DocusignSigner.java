@@ -13,7 +13,7 @@ import java.util.Objects;
 /** Wrapper for the DocuSign signer. */
 public class DocusignSigner extends JanitorComposed<DocusignSigner> {
 
-    public static final DispatchTable<DocusignSigner> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignSigner> DISPATCHER = new DispatchTable<>(DocusignSigner.class);
 
     static {
         // String properties

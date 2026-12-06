@@ -29,7 +29,7 @@ public class BrrrMessage extends JanitorComposed<BrrrMessage> {
 
     public static final String DUMMY_URL_DISABLED = "disabled";
 
-    public static final DispatchTable<BrrrMessage> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<BrrrMessage> DISPATCHER = new DispatchTable<>(BrrrMessage.class);
 
     static {
         DISPATCHER.addStringProperty("title", BrrrMessage::getTitle, BrrrMessage::setTitle)

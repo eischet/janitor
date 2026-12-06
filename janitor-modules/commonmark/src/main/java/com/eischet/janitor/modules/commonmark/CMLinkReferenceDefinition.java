@@ -10,7 +10,7 @@ import org.commonmark.node.LinkReferenceDefinition;
 
 /** Wrapper for the CommonMark link reference definition node. */
 public class CMLinkReferenceDefinition extends CMNode {
-    public static final WrapperDispatchTable<LinkReferenceDefinition> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<LinkReferenceDefinition> dispatch = new WrapperDispatchTable<>(CMLinkReferenceDefinition.class);
 
     static {
         // TODO: method accept

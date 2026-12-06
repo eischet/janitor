@@ -15,7 +15,7 @@ import java.util.Objects;
 /** Generates Java classes, e.g. entities with their dispatch tables, and writes them to files. */
 public class Generator extends JanitorComposed<Generator> {
 
-    public static final DispatchTable<Generator> DISPATCH = new DispatchTable<>(Generator::new);
+    public static final DispatchTable<Generator> DISPATCH = new DispatchTable<>(Generator.class, Generator::new);
 
     static {
 

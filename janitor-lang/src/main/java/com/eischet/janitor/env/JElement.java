@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 /** An element of an XML document, as seen by scripts: it has a name, attributes, text, and child elements. */
 public class JElement extends JanitorComposed<JElement> {
 
-    public static final DispatchTable<JElement> DISPATCH = new DispatchTable<>(null);
+    public static final DispatchTable<JElement> DISPATCH = new DispatchTable<>(JElement.class);
 
     static {
         // Every HELP text starts with "name: ", which the language reference relies on.

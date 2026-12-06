@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the DocuSign o auth token. */
 public class DocusignOAuthToken extends JanitorComposed<DocusignOAuthToken> {
 
-    public static final DispatchTable<DocusignOAuthToken> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignOAuthToken> DISPATCHER = new DispatchTable<>(DocusignOAuthToken.class);
 
     static {
         DISPATCHER.addStringProperty("accessToken", self -> self.wrapped.getAccessToken(), (self, value) -> self.wrapped.setAccessToken(value))

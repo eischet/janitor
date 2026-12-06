@@ -41,23 +41,23 @@ public class DefaultBuiltinTypes implements BuiltinTypes {
      */
     private static final int MAX_INTERNED_LENGTH = 10;
 
-    protected final DispatchTable<JanitorObject> baseDispatcher = new DispatchTable<>(null);
+    protected final DispatchTable<JanitorObject> baseDispatcher = new DispatchTable<>("object");
 
-    protected final WrapperDispatchTable<Map<JanitorObject, JanitorObject>> mapDispatcher = new WrapperDispatchTable<>(Janitor::map);
-    protected final DispatchTable<JString> stringDispatcher = new DispatchTable<>(baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<Map<JanitorObject, JanitorObject>> mapDispatcher = new WrapperDispatchTable<>("map", Janitor::map);
+    protected final DispatchTable<JString> stringDispatcher = new DispatchTable<>("string", baseDispatcher, it -> it, false);
 
     // TODO: figure out why I cannot write Dispatcher<JMap> here. I keep forgetting the subleties of the Java generics system...
     // I'm sure it's something with blah super foo extends lalala that everybody but me knows about. ;-)
 
-    protected final DispatchTable<JList> listDispatcher = new DispatchTable<>(baseDispatcher, it -> it, false);
-    protected final WrapperDispatchTable<Set<JanitorObject>> setDispatcher = new WrapperDispatchTable<>(baseDispatcher, it -> it, false);
-    protected final WrapperDispatchTable<Long> intDispatcher = new WrapperDispatchTable<>(baseDispatcher, it -> it, false);
-    protected final WrapperDispatchTable<byte[]> binaryDispatcher = new WrapperDispatchTable<>(baseDispatcher, it -> it, false);
-    protected final WrapperDispatchTable<Double> floatDispatcher = new WrapperDispatchTable<>(baseDispatcher, it -> it, false);
-    protected final WrapperDispatchTable<Pattern> regexDispatcher = new WrapperDispatchTable<>(baseDispatcher, it -> it, false);
-    protected final DispatchTable<JDuration> durationDispatch = new DispatchTable<>(baseDispatcher, it -> it, false);
-    protected final DispatchTable<JDateTime> dateTimeDispatch = new DispatchTable<>(baseDispatcher, it -> it, false);
-    protected final DispatchTable<JDate> dateDispatch = new DispatchTable<>(baseDispatcher, it -> it, false);
+    protected final DispatchTable<JList> listDispatcher = new DispatchTable<>("list", baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<Set<JanitorObject>> setDispatcher = new WrapperDispatchTable<>("set", baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<Long> intDispatcher = new WrapperDispatchTable<>("int", baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<byte[]> binaryDispatcher = new WrapperDispatchTable<>("binary", baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<Double> floatDispatcher = new WrapperDispatchTable<>("float", baseDispatcher, it -> it, false);
+    protected final WrapperDispatchTable<Pattern> regexDispatcher = new WrapperDispatchTable<>("regex", baseDispatcher, it -> it, false);
+    protected final DispatchTable<JDuration> durationDispatch = new DispatchTable<>("duration", baseDispatcher, it -> it, false);
+    protected final DispatchTable<JDateTime> dateTimeDispatch = new DispatchTable<>("datetime", baseDispatcher, it -> it, false);
+    protected final DispatchTable<JDate> dateDispatch = new DispatchTable<>("date", baseDispatcher, it -> it, false);
 
 
     private final JString emptyString;

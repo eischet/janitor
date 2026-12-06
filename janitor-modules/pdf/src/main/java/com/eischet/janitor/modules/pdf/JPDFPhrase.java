@@ -18,7 +18,7 @@ import org.openpdf.text.Phrase;
  */
 public class JPDFPhrase extends JanitorWrapper<Phrase> {
 
-    public static final WrapperDispatchTable<Phrase> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Phrase> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFPhrase.class);
 
     static {
         addCommonPhraseAttributes(DISPATCH_TABLE);

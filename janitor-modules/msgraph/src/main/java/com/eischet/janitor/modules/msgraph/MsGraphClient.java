@@ -70,7 +70,7 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
      */
     private static final Map<ClientKey, MsGraphClient> CLIENTS = new ConcurrentHashMap<>();
 
-    public static final DispatchTable<MsGraphClient> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<MsGraphClient> DISPATCH = new DispatchTable<>(MsGraphClient.class);
 
     static {
         DISPATCH.addMethod("folder", (self, process, args) -> {

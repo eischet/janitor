@@ -10,7 +10,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 
 /** Wrapper for a DocuSign envelope. */
 public class DocusignEnvelope extends JanitorComposed<DocusignEnvelope> {
-    public static final DispatchTable<DocusignEnvelope> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<DocusignEnvelope> DISPATCH = new DispatchTable<>(DocusignEnvelope.class);
 
     static {
         DISPATCH.addStringProperty("allowComments", self -> self.wrapped.getAllowComments(), (self, value) -> self.wrapped.setAllowComments(value))

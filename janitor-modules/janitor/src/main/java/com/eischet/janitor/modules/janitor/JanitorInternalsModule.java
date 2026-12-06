@@ -14,7 +14,7 @@ import java.util.Arrays;
 /** The script module "janitor", which offers information about the Janitor runtime and its host. */
 public class JanitorInternalsModule extends JanitorComposed<JanitorInternalsModule> implements com.eischet.janitor.api.modules.JanitorModule {
 
-    public static final DispatchTable<JanitorInternalsModule> dispatcher = new DispatchTable<>(JanitorInternalsModule::new, false);
+    public static final DispatchTable<JanitorInternalsModule> dispatcher = new DispatchTable<>(JanitorInternalsModule.class, JanitorInternalsModule::new, false);
 
     static {
         dispatcher.setMetaData(com.eischet.janitor.api.Janitor.MetaData.HELP, "Information about the Janitor runtime.");

@@ -14,7 +14,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 /** Wrapper for the DocuSign envelope definition. */
 public class DocusignEnvelopeDefinition extends JanitorComposed<DocusignEnvelopeDefinition> {
 
-    public static final DispatchTable<DocusignEnvelopeDefinition> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignEnvelopeDefinition> DISPATCHER = new DispatchTable<>(DocusignEnvelopeDefinition.class);
 
     static {
         // String properties

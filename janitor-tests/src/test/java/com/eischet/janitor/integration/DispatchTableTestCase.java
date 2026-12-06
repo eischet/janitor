@@ -69,7 +69,7 @@ public class DispatchTableTestCase extends JanitorTest {
      */
     private static class SimpleObject extends JanitorComposed<SimpleObject> {
 
-        public static final DispatchTable<SimpleObject> DISPATCH = new DispatchTable<>(null);
+        public static final DispatchTable<SimpleObject> DISPATCH = new DispatchTable<>();
 
         static {
             DISPATCH.addNullableBooleanProperty("frobnicate", SimpleObject::getFrobnicate, SimpleObject::setFrobnicate);

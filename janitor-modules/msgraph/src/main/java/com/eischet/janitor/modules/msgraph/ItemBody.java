@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /** A Graph "itemBody" resource, e.g. the body or unique body of a message: content plus content type ("html" or "text"). */
 public class ItemBody extends JanitorComposed<ItemBody> {
 
-    public static final DispatchTable<ItemBody> DISPATCH = new DispatchTable<>(ItemBody::new);
+    public static final DispatchTable<ItemBody> DISPATCH = new DispatchTable<>(ItemBody.class, ItemBody::new);
 
     static {
         DISPATCH.addStringProperty("contentType", ItemBody::getContentType, ItemBody::setContentType)

@@ -13,7 +13,7 @@ import org.mustangproject.SchemedID;
  */
 public class MustangSchemedID extends JanitorWrapper<SchemedID> {
 
-    public static final WrapperDispatchTable<SchemedID> DISPATCH = new WrapperDispatchTable<>(MustangSchemedID::new);
+    public static final WrapperDispatchTable<SchemedID> DISPATCH = new WrapperDispatchTable<>(MustangSchemedID.class, MustangSchemedID::new);
 
     static {
         DISPATCH.addBuilderMethod("setScheme", (self, process, args) -> self.janitorGetHostValue().setScheme(args.getRequiredStringValue(0)))

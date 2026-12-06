@@ -33,7 +33,7 @@ import java.io.OutputStream;
  */
 public class JPDFWriter extends JanitorWrapper<PdfWriter> {
 
-    public static final WrapperDispatchTable<PdfWriter> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<PdfWriter> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFWriter.class);
 
     static {
         DISPATCH_TABLE.addVoidMethod("close", (self, process, args) -> self.janitorGetHostValue().close())

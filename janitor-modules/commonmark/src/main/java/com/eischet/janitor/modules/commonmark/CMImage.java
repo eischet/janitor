@@ -10,7 +10,7 @@ import org.commonmark.node.Image;
 
 /** Wrapper for the CommonMark image node. */
 public class CMImage extends CMNode {
-    public static final WrapperDispatchTable<Image> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Image> dispatch = new WrapperDispatchTable<>(CMImage.class);
 
     static {
         // TODO: method accept

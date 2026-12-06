@@ -10,7 +10,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 
 /** Wrapper for the DocuSign get document options. */
 public class DocusignGetDocumentOptions extends JanitorComposed<DocusignGetDocumentOptions> {
-    public static final DispatchTable<DocusignGetDocumentOptions> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<DocusignGetDocumentOptions> DISPATCH = new DispatchTable<>(DocusignGetDocumentOptions.class);
 
     static {
         DISPATCH.addStringProperty("certificate", self -> self.options.getCertificate(), (self, value) -> self.options.setCertificate(value))

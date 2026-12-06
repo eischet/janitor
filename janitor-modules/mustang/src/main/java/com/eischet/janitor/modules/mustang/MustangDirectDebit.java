@@ -13,7 +13,7 @@ import org.mustangproject.DirectDebit;
  */
 public class MustangDirectDebit extends JanitorWrapper<DirectDebit> {
 
-    public static final WrapperDispatchTable<DirectDebit> DISPATCH = new WrapperDispatchTable<>(MustangDirectDebit::new);
+    public static final WrapperDispatchTable<DirectDebit> DISPATCH = new WrapperDispatchTable<>(MustangDirectDebit.class, MustangDirectDebit::new);
 
     static {
         DISPATCH.addBuilderMethod("setIban", (self, process, args) -> self.janitorGetHostValue().setIBAN(args.getRequiredStringValue(0)))

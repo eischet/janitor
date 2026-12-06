@@ -20,7 +20,7 @@ import java.awt.Color;
  */
 public class JPDFFont extends JanitorWrapper<Font> {
 
-    public static final WrapperDispatchTable<Font> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Font> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFFont.class);
 
     static {
         DISPATCH_TABLE.addIntegerProperty("family", self -> self.janitorGetHostValue().getFamily(), (self, value) -> self.janitorGetHostValue().setFamily(familyName(value)))

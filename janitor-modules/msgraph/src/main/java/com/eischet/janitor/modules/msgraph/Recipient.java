@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 /** A Graph "recipient" resource, e.g. the sender of a message; it only wraps an email address. */
 public class Recipient extends JanitorComposed<Recipient> {
 
-    public static final DispatchTable<Recipient> DISPATCH = new DispatchTable<>(Recipient::new);
+    public static final DispatchTable<Recipient> DISPATCH = new DispatchTable<>(Recipient.class, Recipient::new);
 
     static {
         DISPATCH.addObjectProperty("emailAddress", Recipient::getEmailAddress, Recipient::setEmailAddress, EmailAddress::new)

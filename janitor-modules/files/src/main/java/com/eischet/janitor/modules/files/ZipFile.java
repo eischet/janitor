@@ -27,7 +27,7 @@ public class ZipFile extends JanitorComposed<ZipFile> implements JanitorCleanupR
 
     private static final JanitorLogger log = JanitorLogger.getLogger(ZipFile.class);
 
-    public static final DispatchTable<ZipFile> dispatcher = new DispatchTable<>(null);
+    public static final DispatchTable<ZipFile> dispatcher = new DispatchTable<>(ZipFile.class);
 
     static {
         dispatcher.addMethod("addFile", (self, process, arguments) -> {

@@ -19,7 +19,7 @@ import org.openpdf.text.Anchor;
  */
 public class JPDFAnchor extends JanitorWrapper<Anchor> {
 
-    public static final WrapperDispatchTable<Anchor> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Anchor> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFAnchor.class);
 
     static {
         JPDFPhrase.addCommonPhraseAttributes(DISPATCH_TABLE);

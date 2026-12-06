@@ -22,7 +22,7 @@ public class CommonMarkModule extends JanitorComposed<CommonMarkModule> implemen
      */
     public static final List<Extension> EXTENSIONS = List.of(TablesExtension.create());
 
-    public static final DispatchTable<CommonMarkModule> dispatch = new DispatchTable<>(CommonMarkModule::new, false);
+    public static final DispatchTable<CommonMarkModule> dispatch = new DispatchTable<>(CommonMarkModule.class, CommonMarkModule::new, false);
 
     static {
         dispatch.setMetaData(com.eischet.janitor.api.Janitor.MetaData.HELP, "Reads, changes and writes Markdown documents (CommonMark).");

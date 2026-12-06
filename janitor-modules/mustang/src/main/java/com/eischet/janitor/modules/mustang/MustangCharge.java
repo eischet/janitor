@@ -16,7 +16,7 @@ import org.mustangproject.Charge;
  */
 public class MustangCharge extends JanitorWrapper<Charge> {
 
-    public static final WrapperDispatchTable<Charge> DISPATCH = new WrapperDispatchTable<>(MustangCharge::new);
+    public static final WrapperDispatchTable<Charge> DISPATCH = new WrapperDispatchTable<>(MustangCharge.class, MustangCharge::new);
 
     static {
         addChargeBuilderMethods(DISPATCH);

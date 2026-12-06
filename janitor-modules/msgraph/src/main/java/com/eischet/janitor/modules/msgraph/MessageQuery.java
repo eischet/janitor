@@ -20,7 +20,7 @@ public class MessageQuery extends JanitorComposed<MessageQuery> {
     /** The properties loaded when the caller does not choose any. */
     public static final List<String> DEFAULT_SELECT = List.of("id", "subject", "sender", "categories");
 
-    public static final DispatchTable<MessageQuery> DISPATCH = new DispatchTable<>(MessageQuery::new);
+    public static final DispatchTable<MessageQuery> DISPATCH = new DispatchTable<>(MessageQuery.class, MessageQuery::new);
 
     static {
         DISPATCH.addListOfStringsProperty("select", MessageQuery::getSelect, MessageQuery::setSelect)

@@ -17,7 +17,7 @@ public class MsGraphOptions extends JanitorComposed<MsGraphOptions> {
 
     public static final String DEFAULT_BASE_URL = "https://graph.microsoft.com/v1.0";
 
-    public static final DispatchTable<MsGraphOptions> DISPATCH = new DispatchTable<>(MsGraphOptions::new);
+    public static final DispatchTable<MsGraphOptions> DISPATCH = new DispatchTable<>(MsGraphOptions.class, MsGraphOptions::new);
 
     static {
         DISPATCH.addStringProperty("baseUrl", MsGraphOptions::getBaseUrl, MsGraphOptions::setBaseUrl)

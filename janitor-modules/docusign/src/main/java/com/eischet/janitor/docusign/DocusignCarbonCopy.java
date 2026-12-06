@@ -11,7 +11,7 @@ import com.eischet.janitor.api.types.dispatch.DispatchTable;
 /** Wrapper for the DocuSign carbon copy. */
 public class DocusignCarbonCopy extends JanitorComposed<DocusignCarbonCopy> {
 
-    public static final DispatchTable<DocusignCarbonCopy> DISPATCHER = new DispatchTable<>();
+    public static final DispatchTable<DocusignCarbonCopy> DISPATCHER = new DispatchTable<>(DocusignCarbonCopy.class);
 
     static {
         // String properties

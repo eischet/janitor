@@ -51,7 +51,7 @@ public abstract class CMNode extends JanitorWrapper<Node> {
 
     protected static final Logger LOG = JanitorLogger.getLogger(CMNode.class);
 
-    public static final WrapperDispatchTable<Node> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Node> dispatch = new WrapperDispatchTable<>(CMNode.class);
 
     static {
         dispatch.addStringProperty("type", self -> self.janitorGetHostValue().getClass().getSimpleName())

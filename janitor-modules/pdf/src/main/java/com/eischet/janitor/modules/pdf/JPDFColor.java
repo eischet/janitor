@@ -16,7 +16,7 @@ import java.awt.Color;
  */
 public class JPDFColor extends JanitorWrapper<Color> {
 
-    public static final WrapperDispatchTable<Color> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Color> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFColor.class);
 
     static {
         DISPATCH_TABLE.addIntegerProperty("red", self -> self.janitorGetHostValue().getRed())

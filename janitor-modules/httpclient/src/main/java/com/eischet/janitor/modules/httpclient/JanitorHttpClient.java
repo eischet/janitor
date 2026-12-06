@@ -63,7 +63,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  */
 public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implements JanitorCleanupRequired, JanitorScopeAware {
 
-    public static final DispatchTable<JanitorHttpClient> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<JanitorHttpClient> DISPATCH = new DispatchTable<>(JanitorHttpClient.class);
 
     public static final String authHeaderName = "Authorization";
 

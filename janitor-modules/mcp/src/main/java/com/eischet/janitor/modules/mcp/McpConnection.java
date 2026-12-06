@@ -70,7 +70,7 @@ public class McpConnection extends JanitorComposed<McpConnection> implements Jan
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final McpJsonMapper JSON_MAPPER = new JacksonMcpJsonMapper(OBJECT_MAPPER);
 
-    public static final DispatchTable<McpConnection> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<McpConnection> DISPATCH = new DispatchTable<>(McpConnection.class);
 
     static {
         DISPATCH.addStringProperty("serverName", McpConnection::getServerName)

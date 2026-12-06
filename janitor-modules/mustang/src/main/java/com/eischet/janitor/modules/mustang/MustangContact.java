@@ -14,7 +14,7 @@ import org.mustangproject.Contact;
  */
 public class MustangContact extends JanitorWrapper<Contact> {
 
-    public static final WrapperDispatchTable<Contact> DISPATCH = new WrapperDispatchTable<>(MustangContact::new);
+    public static final WrapperDispatchTable<Contact> DISPATCH = new WrapperDispatchTable<>(MustangContact.class, MustangContact::new);
 
     static {
         DISPATCH.addBuilderMethod("setName", (self, process, args) -> self.janitorGetHostValue().setName(args.getRequiredStringValue(0)))

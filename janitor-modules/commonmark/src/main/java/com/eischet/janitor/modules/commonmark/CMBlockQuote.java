@@ -9,7 +9,7 @@ import org.commonmark.node.BlockQuote;
 
 /** Wrapper for the CommonMark block quote node. */
 public class CMBlockQuote extends CMNode {
-    public static final WrapperDispatchTable<BlockQuote> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<BlockQuote> dispatch = new WrapperDispatchTable<>(CMBlockQuote.class);
 
     static {
         // TODO: method accept

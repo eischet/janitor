@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  */
 public class DebugFlag extends JanitorComposed<DebugFlag> implements Debuggable {
 
-    public static final DispatchTable<DebugFlag> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<DebugFlag> DISPATCH = new DispatchTable<>(DebugFlag.class);
 
     static {
         DISPATCH

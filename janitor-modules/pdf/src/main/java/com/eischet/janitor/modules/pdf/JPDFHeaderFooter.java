@@ -19,7 +19,7 @@ import org.openpdf.text.HeaderFooter;
  */
 public class JPDFHeaderFooter extends JanitorWrapper<HeaderFooter> {
 
-    public static final WrapperDispatchTable<HeaderFooter> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<HeaderFooter> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFHeaderFooter.class);
 
     static {
         DISPATCH_TABLE.addBooleanProperty("numbered", self -> self.janitorGetHostValue().isNumbered())

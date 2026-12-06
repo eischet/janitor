@@ -14,7 +14,7 @@ import org.mustangproject.FileAttachment;
  */
 public class MustangFileAttachment extends JanitorWrapper<FileAttachment> {
 
-    public static final WrapperDispatchTable<FileAttachment> DISPATCH = new WrapperDispatchTable<>(MustangFileAttachment::new);
+    public static final WrapperDispatchTable<FileAttachment> DISPATCH = new WrapperDispatchTable<>(MustangFileAttachment.class, MustangFileAttachment::new);
 
     static {
         DISPATCH.addBuilderMethod("setFilename", (self, process, args) -> self.janitorGetHostValue().setFilename(args.getRequiredStringValue(0)))

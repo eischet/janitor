@@ -21,7 +21,7 @@ import org.openpdf.text.Annotation;
  */
 public class JPDFAnnotation extends JanitorWrapper<Annotation> {
 
-    public static final WrapperDispatchTable<Annotation> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Annotation> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFAnnotation.class);
 
     static {
         DISPATCH_TABLE.addStringProperty("title", self -> self.janitorGetHostValue().title())

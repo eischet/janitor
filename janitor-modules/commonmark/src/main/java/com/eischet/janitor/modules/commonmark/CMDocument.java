@@ -9,7 +9,7 @@ import org.commonmark.node.Document;
 
 /** Wrapper for the CommonMark document node. */
 public class CMDocument extends CMNode {
-    public static final WrapperDispatchTable<Document> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<Document> dispatch = new WrapperDispatchTable<>(CMDocument.class);
 
     static {
         // TODO: method accept

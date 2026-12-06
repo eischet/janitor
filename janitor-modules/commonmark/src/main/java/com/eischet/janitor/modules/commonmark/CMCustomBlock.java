@@ -9,7 +9,7 @@ import org.commonmark.node.CustomBlock;
 
 /** Wrapper for custom CommonMark blocks, which come from extensions. */
 public class CMCustomBlock extends CMNode {
-    public static final WrapperDispatchTable<CustomBlock> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<CustomBlock> dispatch = new WrapperDispatchTable<>(CMCustomBlock.class);
 
     static {
         // TODO: method accept

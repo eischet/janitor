@@ -57,7 +57,7 @@ import java.util.List;
  */
 public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModule {
 
-    public static final DispatchTable<PdfModule> dispatcher = new DispatchTable<>(PdfModule::new, false);
+    public static final DispatchTable<PdfModule> dispatcher = new DispatchTable<>(PdfModule.class, PdfModule::new, false);
 
     static {
         dispatcher.setMetaData(com.eischet.janitor.api.Janitor.MetaData.HELP, "Creates and reads PDF documents, based on the OpenPDF library.");

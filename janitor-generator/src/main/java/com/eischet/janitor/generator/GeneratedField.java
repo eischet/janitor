@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 /** A field of a {@link GeneratedClass}. */
 public class GeneratedField extends JanitorComposed<GeneratedField> {
 
-    public static final DispatchTable<GeneratedField> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<GeneratedField> DISPATCH = new DispatchTable<>(GeneratedField.class);
 
     static {
         DISPATCH.addStringProperty("name", GeneratedField::getName)

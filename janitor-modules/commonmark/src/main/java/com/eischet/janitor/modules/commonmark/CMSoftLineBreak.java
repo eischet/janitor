@@ -9,7 +9,7 @@ import org.commonmark.node.SoftLineBreak;
 
 /** Wrapper for the CommonMark soft line break node. */
 public class CMSoftLineBreak extends CMNode {
-    public static final WrapperDispatchTable<SoftLineBreak> dispatch = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<SoftLineBreak> dispatch = new WrapperDispatchTable<>(CMSoftLineBreak.class);
 
     static {
         // TODO: method accept

@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class McpToolResult extends JanitorComposed<McpToolResult> {
 
-    public static final DispatchTable<McpToolResult> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<McpToolResult> DISPATCH = new DispatchTable<>(McpToolResult.class);
 
     static {
         DISPATCH.addBooleanProperty("isError", McpToolResult::isError)

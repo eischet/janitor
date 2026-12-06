@@ -18,7 +18,7 @@ import org.openpdf.text.pdf.PdfPCell;
  */
 public class JPDFPCell extends JanitorWrapper<PdfPCell> {
 
-    public static final WrapperDispatchTable<PdfPCell> DISPATCH_TABLE = new WrapperDispatchTable<>();
+    public static final WrapperDispatchTable<PdfPCell> DISPATCH_TABLE = new WrapperDispatchTable<>(JPDFPCell.class);
 
     static {
         DISPATCH_TABLE.addBuilderMethod("setPhrase", (self, process, args) -> self.janitorGetHostValue().setPhrase(args.getRequired(0, JPDFPhrase.class).getPhrase()))
