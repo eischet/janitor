@@ -1267,7 +1267,7 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
-| `asMap()` | method | Returns the row as a map from each header to the value of its column, as strings or null; empty without reader.useHeaders(). |
+| `asMap()` | method | Returns the row as a map from each header to the value of its column, as strings or null; columns without a header are left out, and the map is empty without reader.useHeaders(). |
 
 <a id="types-excel-tabularfilereader"></a>
 

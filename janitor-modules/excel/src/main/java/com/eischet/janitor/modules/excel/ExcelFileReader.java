@@ -5,6 +5,7 @@ package com.eischet.janitor.modules.excel;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -23,6 +24,7 @@ import java.util.List;
 public class ExcelFileReader extends TabularFileReader implements AutoCloseable {
 
     private Sheet sheet;
+    private static final DataFormatter HEADER_FORMATTER = new DataFormatter();
     private final Workbook workbook;
 
     @Override
@@ -113,6 +115,27 @@ public class ExcelFileReader extends TabularFileReader implements AutoCloseable 
         }
     }
 
+    /**
+     * Returns the text of a header cell as Excel shows it, so that every column keeps its place in the headers:
+     * an empty cell gives an empty header, a number its formatted value (e.g. "2026"), a formula its cached result.
+     *
+     * @param cell the header cell, or null if it is empty
+     * @return the header text, never null
+     */
+    private static String headerText(final Cell cell) {
+        if (cell == null) {
+            return "";
+        }
+        final CellType ct = cell.getCellType() == CellType.FORMULA ? cell.getCachedFormulaResultType() : cell.getCellType();
+        return switch (ct) {
+            case STRING -> cell.getStringCellValue();
+            case NUMERIC -> HEADER_FORMATTER.formatRawCellContents(cell.getNumericCellValue(),
+                    cell.getCellStyle().getDataFormat(), cell.getCellStyle().getDataFormatString());
+            case BOOLEAN -> cell.getBooleanCellValue() ? "TRUE" : "FALSE";
+            default -> "";
+        };
+    }
+
     @Override
     public ExcelFileReader useHeaders() {
         this.useHeaders = true;
@@ -131,8 +154,8 @@ public class ExcelFileReader extends TabularFileReader implements AutoCloseable 
         }
         if (useHeaders) {
             final Row headerRow = original.next();
-            for (final Cell cell : headerRow) {
-                headers.add(cell.getStringCellValue());
+            for (int i = 0; i < headerRow.getLastCellNum(); i++) {
+                headers.add(headerText(headerRow.getCell(i, Row.MissingCellPolicy.RETURN_BLANK_AS_NULL)));
             }
         }
         return new Iterator<>() {

@@ -45,9 +45,10 @@ public interface FileRow extends JanitorObject, HasDispatcher<FileRow> {
                 + "CSV files. asMap() returns all columns by header.");
         dispatch.addMethod("asMap", (self, process, arguments) -> {
             @NotNull final JMap map = Janitor.map();
-            self.getHeaders().forEach(header -> map.put(header, Janitor.nullableString(self.getStringByHeader(header))));
+            self.getHeaders().stream().filter(header -> !header.isEmpty())
+                    .forEach(header -> map.put(header, Janitor.nullableString(self.getStringByHeader(header))));
             return map;
-        }).setMetaData(Janitor.MetaData.HELP, "asMap(): Returns the row as a map from each header to the value of its column, as strings or null; empty without reader.useHeaders().")
+        }).setMetaData(Janitor.MetaData.HELP, "asMap(): Returns the row as a map from each header to the value of its column, as strings or null; columns without a header are left out, and the map is empty without reader.useHeaders().")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.MAP);
         dispatch.addMethod(JanitorAntlrCompiler.INDEXED_GET_METHOD, (self, process, arguments) -> {
             final JanitorObject index = arguments.get(0);
