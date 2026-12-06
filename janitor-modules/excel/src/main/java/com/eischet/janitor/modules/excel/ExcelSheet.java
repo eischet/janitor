@@ -39,6 +39,10 @@ public class ExcelSheet extends JanitorComposed<ExcelSheet> {
 
     public static final DispatchTable<ExcelSheet> DISPATCH = new DispatchTable<>(false);
 
+    static {
+        DISPATCH.setMetaData(Janitor.MetaData.CLASS, "ExcelSheet");
+    }
+
     /**
      * Excel's built-in date format, which Excel shows in the way of the user's country.
      */

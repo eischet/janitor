@@ -31,6 +31,9 @@ public interface FileRow extends JanitorObject, HasDispatcher<FileRow> {
     private static DispatchTable<FileRow> dispatchTable() {
         final DispatchTable<FileRow> dispatch = new DispatchTable<>();
         dispatch.setMetaData(Janitor.MetaData.CLASS, "FileRow");
+        dispatch.setMetaData(Janitor.MetaData.HELP, "A row of an Excel or CSV file, as a loop over a reader returns them. "
+                + "row[0] and row[\"Name\"] read a value by its column number (from 0) or header (see useHeaders()), row.B by the column's letters "
+                + "as in Excel; all three return it as a string. row.dateB returns the value of column B as a date.");
         dispatch.addMethod("asMap", (self, process, arguments) -> {
             @NotNull final JMap map = Janitor.map();
             self.getHeaders().forEach(header -> map.put(header, Janitor.nullableString(self.getStringByHeader(header))));

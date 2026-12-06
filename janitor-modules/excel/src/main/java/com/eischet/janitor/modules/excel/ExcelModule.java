@@ -61,13 +61,14 @@ import java.util.concurrent.Callable;
  */
 public class ExcelModule extends JanitorComposed<ExcelModule> implements JanitorModule {
 
-    public static final DispatchTable<ExcelModule> dispatcher = new DispatchTable<>(ExcelModule::new, false);
+    public static final DispatchTable<ExcelModule> DISPATCH = new DispatchTable<>(ExcelModule::new, false);
 
     static {
-        dispatcher.setMetaData(Janitor.MetaData.HELP, "Reads Excel and CSV files row by row, and creates and changes Excel workbooks.");
+        DISPATCH.setMetaData(Janitor.MetaData.CLASS, "ExcelModule");
+        DISPATCH.setMetaData(Janitor.MetaData.HELP, "Reads Excel and CSV files row by row, and creates and changes Excel workbooks.");
     }
 
-    public static final JanitorModuleRegistration REGISTRATION = new JanitorModuleRegistration("excel", ExcelModule::new).withDispatcher(() -> ExcelModule.dispatcher);
+    public static final JanitorModuleRegistration REGISTRATION = new JanitorModuleRegistration("excel", ExcelModule::new).withDispatcher(() -> ExcelModule.DISPATCH);
 
     private static final Signature CREATE = Signature.method("create")
             .optional("streaming", ScriptType.BOOL, false)
@@ -82,8 +83,8 @@ public class ExcelModule extends JanitorComposed<ExcelModule> implements Janitor
                   + "The source is read completely and is not changed; write the result with toBinary() or save().");
 
     static {
-        dispatcher.addMethod(CREATE, ExcelModule::create);
-        dispatcher.addMethod(OPEN, ExcelModule::open);
+        DISPATCH.addMethod(CREATE, ExcelModule::create);
+        DISPATCH.addMethod(OPEN, ExcelModule::open);
     }
 
     private static final JanitorLogger log = JanitorLogger.getLogger(ExcelModule.class);
@@ -94,7 +95,7 @@ public class ExcelModule extends JanitorComposed<ExcelModule> implements Janitor
     private static final Set<String> DIALECT = Set.of("dialect");
 
     static {
-        dispatcher.addMethod("read", (self, process, args) -> {
+        DISPATCH.addMethod("read", (self, process, args) -> {
             final String filename = args.getRequired(0, JString.class).janitorGetHostValue();
             final TabularFileType type = guessDialect(filename, dialectOf(process, args));
             final CsvFormatDefinition format = formatOf(process, args, DIALECT);
@@ -103,7 +104,7 @@ public class ExcelModule extends JanitorComposed<ExcelModule> implements Janitor
                 .setMetaData(Janitor.MetaData.HELP, "read(filename, dialect = null, **format): Opens an Excel or CSV file for reading row by row; without a dialect (EXCEL, CSV_UTF8, ...) it is guessed from the file name. The keyword arguments set the CSV format.")
                 .setMetaData(Janitor.MetaData.PARAMETERS, ScriptType.parameters(ScriptType.parameter("filename", ScriptType.STRING), ScriptType.parameter("dialect", ScriptType.STRING), ScriptType.parameter("**format", ScriptType.MAP)))
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(TabularFileReader.DISPATCH));
-        dispatcher.addMethod("fromString", (self, process, args) -> {
+        DISPATCH.addMethod("fromString", (self, process, args) -> {
             final String contents = args.getRequired(0, JString.class).janitorGetHostValue();
             final CsvFormatDefinition format = formatOf(process, args, Collections.emptySet());
             return reading(process, "fromString", () -> TabularFileReader.build(TabularFileType.CSV_UTF8, contents.getBytes(StandardCharsets.UTF_8), format));
@@ -111,7 +112,7 @@ public class ExcelModule extends JanitorComposed<ExcelModule> implements Janitor
                 .setMetaData(Janitor.MetaData.HELP, "fromString(contents, **format): Reads CSV text row by row. The keyword arguments set the CSV format.")
                 .setMetaData(Janitor.MetaData.PARAMETERS, ScriptType.parameters(ScriptType.parameter("contents", ScriptType.STRING), ScriptType.parameter("**format", ScriptType.MAP)))
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(TabularFileReader.DISPATCH));
-        dispatcher.addMethod("fromBinary", (self, process, args) -> {
+        DISPATCH.addMethod("fromBinary", (self, process, args) -> {
             final byte[] data = args.getRequired(0, JBinary.class).janitorGetHostValue();
             final TabularFileType type = guessDialect(null, dialectOf(process, args));
             final CsvFormatDefinition format = formatOf(process, args, DIALECT);
@@ -205,7 +206,7 @@ public class ExcelModule extends JanitorComposed<ExcelModule> implements Janitor
     }
 
     public ExcelModule() {
-        super(dispatcher);
+        super(DISPATCH);
     }
 
     private JanitorObject create(final JanitorScriptProcess process, final SignatureArguments args) throws JanitorRuntimeException {

@@ -43,6 +43,10 @@ public class ExcelWorkbook extends JanitorComposed<ExcelWorkbook> implements Jan
 
     public static final DispatchTable<ExcelWorkbook> DISPATCH = new DispatchTable<>(false);
 
+    static {
+        DISPATCH.setMetaData(Janitor.MetaData.CLASS, "ExcelWorkbook");
+    }
+
     private static final ScriptType BINARY = new ScriptType.Builtin("binary");
 
     private static final Signature SHEET = Signature.method("sheet")
