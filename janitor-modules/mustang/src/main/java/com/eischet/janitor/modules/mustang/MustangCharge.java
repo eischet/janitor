@@ -24,9 +24,8 @@ public class MustangCharge extends JanitorWrapper<Charge> {
     }
 
     /**
-     * Adds the "setXxx" fluent builder methods shared by {@link Charge} and its subclass
-     * {@link org.mustangproject.Allowance}, so {@link MustangAllowance} does not need to
-     * duplicate them.
+     * Adds the "setXxx" fluent builder methods of a charge; {@link MustangAllowance} inherits them
+     * through its dispatch table.
      *
      * @param table the dispatch table of a wrapper around a {@link Charge} or subclass
      * @param <C>   the wrapped host type
@@ -62,7 +61,7 @@ public class MustangCharge extends JanitorWrapper<Charge> {
     }
 
     /**
-     * Adds the properties shared by {@link Charge} and its subclass {@link org.mustangproject.Allowance}.
+     * Adds the properties of a charge; {@link MustangAllowance} inherits them through its dispatch table.
      *
      * @param table the dispatch table of a wrapper around a {@link Charge} or subclass
      * @param <C>   the wrapped host type
@@ -112,6 +111,16 @@ public class MustangCharge extends JanitorWrapper<Charge> {
 
     public MustangCharge(final Charge charge) {
         super(DISPATCH, charge);
+    }
+
+    /**
+     * For subclasses with their own dispatch table, such as {@link MustangAllowance}.
+     *
+     * @param dispatch the dispatch table of the subclass
+     * @param charge   the wrapped charge
+     */
+    protected MustangCharge(final WrapperDispatchTable<Charge> dispatch, final Charge charge) {
+        super(dispatch, charge);
     }
 
 }

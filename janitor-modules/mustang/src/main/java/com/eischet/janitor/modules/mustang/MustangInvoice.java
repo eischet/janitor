@@ -471,13 +471,15 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self.janitorGetHostValue().addAllowance(args.getRequired(0, MustangAllowance.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "addAllowance(allowance): Adds a document-level allowance (discount). Returns this invoice.");
         DISPATCH.addMethod("getAllowances", (self, process, args) -> Janitor.list(wrapAllowancesAndCharges(self.janitorGetHostValue().getZFAllowances())))
-                .setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns a list of the document-level allowances (discounts).");
+                .setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns a list of the document-level allowances (discounts).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangAllowance.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addCharge", (self, process, args) ->
                 self.janitorGetHostValue().addCharge(args.getRequired(0, MustangCharge.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "addCharge(charge): Adds a document-level charge (surcharge). Returns this invoice.");
         DISPATCH.addMethod("getCharges", (self, process, args) -> Janitor.list(wrapAllowancesAndCharges(self.janitorGetHostValue().getZFCharges())))
-                .setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns a list of the document-level charges (surcharges).");
+                .setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns a list of the document-level charges (surcharges).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangCharge.DISPATCH)));
 
         // -- misc identifiers ----------------------------------------------------------
 

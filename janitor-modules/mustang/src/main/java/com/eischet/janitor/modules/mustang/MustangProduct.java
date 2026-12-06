@@ -106,7 +106,7 @@ public class MustangProduct extends JanitorWrapper<Product> {
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangCharge.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addAllowance", (self, process, args) ->
-            self.janitorGetHostValue().addAllowance(args.getRequired(0, MustangAllowance.class).janitorGetHostValue()))
+            self.janitorGetHostValue().addAllowance(args.getRequired(0, MustangAllowance.class).getAllowance()))
             .setMetaData(Janitor.MetaData.HELP, "addAllowance(allowance): Adds an Allowance (discount) to the product; returns the product.");
         DISPATCH.addMethod("getAllowances", (self, process, args) -> {
             final Allowance[] allowances = self.janitorGetHostValue().getAllowances();

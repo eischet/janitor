@@ -212,13 +212,15 @@ public class MustangItem extends JanitorWrapper<Item> {
             self.janitorGetHostValue().addAllowance(args.getRequired(0, MustangAllowance.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "addAllowance(allowance): Adds an allowance (discount) to the line. Returns this item.");
         DISPATCH.addMethod("getAllowances", (self, process, args) -> Janitor.list(wrapAllowancesAndCharges(self.janitorGetHostValue().getItemAllowances())))
-                .setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns a list of the line's allowances (discounts).");
+                .setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns a list of the line's allowances (discounts).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangAllowance.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addCharge", (self, process, args) ->
             self.janitorGetHostValue().addCharge(args.getRequired(0, MustangCharge.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "addCharge(charge): Adds a charge (surcharge) to the line. Returns this item.");
         DISPATCH.addMethod("getCharges", (self, process, args) -> Janitor.list(wrapAllowancesAndCharges(self.janitorGetHostValue().getItemCharges())))
-                .setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns a list of the line's charges (surcharges).");
+                .setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns a list of the line's charges (surcharges).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangCharge.DISPATCH)));
     }
 
     private static List<JanitorObject> wrapReferencedDocuments(final IReferencedDocument[] documents) {

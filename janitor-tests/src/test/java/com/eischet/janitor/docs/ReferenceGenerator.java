@@ -208,6 +208,24 @@ public class ReferenceGenerator {
         return null;
     }
 
+    /**
+     * Finds the table that declares a property, this one or a parent, as only that one knows whether it is read-only.
+     *
+     * @param dispatcher the table the property is listed for
+     * @param name       the name of the property
+     * @return the declaring table, or null if no table of the chain declares it
+     */
+    private static @Nullable GenericDispatchTable<?> declaringTable(final @Nullable Dispatcher<?> dispatcher, final String name) {
+        Dispatcher<?> current = dispatcher;
+        while (current instanceof GenericDispatchTable<?> table) {
+            if (table.getDirectAttributes().stream().anyMatch(a -> a.name().equals(name))) {
+                return table;
+            }
+            current = table.getParent();
+        }
+        return null;
+    }
+
     private List<Member> members(final @Nullable Dispatcher<?> dispatcher, final Set<String> excluded, final boolean helpRequired, final String owner) {
         if (dispatcher == null) {
             return List.of();
@@ -221,8 +239,9 @@ public class ReferenceGenerator {
                 if (hint != null) {
                     kind += ", " + typeName(hint);
                 }
-                if (dispatcher instanceof GenericDispatchTable<?> table && table.getDirectAttributes().stream().anyMatch(a -> a.name().equals(name))) {
-                    kind += table.isReadOnlyProperty(name) ? ", read-only" : ", writable";
+                final GenericDispatchTable<?> declaring = declaringTable(dispatcher, name);
+                if (declaring != null) {
+                    kind += declaring.isReadOnlyProperty(name) ? ", read-only" : ", writable";
                 }
             }
             members.add(member(owner, found, kind, helpRequired));
