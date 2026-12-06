@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.msgraph;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
 import com.eischet.janitor.api.types.dispatch.DispatchTable;
@@ -26,7 +27,8 @@ public class MailMessage extends JanitorComposed<MailMessage> {
         DISPATCH.addStringProperty("subject", MailMessage::getSubject, MailMessage::setSubject)
                 .setMetaData(Janitor.MetaData.HELP, "subject: The subject of the message, or null if not selected; writable.");
         DISPATCH.addObjectProperty("sender", MailMessage::getSender, MailMessage::setSender, Recipient::new)
-                .setMetaData(Janitor.MetaData.HELP, "sender: The sender as a recipient with an emailAddress, or null if not selected; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "sender: The sender as a recipient with an emailAddress, or null if not selected; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(Recipient.DISPATCH));
         DISPATCH.addListOfStringsProperty("categories", MailMessage::getCategories, MailMessage::setCategories)
                 .setMetaData(Janitor.MetaData.HELP, "categories: List of the category names of the message, or null if not selected; writable.");
         DISPATCH.addNullableBooleanProperty("isRead", MailMessage::getIsRead, MailMessage::setIsRead)
@@ -36,11 +38,14 @@ public class MailMessage extends JanitorComposed<MailMessage> {
         DISPATCH.addStringProperty("parentFolderId", MailMessage::getParentFolderId, MailMessage::setParentFolderId)
                 .setMetaData(Janitor.MetaData.HELP, "parentFolderId: The Graph ID of the folder that contains the message, or null if not selected; writable.");
         DISPATCH.addObjectProperty("uniqueBody", MailMessage::getUniqueBody, MailMessage::setUniqueBody, ItemBody::new)
-                .setMetaData(Janitor.MetaData.HELP, "uniqueBody: The part of the body that is unique to this message, without quoted earlier messages, or null if not selected; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "uniqueBody: The part of the body that is unique to this message, without quoted earlier messages, or null if not selected; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(ItemBody.DISPATCH));
         DISPATCH.addObjectProperty("body", MailMessage::getBody, MailMessage::setBody, ItemBody::new)
-                .setMetaData(Janitor.MetaData.HELP, "body: The body of the message, or null if not selected; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "body: The body of the message, or null if not selected; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(ItemBody.DISPATCH));
         DISPATCH.addObjectProperty("from", MailMessage::getFrom, MailMessage::setFrom, Recipient::new)
-                .setMetaData(Janitor.MetaData.HELP, "from: The author as a recipient with an emailAddress, which may differ from the sender, or null if not selected; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "from: The author as a recipient with an emailAddress, which may differ from the sender, or null if not selected; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(Recipient.DISPATCH));
         DISPATCH.addStringProperty("receivedDateTime", MailMessage::getReceivedDateTime, MailMessage::setReceivedDateTime)
                 .setMetaData(Janitor.MetaData.HELP, "receivedDateTime: When the message arrived, as the ISO 8601 string in UTC that Graph sends, or null if not selected; writable.");
         DISPATCH.addNullableBooleanProperty("hasAttachments", MailMessage::getHasAttachments, MailMessage::setHasAttachments)

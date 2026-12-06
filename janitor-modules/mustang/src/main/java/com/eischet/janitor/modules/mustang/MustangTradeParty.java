@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
@@ -124,7 +125,8 @@ public class MustangTradeParty extends JanitorWrapper<TradeParty> {
             self -> self.janitorGetHostValue().getContact() instanceof org.mustangproject.Contact contact ? new MustangContact(contact) : null,
             (self, value) -> self.janitorGetHostValue().setContact(value == null ? null : value.janitorGetHostValue()),
             MustangContact::new)
-            .setMetaData(Janitor.MetaData.HELP, "contact: The Contact person of the trade party, or null; writable.");
+            .setMetaData(Janitor.MetaData.HELP, "contact: The Contact person of the trade party, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangContact.DISPATCH));
 
         DISPATCH.addBuilderMethod("setLegalOrganisation", (self, process, args) ->
             self.janitorGetHostValue().setLegalOrganisation(args.getRequired(0, MustangLegalOrganisation.class).janitorGetHostValue()))
@@ -133,7 +135,8 @@ public class MustangTradeParty extends JanitorWrapper<TradeParty> {
             self -> self.janitorGetHostValue().getLegalOrganisation() instanceof LegalOrganisation legalOrg ? new MustangLegalOrganisation(legalOrg) : null,
             (self, value) -> self.janitorGetHostValue().setLegalOrganisation(value == null ? null : value.janitorGetHostValue()),
             MustangLegalOrganisation::new)
-            .setMetaData(Janitor.MetaData.HELP, "legalOrganisation: The LegalOrganisation (legal registration) of the trade party, or null; writable.");
+            .setMetaData(Janitor.MetaData.HELP, "legalOrganisation: The LegalOrganisation (legal registration) of the trade party, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangLegalOrganisation.DISPATCH));
 
         // -- bank details / direct debit --------------------------------------
 
@@ -146,7 +149,8 @@ public class MustangTradeParty extends JanitorWrapper<TradeParty> {
                 result.add(new MustangBankDetails(bankDetails));
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getBankDetails(): Returns the bank details of the trade party as a list.");
+        }).setMetaData(Janitor.MetaData.HELP, "getBankDetails(): Returns the bank details of the trade party as a list.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangBankDetails.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addDebitDetails", (self, process, args) ->
             self.janitorGetHostValue().addDebitDetails(args.getRequired(0, MustangDirectDebit.class).janitorGetHostValue()))
@@ -157,7 +161,8 @@ public class MustangTradeParty extends JanitorWrapper<TradeParty> {
                 result.add(new MustangDirectDebit(debitDetail));
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getDebitDetails(): Returns the direct debit details of the trade party as a list.");
+        }).setMetaData(Janitor.MetaData.HELP, "getDebitDetails(): Returns the direct debit details of the trade party as a list.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangDirectDebit.DISPATCH)));
     }
 
     public MustangTradeParty() {

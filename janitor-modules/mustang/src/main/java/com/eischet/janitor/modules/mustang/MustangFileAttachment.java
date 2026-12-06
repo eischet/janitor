@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.builtin.JBinary;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
@@ -41,7 +42,8 @@ public class MustangFileAttachment extends JanitorWrapper<FileAttachment> {
         DISPATCH.addMethod("getData", (self, process, args) -> {
             final byte[] data = self.janitorGetHostValue().getData();
             return data == null ? Janitor.NULL : Janitor.binary(data);
-        }).setMetaData(Janitor.MetaData.HELP, "getData(): Returns the content of the file as binary data, or null if none is set.");
+        }).setMetaData(Janitor.MetaData.HELP, "getData(): Returns the content of the file as binary data, or null if none is set.")
+                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
     }
 
     public MustangFileAttachment() {

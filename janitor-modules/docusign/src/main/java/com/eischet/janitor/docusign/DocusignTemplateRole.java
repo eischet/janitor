@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.model.*;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
@@ -40,7 +41,8 @@ public class DocusignTemplateRole extends JanitorComposed<DocusignTemplateRole> 
                 self -> new DocusignTabs(self.wrapped.getTabs()),
                 (self, tabs) -> self.wrapped.setTabs(Objects.requireNonNull(tabs).getWrapped()),
                 DocusignTabs::new)
-                .setMetaData(Janitor.MetaData.HELP, "tabs: The recipient's tabs, i.e. the fields to sign or fill in; writable, must not be null.");
+                .setMetaData(Janitor.MetaData.HELP, "tabs: The recipient's tabs, i.e. the fields to sign or fill in; writable, must not be null.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignTabs.DISPATCHER));
 
         // LATER: List<RecipientSignatureProvider> recipientSignatureProviders, List<RecipientAdditionalNotification> additionalNotifications
     }

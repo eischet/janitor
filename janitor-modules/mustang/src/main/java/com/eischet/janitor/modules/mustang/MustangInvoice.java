@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JDate;
@@ -38,7 +39,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         }).setMetaData(Janitor.MetaData.HELP, "setSender(tradeParty): Sets the sender (seller) of the invoice. Returns this invoice.");
         DISPATCH.addObjectProperty("sender", self -> self.janitorGetHostValue().getSender() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getSender()),
                 (self, value) -> self.janitorGetHostValue().setSender(value == null ? null : value.janitorGetHostValue()), MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "sender: The sender (seller) of the invoice, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "sender: The sender (seller) of the invoice, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
         DISPATCH.addBuilderMethod("setIssueDate", (self, process, args) -> {
             self.janitorGetHostValue().setIssueDate(JDate.toLegacyJavaDate(args.require(1).getRequired(0, JDate.class).janitorGetHostValue()));
         }).setMetaData(Janitor.MetaData.HELP, "setIssueDate(date): Sets the invoice date. Returns this invoice.");
@@ -56,7 +58,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
         }).setMetaData(Janitor.MetaData.HELP, "setRecipient(tradeParty): Sets the recipient (buyer) of the invoice. Returns this invoice.");
         DISPATCH.addObjectProperty("recipient", self -> self.janitorGetHostValue().getRecipient() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getRecipient()),
                 (self, value) -> self.janitorGetHostValue().setRecipient(value == null ? null : value.janitorGetHostValue()), MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "recipient: The recipient (buyer) of the invoice, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "recipient: The recipient (buyer) of the invoice, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
         DISPATCH.addBuilderMethod("setDetailedDeliveryPeriod", (self, process, args) -> {
             final JDate fromDate = args.getRequired(0, JDate.class);
             final JDate toDate = args.getRequired(1, JDate.class);
@@ -92,7 +95,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getItems(): Returns a list of the invoice's items (lines).");
+        }).setMetaData(Janitor.MetaData.HELP, "getItems(): Returns a list of the invoice's items (lines).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangItem.DISPATCH)));
 
         // -- document identity / delivery dates -----------------------------------
 
@@ -173,7 +177,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getPaymentTerms() instanceof PaymentTerms paymentTerms ? new MustangPaymentTerms(paymentTerms) : null,
                 (self, value) -> self.janitorGetHostValue().setPaymentTerms(value == null ? null : value.janitorGetHostValue()),
                 MustangPaymentTerms::new)
-                .setMetaData(Janitor.MetaData.HELP, "paymentTerms: The payment terms, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "paymentTerms: The payment terms, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangPaymentTerms.DISPATCH));
 
         DISPATCH.addBuilderMethod("addPaymentTerms", (self, process, args) ->
                 self.janitorGetHostValue().addPaymentTerms(args.getRequired(0, MustangPaymentTerms.class).janitorGetHostValue()));
@@ -188,7 +193,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        });
+        })
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangPaymentTerms.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addCashDiscount", (self, process, args) ->
                 self.janitorGetHostValue().addCashDiscount(args.getRequired(0, MustangCashDiscount.class).janitorGetHostValue()))
@@ -202,7 +208,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getCashDiscounts(): Returns a list of the invoice's early-payment discounts.");
+        }).setMetaData(Janitor.MetaData.HELP, "getCashDiscounts(): Returns a list of the invoice's early-payment discounts.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangCashDiscount.DISPATCH)));
 
         // -- involved parties --------------------------------------------------------
 
@@ -213,21 +220,24 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getPayee() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getPayee()),
                 (self, value) -> self.janitorGetHostValue().setPayee(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "payee: The party that receives the payment, if it is not the seller, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "payee: The party that receives the payment, if it is not the seller, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setInvoicer", (self, process, args) ->
                 self.janitorGetHostValue().setInvoicer(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
         DISPATCH.addObjectProperty("invoicer",
                 self -> self.janitorGetHostValue().getInvoicer() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getInvoicer()),
                 (self, value) -> self.janitorGetHostValue().setInvoicer(value == null ? null : value.janitorGetHostValue()),
-                MustangTradeParty::new);
+                MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setInvoicee", (self, process, args) ->
                 self.janitorGetHostValue().setInvoicee(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
         DISPATCH.addObjectProperty("invoicee",
                 self -> self.janitorGetHostValue().getInvoicee() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getInvoicee()),
                 (self, value) -> self.janitorGetHostValue().setInvoicee(value == null ? null : value.janitorGetHostValue()),
-                MustangTradeParty::new);
+                MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setTaxRepresentative", (self, process, args) ->
                 self.janitorGetHostValue().setTaxRepresentative(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
@@ -236,7 +246,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getTaxRepresentative() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getTaxRepresentative()),
                 (self, value) -> self.janitorGetHostValue().setTaxRepresentative(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "taxRepresentative: The seller's tax representative, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "taxRepresentative: The seller's tax representative, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setDeliveryAddress", (self, process, args) ->
                 self.janitorGetHostValue().setDeliveryAddress(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
@@ -245,14 +256,16 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getDeliveryAddress() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getDeliveryAddress()),
                 (self, value) -> self.janitorGetHostValue().setDeliveryAddress(value == null ? null : value.janitorGetHostValue()),
                 MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "deliveryAddress: The party and address the goods are delivered to, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "deliveryAddress: The party and address the goods are delivered to, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         DISPATCH.addBuilderMethod("setEndCustomerDeliveryAddress", (self, process, args) ->
                 self.janitorGetHostValue().setEndCustomerDeliveryAddress(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()));
         DISPATCH.addObjectProperty("endCustomerDeliveryAddress",
                 self -> self.janitorGetHostValue().getEndCustomerDeliveryAddress() == null ? null : new MustangTradeParty(self.janitorGetHostValue().getEndCustomerDeliveryAddress()),
                 (self, value) -> self.janitorGetHostValue().setEndCustomerDeliveryAddress(value == null ? null : value.janitorGetHostValue()),
-                MustangTradeParty::new);
+                MustangTradeParty::new)
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         // -- ship-to (used e.g. for despatch advices) --------------------------------
 
@@ -310,7 +323,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getBuyerOrderReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getBuyerOrderReferencedDocument()),
                 (self, value) -> self.janitorGetHostValue().setBuyerOrderReferencedDocument(value == null ? null : value.janitorGetHostValue()),
                 MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "buyerOrderReferencedDocument: The reference to the buyer's order, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "buyerOrderReferencedDocument: The reference to the buyer's order, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setSellerOrderReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setSellerOrderReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -319,7 +333,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getSellerOrderReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getSellerOrderReferencedDocument()),
                 (self, value) -> self.janitorGetHostValue().setSellerOrderReferencedDocument(value == null ? null : value.janitorGetHostValue()),
                 MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "sellerOrderReferencedDocument: The reference to the seller's order (order confirmation), or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "sellerOrderReferencedDocument: The reference to the seller's order (order confirmation), or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setContractReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setContractReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -328,7 +343,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getContractReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getContractReferencedDocument()),
                 (self, value) -> self.janitorGetHostValue().setContractReferencedDocument(value == null ? null : value.janitorGetHostValue()),
                 MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "contractReferencedDocument: The reference to the contract, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "contractReferencedDocument: The reference to the contract, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setDespatchAdviceReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setDespatchAdviceReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -337,7 +353,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getDespatchAdviceReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getDespatchAdviceReferencedDocument()),
                 (self, value) -> self.janitorGetHostValue().setDespatchAdviceReferencedDocument(value == null ? null : value.janitorGetHostValue()),
                 MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "despatchAdviceReferencedDocument: The reference to the despatch advice, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "despatchAdviceReferencedDocument: The reference to the despatch advice, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setDeliveryNoteReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setDeliveryNoteReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -346,24 +363,28 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 self -> self.janitorGetHostValue().getDeliveryNoteReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getDeliveryNoteReferencedDocument()),
                 (self, value) -> self.janitorGetHostValue().setDeliveryNoteReferencedDocument(value == null ? null : value.janitorGetHostValue()),
                 MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "deliveryNoteReferencedDocument: The reference to the delivery note, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "deliveryNoteReferencedDocument: The reference to the delivery note, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setTenderReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setTenderReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
                 .setMetaData(Janitor.MetaData.HELP, "setTenderReferencedDocument(document): Sets the reference to the tender or lot. Returns this invoice.");
         DISPATCH.addMethod("getTenderReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().getTenderReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL)
-                .setMetaData(Janitor.MetaData.HELP, "getTenderReferencedDocument(): Returns the reference to the tender or lot, or null.");
+                .setMetaData(Janitor.MetaData.HELP, "getTenderReferencedDocument(): Returns the reference to the tender or lot, or null.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setObjectIdentifierReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setObjectIdentifierReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
         DISPATCH.addMethod("getObjectIdentifierReferencedDocument", (self, process, args) ->
-                self.janitorGetHostValue().getObjectIdentifierReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL);
+                self.janitorGetHostValue().getObjectIdentifierReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL)
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setRelatedReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().setRelatedReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
         DISPATCH.addMethod("getRelatedReferencedDocument", (self, process, args) ->
-                self.janitorGetHostValue().getRelatedReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL);
+                self.janitorGetHostValue().getRelatedReferencedDocument() instanceof ReferencedDocument rd ? new MustangReferencedDocument(rd) : Janitor.NULL)
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("addInvoiceReferencedDocument", (self, process, args) ->
                 self.janitorGetHostValue().addInvoiceReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -377,7 +398,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getInvoiceReferencedDocuments(): Returns a list of the references to preceding invoices.");
+        }).setMetaData(Janitor.MetaData.HELP, "getInvoiceReferencedDocuments(): Returns a list of the references to preceding invoices.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangReferencedDocument.DISPATCH)));
 
         DISPATCH.addBuilderMethod("embedFileInXML", (self, process, args) ->
                 self.janitorGetHostValue().embedFileInXML(args.getRequired(0, MustangFileAttachment.class).janitorGetHostValue()))
@@ -391,7 +413,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getAdditionalReferencedDocuments(): Returns a list of the files embedded into the invoice XML.");
+        }).setMetaData(Janitor.MetaData.HELP, "getAdditionalReferencedDocuments(): Returns a list of the files embedded into the invoice XML.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangFileAttachment.DISPATCH)));
 
         // -- notes -------------------------------------------------------------------
 
@@ -409,7 +432,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getPlainNotes(): Returns a list of the notes added with addNote(), as strings.");
+        }).setMetaData(Janitor.MetaData.HELP, "getPlainNotes(): Returns a list of the notes added with addNote(), as strings.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.STRING));
         DISPATCH.addBuilderMethod("addIncludedNote", (self, process, args) ->
                 self.janitorGetHostValue().addNotes(List.of(args.getRequired(0, MustangIncludedNote.class).janitorGetHostValue())))
                 .setMetaData(Janitor.MetaData.HELP, "addIncludedNote(note): Adds a note object with a subject code; see getNotes(). Returns this invoice.");
@@ -438,7 +462,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getNotes(): Returns a list of the notes with subject codes as note objects; plain notes are in getPlainNotes().");
+        }).setMetaData(Janitor.MetaData.HELP, "getNotes(): Returns a list of the notes with subject codes as note objects; plain notes are in getPlainNotes().")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangIncludedNote.DISPATCH)));
 
         // -- allowances / charges -----------------------------------------------------
 
@@ -492,7 +517,8 @@ public class MustangInvoice extends JanitorWrapper<Invoice> {
             zf2p.generateXML(self.janitorGetHostValue());
             byte[] xml = zf2p.getXML(); // only in case you need the XML separately
             return Janitor.string(new String(xml, StandardCharsets.UTF_8));
-        }).setMetaData(Janitor.MetaData.HELP, "exportXmlEn16931(): Returns the invoice as ZUGFeRD/Factur-X XML in the EN 16931 profile, as a string.");
+        }).setMetaData(Janitor.MetaData.HELP, "exportXmlEn16931(): Returns the invoice as ZUGFeRD/Factur-X XML in the EN 16931 profile, as a string.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
 
 
     }

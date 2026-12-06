@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -43,14 +44,17 @@ public class JPDFRectangle extends JanitorWrapper<Rectangle> {
                 self -> nullableColor(self.janitorGetHostValue().getBorderColor()),
                 (self, value) -> self.janitorGetHostValue().setBorderColor(value == null ? null : value.getColor()),
                 () -> new JPDFColor(0, 0, 0))
-                .setMetaData(Janitor.MetaData.HELP, "borderColor: The Color of the border, or null; writable, except for page sizes.");
+                .setMetaData(Janitor.MetaData.HELP, "borderColor: The Color of the border, or null; writable, except for page sizes.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFColor.DISPATCH_TABLE));
         DISPATCH_TABLE.addObjectProperty("backgroundColor",
                 self -> nullableColor(self.janitorGetHostValue().getBackgroundColor()),
                 (self, value) -> self.janitorGetHostValue().setBackgroundColor(value == null ? null : value.getColor()),
                 () -> new JPDFColor(0, 0, 0))
-                .setMetaData(Janitor.MetaData.HELP, "backgroundColor: The background Color, or null; writable, except for page sizes.");
+                .setMetaData(Janitor.MetaData.HELP, "backgroundColor: The background Color, or null; writable, except for page sizes.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFColor.DISPATCH_TABLE));
         DISPATCH_TABLE.addMethod("rotate", (self, process, args) -> new JPDFRectangle(self.janitorGetHostValue().rotate()))
-                .setMetaData(Janitor.MetaData.HELP, "rotate(): Returns a new rectangle rotated by 90 degrees, e.g. to turn a page size into landscape.");
+                .setMetaData(Janitor.MetaData.HELP, "rotate(): Returns a new rectangle rotated by 90 degrees, e.g. to turn a page size into landscape.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFRectangle.DISPATCH_TABLE));
         // TODO: per-side border width/color (Left/Right/Top/Bottom), enableBorderSide/disableBorderSide, grayFill -- left out for brevity, add on request.
     }
 

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.msgraph;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.credential.TokenRequestContext;
 import com.azure.core.http.ProxyOptions;
@@ -78,18 +79,21 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
             final String user = args.getRequiredStringValue(0);
             final String folderId = args.getRequiredStringValue(1);
             return call(process, () -> self.getFolder(user, folderId));
-        }).setMetaData(Janitor.MetaData.HELP, "folder(user, folderId): Returns a mail folder of the user's mailbox, including its item counts; folderId may be a well-known name such as \"inbox\".");
+        }).setMetaData(Janitor.MetaData.HELP, "folder(user, folderId): Returns a mail folder of the user's mailbox, including its item counts; folderId may be a well-known name such as \"inbox\".")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MailFolder.DISPATCH));
         DISPATCH.addMethod("folders", (self, process, args) -> {
             args.require(1, 2);
             final String user = args.getRequiredStringValue(0);
             final String parentId = args.getOptionalStringValue(1, null);
             return Janitor.list(call(process, () -> self.listFolders(user, parentId)));
-        }).setMetaData(Janitor.MetaData.HELP, "folders(user, parentId): Returns a list of the mail folders directly below the parent folder; without a parent, the top-level folders.");
+        }).setMetaData(Janitor.MetaData.HELP, "folders(user, parentId): Returns a list of the mail folders directly below the parent folder; without a parent, the top-level folders.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MailFolder.DISPATCH)));
         DISPATCH.addMethod("allFolders", (self, process, args) -> {
             args.require(1);
             final String user = args.getRequiredStringValue(0);
             return Janitor.list(call(process, () -> self.listAllFolders(user)));
-        }).setMetaData(Janitor.MetaData.HELP, "allFolders(user): Returns a list of all mail folders of the user's mailbox, each folder directly followed by its subfolders.");
+        }).setMetaData(Janitor.MetaData.HELP, "allFolders(user): Returns a list of all mail folders of the user's mailbox, each folder directly followed by its subfolders.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MailFolder.DISPATCH)));
         DISPATCH.addMethod("findFolder", (self, process, args) -> {
             args.require(2, 3);
             final String user = args.getRequiredStringValue(0);
@@ -97,14 +101,16 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
             final String parentId = args.getOptionalStringValue(2, null);
             final MailFolder folder = call(process, () -> self.findFolder(user, displayName, parentId));
             return folder == null ? Janitor.NULL : folder;
-        }).setMetaData(Janitor.MetaData.HELP, "findFolder(user, displayName, parentId): Returns the first folder with that name (case-insensitive) below the parent folder, or null; without a parent, searches the top level.");
+        }).setMetaData(Janitor.MetaData.HELP, "findFolder(user, displayName, parentId): Returns the first folder with that name (case-insensitive) below the parent folder, or null; without a parent, searches the top level.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MailFolder.DISPATCH));
         DISPATCH.addMethod("createFolder", (self, process, args) -> {
             args.require(2, 3);
             final String user = args.getRequiredStringValue(0);
             final String displayName = args.getRequiredStringValue(1);
             final String parentId = args.getOptionalStringValue(2, null);
             return call(process, () -> self.createFolder(user, displayName, parentId));
-        }).setMetaData(Janitor.MetaData.HELP, "createFolder(user, displayName, parentId): Creates a visible folder below the parent folder (without a parent, at the top level) and returns it.");
+        }).setMetaData(Janitor.MetaData.HELP, "createFolder(user, displayName, parentId): Creates a visible folder below the parent folder (without a parent, at the top level) and returns it.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MailFolder.DISPATCH));
         DISPATCH.addVoidMethod("deleteFolder", (self, process, args) -> {
             args.require(2);
             final String user = args.getRequiredStringValue(0);
@@ -123,7 +129,8 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
                 args.getRequired(2, JMap.class).applyTo(process, query);
             }
             return Janitor.list(call(process, () -> self.listMessages(user, folderId, query)));
-        }).setMetaData(Janitor.MetaData.HELP, "messages(user, folderId, query): Returns a list of all messages in the folder (default \"inbox\"), reading all pages; query is an optional map with select, top, skip, orderBy, filter and bodyType.");
+        }).setMetaData(Janitor.MetaData.HELP, "messages(user, folderId, query): Returns a list of all messages in the folder (default \"inbox\"), reading all pages; query is an optional map with select, top, skip, orderBy, filter and bodyType.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MailMessage.DISPATCH)));
         DISPATCH.addMethod("message", (self, process, args) -> {
             args.require(2, 3);
             final String user = args.getRequiredStringValue(0);
@@ -133,20 +140,23 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
                 args.getRequired(2, JMap.class).applyTo(process, query);
             }
             return call(process, () -> self.getMessage(user, messageId, query.getSelect()));
-        }).setMetaData(Janitor.MetaData.HELP, "message(user, messageId, query): Returns a single message; query is an optional map whose select names the properties to load.");
+        }).setMetaData(Janitor.MetaData.HELP, "message(user, messageId, query): Returns a single message; query is an optional map whose select names the properties to load.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MailMessage.DISPATCH));
         DISPATCH.addMethod("mime", (self, process, args) -> {
             args.require(2);
             final String user = args.getRequiredStringValue(0);
             final String messageId = args.getRequiredStringValue(1);
             return Janitor.getBuiltins().string(new String(call(process, () -> self.getMimeContent(user, messageId)), StandardCharsets.UTF_8));
-        }).setMetaData(Janitor.MetaData.HELP, "mime(user, messageId): Returns the complete message in MIME format (RFC 822) as a string.");
+        }).setMetaData(Janitor.MetaData.HELP, "mime(user, messageId): Returns the complete message in MIME format (RFC 822) as a string.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("move", (self, process, args) -> {
             args.require(3);
             final String user = args.getRequiredStringValue(0);
             final String messageId = args.getRequiredStringValue(1);
             final String destinationId = args.getRequiredStringValue(2);
             return Janitor.getBuiltins().nullableString(call(process, () -> self.moveMessage(user, messageId, destinationId)));
-        }).setMetaData(Janitor.MetaData.HELP, "move(user, messageId, destinationId): Moves a message to another folder and returns its new ID, which Graph changes when moving.");
+        }).setMetaData(Janitor.MetaData.HELP, "move(user, messageId, destinationId): Moves a message to another folder and returns its new ID, which Graph changes when moving.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addVoidMethod("update", (self, process, args) -> {
             args.require(3);
             final String user = args.getRequiredStringValue(0);

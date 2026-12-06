@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.model.EnvelopeDefinition;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.errors.runtime.JanitorError;
@@ -146,21 +147,24 @@ public class DocusignEnvelopeDefinition extends JanitorComposed<DocusignEnvelope
                     throw new JanitorError("invalid recipients type: " + value + " (expected "+simpleClassNameOf(value)+")");
                 }
             }, DocusignRecipients::new)
-                .setMetaData(Janitor.MetaData.HELP, "recipients: The recipients of the envelope; writable, only a Recipients object can be assigned.");
+                .setMetaData(Janitor.MetaData.HELP, "recipients: The recipients of the envelope; writable, only a Recipients object can be assigned.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignRecipients.DISPATCHER));
 
         DISPATCHER.addMethod("addDocument", (self, process, args) -> {
             DocusignDocument document = args.getRequired(0, DocusignDocument.class);
             self.wrapped.addDocumentsItem(document.getWrapped());
             return self;
         })
-                .setMetaData(Janitor.MetaData.HELP, "addDocument(document): Adds the document to the envelope and returns the envelope definition.");
+                .setMetaData(Janitor.MetaData.HELP, "addDocument(document): Adds the document to the envelope and returns the envelope definition.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.SELF);
 
         DISPATCHER.addMethod("addTemplateRole", (self, process, args) -> {
             DocusignTemplateRole role = args.getRequired(0, DocusignTemplateRole.class);
             self.wrapped.addTemplateRolesItem(role.getWrapped());
             return self;
         })
-                .setMetaData(Janitor.MetaData.HELP, "addTemplateRole(role): Adds the template role to the envelope and returns the envelope definition.");
+                .setMetaData(Janitor.MetaData.HELP, "addTemplateRole(role): Adds the template role to the envelope and returns the envelope definition.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.SELF);
 
         // TODO: Add wrappers for complex object properties:
         // - PropertyMetadata: accessibilityMetadata, allowCommentsMetadata, allowMarkupMetadata, allowReassignMetadata, allowRecipientRecursionMetadata, allowViewHistoryMetadata, anySignerMetadata, asynchronousMetadata, authoritativeCopyMetadata, autoNavigationMetadata, brandIdMetadata, burnDefaultTabDataMetadata, certificateUriMetadata, completedDateTimeMetadata, copyRecipientDataMetadata, createdDateTimeMetadata, customFieldsUriMetadata, declinedDateTimeMetadata, deletedDateTimeMetadata, deliveredDateTimeMetadata, disableResponsiveDocumentMetadata, documentBase64Metadata, documentsCombinedUriMetadata, documentsUriMetadata, emailBlurbMetadata, emailSubjectMetadata, enableWetSignMetadata, enforceSignerVisibilityMetadata, envelopeIdMetadata, envelopeIdStampingMetadata, envelopeLocationMetadata, envelopeUriMetadata, expireAfterMetadata, expireDateTimeMetadata, expireEnabledMetadata, externalEnvelopeIdMetadata, hasCommentsMetadata, hasFormDataChangedMetadata, hasWavFileMetadata, holderMetadata, initialSentDateTimeMetadata, is21CFRPart11Metadata, isDynamicEnvelopeMetadata, isSignatureProviderEnvelopeMetadata, lastModifiedDateTimeMetadata, locationMetadata, messageLockMetadata, notificationUriMetadata, passwordMetadata, purgeCompletedDateMetadata, purgeRequestDateMetadata, purgeStateMetadata, recipientsLockMetadata, recipientsUriMetadata, sentDateTimeMetadata, signerCanSignOnMobileMetadata, signingLocationMetadata, statusChangedDateTimeMetadata, statusDateTimeMetadata, statusMetadata, templateIdMetadata, templatesUriMetadata, transactionIdMetadata, useDisclosureMetadata, uSigStateMetadata, voidedDateTimeMetadata, voidedReasonMetadata

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
@@ -101,7 +102,8 @@ public class MustangProduct extends JanitorWrapper<Product> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns the charges (surcharges) of the product as a list, empty if there are none.");
+        }).setMetaData(Janitor.MetaData.HELP, "getCharges(): Returns the charges (surcharges) of the product as a list, empty if there are none.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangCharge.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addAllowance", (self, process, args) ->
             self.janitorGetHostValue().addAllowance(args.getRequired(0, MustangAllowance.class).janitorGetHostValue()))
@@ -115,7 +117,8 @@ public class MustangProduct extends JanitorWrapper<Product> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns the allowances (discounts) of the product as a list, empty if there are none.");
+        }).setMetaData(Janitor.MetaData.HELP, "getAllowances(): Returns the allowances (discounts) of the product as a list, empty if there are none.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangAllowance.DISPATCH)));
     }
 
     public MustangProduct() {

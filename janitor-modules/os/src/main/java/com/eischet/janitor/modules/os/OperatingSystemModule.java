@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.os;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
@@ -45,9 +46,11 @@ public class OperatingSystemModule extends JanitorComposed<OperatingSystemModule
 
     static {
         dispatcher.addMethod("exec", OperatingSystemModule::exec)
-            .setMetaData(Janitor.MetaData.HELP, "exec(command): Runs an operating system command, given as a string or as a list of program and arguments, waits for it to finish and returns its exit code; the output is discarded.");
+            .setMetaData(Janitor.MetaData.HELP, "exec(command): Runs an operating system command, given as a string or as a list of program and arguments, waits for it to finish and returns its exit code; the output is discarded.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.INT);
         dispatcher.addMethod("getenv", OperatingSystemModule::getenv)
-            .setMetaData(Janitor.MetaData.HELP, "getenv(name): Returns the value of the environment variable, or null if it is not set.");
+            .setMetaData(Janitor.MetaData.HELP, "getenv(name): Returns the value of the environment variable, or null if it is not set.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
     }
 
     public OperatingSystemModule() {

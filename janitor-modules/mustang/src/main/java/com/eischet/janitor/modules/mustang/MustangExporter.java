@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.types.builtin.JBinary;
@@ -85,7 +86,8 @@ public class MustangExporter extends JanitorWrapper<IZUGFeRDExporter> {
                 throw new JanitorNativeException(process, "export failed", e);
             }
             return Janitor.binary(out.toByteArray());
-        }).setMetaData(Janitor.MetaData.HELP, "toBinary(): Returns the PDF with the embedded invoice data as binary data, like export(path) without a file.");
+        }).setMetaData(Janitor.MetaData.HELP, "toBinary(): Returns the PDF with the embedded invoice data as binary data, like export(path) without a file.")
+                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
 
         DISPATCH.addBuilderMethod("setProfile", (self, process, args) -> {
             final String profileName = args.getRequiredStringValue(0);

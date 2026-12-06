@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -48,7 +49,8 @@ public class JPDFFont extends JanitorWrapper<Font> {
                 },
                 (self, value) -> self.janitorGetHostValue().setColor(value == null ? null : value.getColor()),
                 () -> new JPDFColor(0, 0, 0))
-                .setMetaData(Janitor.MetaData.HELP, "color: The Color of the font, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "color: The Color of the font, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFColor.DISPATCH_TABLE));
         // TODO: getBaseFont()/setBaseFont() -- would require wrapping org.openpdf.text.pdf.BaseFont (see JPDFBaseFont) as a Font constructor argument.
         // TODO: compareTo(Object), difference(Font) -- not mapped, unclear how useful these are from scripts.
     }

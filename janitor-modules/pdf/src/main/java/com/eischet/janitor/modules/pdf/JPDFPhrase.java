@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -38,7 +39,8 @@ public class JPDFPhrase extends JanitorWrapper<Phrase> {
                 self -> new JPDFFont(self.janitorGetHostValue().getFont()),
                 (self, value) -> self.janitorGetHostValue().setFont(value.getFont()),
                 JPDFFont::new)
-                .setMetaData(Janitor.MetaData.HELP, "font: The Font of the phrase; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "font: The Font of the phrase; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFFont.DISPATCH_TABLE));
         table.addBuilderMethod("add", (self, process, args) -> self.janitorGetHostValue().add(PdfElements.requireElement(process, args, 0)))
                 .setMetaData(Janitor.MetaData.HELP, "add(element): Adds a pdf element (Chunk, Phrase, ...) to the phrase; returns the phrase.");
         table.addIntegerProperty("size", self -> self.janitorGetHostValue().size())

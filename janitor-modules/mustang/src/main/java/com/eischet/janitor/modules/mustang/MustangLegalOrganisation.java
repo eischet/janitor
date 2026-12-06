@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -27,7 +28,8 @@ public class MustangLegalOrganisation extends JanitorWrapper<LegalOrganisation> 
             self -> self.janitorGetHostValue().getSchemedID() == null ? null : new MustangSchemedID(self.janitorGetHostValue().getSchemedID()),
             (self, value) -> self.janitorGetHostValue().setSchemedID(value == null ? null : value.janitorGetHostValue()),
             MustangSchemedID::new)
-            .setMetaData(Janitor.MetaData.HELP, "schemedID: The registration ID of the organisation as a SchemedID, or null; writable.");
+            .setMetaData(Janitor.MetaData.HELP, "schemedID: The registration ID of the organisation as a SchemedID, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangSchemedID.DISPATCH));
         DISPATCH.addStringProperty("tradingBusinessName", self -> self.janitorGetHostValue().getTradingBusinessName(),
             (self, value) -> self.janitorGetHostValue().setTradingBusinessName(value))
             .setMetaData(Janitor.MetaData.HELP, "tradingBusinessName: The trading business name of the organisation; writable.");

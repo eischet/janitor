@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -25,9 +26,11 @@ public class JPDFHeaderFooter extends JanitorWrapper<HeaderFooter> {
         DISPATCH_TABLE.addBooleanProperty("numbered", self -> self.janitorGetHostValue().isNumbered())
                 .setMetaData(Janitor.MetaData.HELP, "numbered: True if the page number is shown after the \"before\" text; read-only.");
         DISPATCH_TABLE.addObjectProperty("before", self -> new JPDFPhrase(self.janitorGetHostValue().getBefore()))
-                .setMetaData(Janitor.MetaData.HELP, "before: The Phrase shown before the page number; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "before: The Phrase shown before the page number; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFPhrase.DISPATCH_TABLE));
         DISPATCH_TABLE.addObjectProperty("after", self -> new JPDFPhrase(self.janitorGetHostValue().getAfter()))
-                .setMetaData(Janitor.MetaData.HELP, "after: The Phrase shown after the page number; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "after: The Phrase shown after the page number; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFPhrase.DISPATCH_TABLE));
         DISPATCH_TABLE.addBuilderMethod("setAlignment", (self, process, args) -> self.janitorGetHostValue().setAlignment(args.getRequiredIntValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setAlignment(alignment): Sets the horizontal alignment, e.g. pdf.ALIGN_CENTER; returns the header/footer.");
         DISPATCH_TABLE.addBuilderMethod("setPageNumber", (self, process, args) -> self.janitorGetHostValue().setPageNumber(args.getRequiredIntValue(0)))

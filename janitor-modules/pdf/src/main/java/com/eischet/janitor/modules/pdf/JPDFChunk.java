@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
@@ -26,7 +27,8 @@ public class JPDFChunk extends JanitorWrapper<Chunk> {
                 self -> new JPDFFont(self.janitorGetHostValue().getFont()),
                 (self, value) -> self.janitorGetHostValue().setFont(value.getFont()),
                 JPDFFont::new)
-                .setMetaData(Janitor.MetaData.HELP, "font: The Font of the chunk; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "font: The Font of the chunk; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFFont.DISPATCH_TABLE));
         DISPATCH_TABLE.addDoubleProperty("characterSpacing", self -> self.janitorGetHostValue().getCharacterSpacing(), (self, value) -> self.janitorGetHostValue().setCharacterSpacing((float) value))
                 .setMetaData(Janitor.MetaData.HELP, "characterSpacing: The extra space between characters in points; writable.");
         DISPATCH_TABLE.addDoubleProperty("horizontalScaling", self -> self.janitorGetHostValue().getHorizontalScaling(), (self, value) -> self.janitorGetHostValue().setHorizontalScaling((float) value))

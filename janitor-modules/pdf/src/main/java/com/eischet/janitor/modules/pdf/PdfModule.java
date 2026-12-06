@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
@@ -73,11 +74,14 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
             case 5 -> new JPDFDocument(args.getRequired(0, JPDFRectangle.class),
                     PdfElements.floatArg(process, args, 1), PdfElements.floatArg(process, args, 2), PdfElements.floatArg(process, args, 3), PdfElements.floatArg(process, args, 4));
             default -> throw new JanitorArgumentException(process, "Document() takes 0, 1 (pageSize) or 5 (pageSize, marginLeft, marginRight, marginTop, marginBottom) arguments");
-        }).setMetaData(Janitor.MetaData.HELP, "Document(pageSize, marginLeft, marginRight, marginTop, marginBottom): Creates a new PDF document; pageSize (a Rectangle) and the margins in points are optional, but the margins only together with a page size.");
+        }).setMetaData(Janitor.MetaData.HELP, "Document(pageSize, marginLeft, marginRight, marginTop, marginBottom): Creates a new PDF document; pageSize (a Rectangle) and the margins in points are optional, but the margins only together with a page size.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFDocument.DISPATCH_TABLE));
         dispatcher.addMethod("Writer", (self, process, args) -> JPDFWriter.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Writer(document, path): Creates a writer that writes the document to the file path; without a path, the PDF is kept in memory and available as writer.bytes after closing the document.");
+                .setMetaData(Janitor.MetaData.HELP, "Writer(document, path): Creates a writer that writes the document to the file path; without a path, the PDF is kept in memory and available as writer.bytes after closing the document.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFWriter.DISPATCH_TABLE));
         dispatcher.addMethod("Reader", (self, process, args) -> JPDFReader.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Reader(source): Reads an existing PDF from a file path or from binary data.");
+                .setMetaData(Janitor.MetaData.HELP, "Reader(source): Reads an existing PDF from a file path or from binary data.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFReader.DISPATCH_TABLE));
         dispatcher.addVoidMethod("concat", (self, process, args) -> {
             args.require(2, 3);
             final String targetFileName = args.getRequiredStringValue(0);
@@ -100,32 +104,44 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
                 throw new JanitorNativeException(process, "error concatenating pdf files", e);
             }
             return Janitor.binary(out.toByteArray());
-        }).setMetaData(Janitor.MetaData.HELP, "concatBinary(sources, pdfALevel): Like concat, but returns the result as binary data instead of writing a file.");
+        }).setMetaData(Janitor.MetaData.HELP, "concatBinary(sources, pdfALevel): Like concat, but returns the result as binary data instead of writing a file.")
+                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
 
         // Text building blocks
         dispatcher.addMethod("Chunk", (self, process, args) -> JPDFChunk.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Chunk(text, font): Creates a Chunk, the smallest piece of text with a Font; text and font are optional.");
+                .setMetaData(Janitor.MetaData.HELP, "Chunk(text, font): Creates a Chunk, the smallest piece of text with a Font; text and font are optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFChunk.DISPATCH_TABLE));
         dispatcher.addMethod("Phrase", (self, process, args) -> JPDFPhrase.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Phrase(text, font): Creates a Phrase, a series of chunks; text and font are optional.");
+                .setMetaData(Janitor.MetaData.HELP, "Phrase(text, font): Creates a Phrase, a series of chunks; text and font are optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFPhrase.DISPATCH_TABLE));
         dispatcher.addMethod("Paragraph", (self, process, args) -> JPDFParagraph.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Paragraph(text, font): Creates a Paragraph, a phrase with alignment, indentation and spacing; text and font are optional.");
+                .setMetaData(Janitor.MetaData.HELP, "Paragraph(text, font): Creates a Paragraph, a phrase with alignment, indentation and spacing; text and font are optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFParagraph.DISPATCH_TABLE));
         dispatcher.addMethod("Anchor", (self, process, args) -> JPDFAnchor.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Anchor(text, font): Creates an Anchor, a phrase that can be a link or a named destination; text and font are optional.");
+                .setMetaData(Janitor.MetaData.HELP, "Anchor(text, font): Creates an Anchor, a phrase that can be a link or a named destination; text and font are optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFAnchor.DISPATCH_TABLE));
         dispatcher.addMethod("List", (self, process, args) -> JPDFList.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "List(numbered, lettered): Creates a List of ListItems; both arguments are optional booleans, without them the list is bulleted.");
+                .setMetaData(Janitor.MetaData.HELP, "List(numbered, lettered): Creates a List of ListItems; both arguments are optional booleans, without them the list is bulleted.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFList.DISPATCH_TABLE));
         dispatcher.addMethod("ListItem", (self, process, args) -> JPDFListItem.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "ListItem(text, font): Creates a ListItem for a List; text and font are optional.");
+                .setMetaData(Janitor.MetaData.HELP, "ListItem(text, font): Creates a ListItem for a List; text and font are optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFListItem.DISPATCH_TABLE));
         dispatcher.addMethod("Chapter", (self, process, args) -> JPDFChapter.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Chapter(title, number): Creates a chapter with the chapter number; the title is optional.");
+                .setMetaData(Janitor.MetaData.HELP, "Chapter(title, number): Creates a chapter with the chapter number; the title is optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFChapter.DISPATCH_TABLE));
         // Section has no public factory here on purpose: OpenPDF only creates one via Chapter/Section.addSection(...).
         dispatcher.addMethod("HeaderFooter", (self, process, args) -> JPDFHeaderFooter.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "HeaderFooter(before, numberedOrAfter): Creates a page header or footer from the Phrase before and either a boolean (show the page number after it) or a Phrase shown after the page number.");
+                .setMetaData(Janitor.MetaData.HELP, "HeaderFooter(before, numberedOrAfter): Creates a page header or footer from the Phrase before and either a boolean (show the page number after it) or a Phrase shown after the page number.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFHeaderFooter.DISPATCH_TABLE));
         dispatcher.addMethod("Meta", (self, process, args) -> new JPDFMeta(args.getRequiredStringValue(0), args.getRequiredStringValue(1)))
-                .setMetaData(Janitor.MetaData.HELP, "Meta(tag, content): Creates a piece of document meta-information.");
+                .setMetaData(Janitor.MetaData.HELP, "Meta(tag, content): Creates a piece of document meta-information.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFMeta.DISPATCH_TABLE));
         dispatcher.addMethod("Annotation", (self, process, args) -> JPDFAnnotation.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Annotation(title, text): Creates a popup text note; Annotation(llx, lly, urx, ury, url) instead creates a link to the URL over the given area.");
+                .setMetaData(Janitor.MetaData.HELP, "Annotation(title, text): Creates a popup text note; Annotation(llx, lly, urx, ury, url) instead creates a link to the URL over the given area.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFAnnotation.DISPATCH_TABLE));
         dispatcher.addMethod("Image", (self, process, args) -> JPDFImage.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "Image(source): Loads an Image from a local file path or from binary data.");
+                .setMetaData(Janitor.MetaData.HELP, "Image(source): Loads an Image from a local file path or from binary data.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFImage.DISPATCH_TABLE));
         dispatcher.addVoidMethod("convertImageFileToPdf", (self, process, args) -> {
             args.require(2);
             final String imageFileName = args.getRequiredStringValue(0);
@@ -143,7 +159,8 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
             } catch (IOException e) {
                 throw new JanitorNativeException(process, "error converting image to pdf", e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "convertImageBytesToPdf(imageBytes): Converts the image data (binary) into a one-page PDF of the image's size in pixels and returns it as binary.");
+        }).setMetaData(Janitor.MetaData.HELP, "convertImageBytesToPdf(imageBytes): Converts the image data (binary) into a one-page PDF of the image's size in pixels and returns it as binary.")
+                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
 
         // Layout / styling primitives
         dispatcher.addMethod("Font", (self, process, args) -> switch (args.size()) {
@@ -153,27 +170,34 @@ public class PdfModule extends JanitorComposed<PdfModule> implements JanitorModu
             case 3 -> new JPDFFont(args.getRequiredIntValue(0), PdfElements.floatArg(process, args, 1), args.getRequiredIntValue(2), null);
             case 4 -> new JPDFFont(args.getRequiredIntValue(0), PdfElements.floatArg(process, args, 1), args.getRequiredIntValue(2), args.getRequired(3, JPDFColor.class).getColor());
             default -> throw new JanitorArgumentException(process, "Font() takes 0-4 arguments: ([family, [size, [style, [color]]]])");
-        }).setMetaData(Janitor.MetaData.HELP, "Font(family, size, style, color): Creates a Font; all arguments are optional, e.g. pdf.Font(pdf.HELVETICA, 12, pdf.BOLD, pdf.Color(0, 0, 255)).");
+        }).setMetaData(Janitor.MetaData.HELP, "Font(family, size, style, color): Creates a Font; all arguments are optional, e.g. pdf.Font(pdf.HELVETICA, 12, pdf.BOLD, pdf.Color(0, 0, 255)).")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFFont.DISPATCH_TABLE));
         dispatcher.addMethod("BaseFont", (self, process, args) -> JPDFBaseFont.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "BaseFont(source, encoding, embedded): Creates a BaseFont from a standard font name, a TrueType/OpenType file path or the content of such a file as binary data; encoding defaults to Cp1252 (WinAnsi), embedded to false.");
+                .setMetaData(Janitor.MetaData.HELP, "BaseFont(source, encoding, embedded): Creates a BaseFont from a standard font name, a TrueType/OpenType file path or the content of such a file as binary data; encoding defaults to Cp1252 (WinAnsi), embedded to false.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFBaseFont.DISPATCH_TABLE));
         dispatcher.addMethod("Color", (self, process, args) -> switch (args.size()) {
             case 3 -> new JPDFColor(args.getRequiredIntValue(0), args.getRequiredIntValue(1), args.getRequiredIntValue(2));
             case 4 -> new JPDFColor(args.getRequiredIntValue(0), args.getRequiredIntValue(1), args.getRequiredIntValue(2), args.getRequiredIntValue(3));
             default -> throw new JanitorArgumentException(process, "Color() takes 3 (red, green, blue) or 4 (red, green, blue, alpha) arguments");
-        }).setMetaData(Janitor.MetaData.HELP, "Color(red, green, blue, alpha): Creates a Color from components 0 to 255; alpha is optional.");
+        }).setMetaData(Janitor.MetaData.HELP, "Color(red, green, blue, alpha): Creates a Color from components 0 to 255; alpha is optional.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFColor.DISPATCH_TABLE));
         dispatcher.addMethod("Rectangle", (self, process, args) -> switch (args.size()) {
             case 2 -> new JPDFRectangle(PdfElements.floatArg(process, args, 0), PdfElements.floatArg(process, args, 1));
             case 4 -> new JPDFRectangle(PdfElements.floatArg(process, args, 0), PdfElements.floatArg(process, args, 1), PdfElements.floatArg(process, args, 2), PdfElements.floatArg(process, args, 3));
             default -> throw new JanitorArgumentException(process, "Rectangle() takes 2 (width, height) or 4 (llx, lly, urx, ury) arguments");
-        }).setMetaData(Janitor.MetaData.HELP, "Rectangle(width, height): Creates a Rectangle of the size in points; Rectangle(llx, lly, urx, ury) instead takes the lower left and upper right corners.");
+        }).setMetaData(Janitor.MetaData.HELP, "Rectangle(width, height): Creates a Rectangle of the size in points; Rectangle(llx, lly, urx, ury) instead takes the lower left and upper right corners.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFRectangle.DISPATCH_TABLE));
         dispatcher.addMethod("PageSize", (self, process, args) -> new JPDFRectangle(pageSizeByName(process, args.getRequiredStringValue(0))))
-                .setMetaData(Janitor.MetaData.HELP, "PageSize(name): Returns the read-only Rectangle of a standard page size like \"A4\", \"A5\", \"LETTER\" or \"LEGAL\" (case-insensitive); unknown names are an error.");
+                .setMetaData(Janitor.MetaData.HELP, "PageSize(name): Returns the read-only Rectangle of a standard page size like \"A4\", \"A5\", \"LETTER\" or \"LEGAL\" (case-insensitive); unknown names are an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFRectangle.DISPATCH_TABLE));
 
         // Tables (the modern PdfPTable/PdfPCell API; the legacy Table/Cell/Row classes are not mapped)
         dispatcher.addMethod("PTable", (self, process, args) -> JPDFPTable.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "PTable(columns): Creates a table with the given number of columns, or with one column per entry of a list of relative column widths.");
+                .setMetaData(Janitor.MetaData.HELP, "PTable(columns): Creates a table with the given number of columns, or with one column per entry of a list of relative column widths.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFPTable.DISPATCH_TABLE));
         dispatcher.addMethod("PCell", (self, process, args) -> JPDFPCell.fromArgs(process, args))
-                .setMetaData(Janitor.MetaData.HELP, "PCell(content): Creates a table cell; content is optional and can be a Phrase, an Image or a nested PTable.");
+                .setMetaData(Janitor.MetaData.HELP, "PCell(content): Creates a table cell; content is optional and can be a Phrase, an Image or a nested PTable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFPCell.DISPATCH_TABLE));
 
         // Font family constants, for pdf.Font(pdf.HELVETICA, ...)
         dispatcher.addIntegerProperty("COURIER", self -> Font.COURIER)

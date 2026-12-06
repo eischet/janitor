@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.model.EnvelopeSummary;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
@@ -32,13 +33,15 @@ public class DocusignEnvelopeSummary extends JanitorComposed<DocusignEnvelopeSum
                 self -> self.envelopeSummary.getBulkEnvelopeStatus() != null ? new DocusignBulkEnvelopeStatus(self.envelopeSummary.getBulkEnvelopeStatus()) : null,
                 (self, value) -> self.envelopeSummary.setBulkEnvelopeStatus(value != null ? ((DocusignBulkEnvelopeStatus) value).getWrapped() : null),
                 DocusignBulkEnvelopeStatus::new)
-                .setMetaData(Janitor.MetaData.HELP, "bulkEnvelopeStatus: The status of a bulk send, or null if there is none; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "bulkEnvelopeStatus: The status of a bulk send, or null if there is none; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignBulkEnvelopeStatus.DISPATCHER));
 
         DISPATCHER.addObjectProperty("errorDetails",
                 self -> self.envelopeSummary.getErrorDetails() != null ? new DocusignErrorDetails(self.envelopeSummary.getErrorDetails()) : null,
                 (self, value) -> self.envelopeSummary.setErrorDetails(value != null ? ((DocusignErrorDetails) value).getWrapped() : null),
                 DocusignErrorDetails::new)
-                .setMetaData(Janitor.MetaData.HELP, "errorDetails: The details of an error, or null if there is none; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "errorDetails: The details of an error, or null if there is none; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignErrorDetails.DISPATCHER));
     }
 
     protected final EnvelopeSummary envelopeSummary;

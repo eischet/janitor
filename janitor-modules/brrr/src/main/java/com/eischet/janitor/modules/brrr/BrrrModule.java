@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.brrr;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.credentials.JanitorCredentials;
@@ -57,7 +58,8 @@ public class BrrrModule extends JanitorComposed<BrrrModule> implements JanitorMo
             }
             return message;
         })
-                .setMetaData(Janitor.MetaData.HELP, "Message(properties): Creates a new push notification message; an optional map argument is applied to its properties.");
+                .setMetaData(Janitor.MetaData.HELP, "Message(properties): Creates a new push notification message; an optional map argument is applied to its properties.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(BrrrMessage.DISPATCHER));
     }
 
     /**

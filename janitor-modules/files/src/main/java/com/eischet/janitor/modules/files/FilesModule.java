@@ -123,6 +123,7 @@ public class FilesModule extends JanitorComposed<FilesModule> implements Janitor
             .help("Copies a file; fails if the target already exists.");
     private static final Signature ZIP = Signature.method("Zip")
             .param("path", ScriptType.STRING)
+            .returns(ScriptType.of(ZipFile.dispatcher))
             .help("Creates a new ZIP file at the path and returns it for adding entries; it is closed when the script ends.");
 
     static {

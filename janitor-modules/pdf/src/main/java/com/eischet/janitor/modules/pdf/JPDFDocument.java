@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -36,13 +37,15 @@ public class JPDFDocument extends JanitorWrapper<Document> {
         DISPATCH_TABLE.addBooleanProperty("isOpen", self -> self.janitorGetHostValue().isOpen())
                 .setMetaData(Janitor.MetaData.HELP, "isOpen: True if the document is open; read-only.");
         DISPATCH_TABLE.addMethod("newPage", (self, process, args) -> com.eischet.janitor.api.Janitor.toBool(self.janitorGetHostValue().newPage()))
-                .setMetaData(Janitor.MetaData.HELP, "newPage(): Starts a new page; returns true if a new page was started.");
+                .setMetaData(Janitor.MetaData.HELP, "newPage(): Starts a new page; returns true if a new page was started.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BOOL);
 
         DISPATCH_TABLE.addObjectProperty("pageSize",
                 self -> new JPDFRectangle(self.janitorGetHostValue().getPageSize()),
                 (self, value) -> self.janitorGetHostValue().setPageSize(value.getRectangle()),
                 () -> new JPDFRectangle(org.openpdf.text.PageSize.A4))
-                .setMetaData(Janitor.MetaData.HELP, "pageSize: The page size as a Rectangle; writable, e.g. doc.pageSize = pdf.PageSize(\"A4\").");
+                .setMetaData(Janitor.MetaData.HELP, "pageSize: The page size as a Rectangle; writable, e.g. doc.pageSize = pdf.PageSize(\"A4\").")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFRectangle.DISPATCH_TABLE));
         DISPATCH_TABLE.addBuilderMethod("setMargins", (self, process, args) -> self.janitorGetHostValue().setMargins(
                 PdfElements.floatArg(process, args, 0), PdfElements.floatArg(process, args, 1), PdfElements.floatArg(process, args, 2), PdfElements.floatArg(process, args, 3)))
                 .setMetaData(Janitor.MetaData.HELP, "setMargins(left, right, top, bottom): Sets the page margins in points; returns the document.");

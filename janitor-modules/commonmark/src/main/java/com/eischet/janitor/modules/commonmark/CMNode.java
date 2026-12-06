@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.commonmark;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.types.JanitorObject;
@@ -57,15 +58,20 @@ public abstract class CMNode extends JanitorWrapper<Node> {
         dispatch.addStringProperty("type", self -> self.janitorGetHostValue().getClass().getSimpleName())
                 .setMetaData(Janitor.MetaData.HELP, "type: The kind of node, e.g. \"Paragraph\", \"Heading\" or \"Text\"; read-only.");
         dispatch.addObjectProperty("firstChild", self -> CMNode.createNullable(self.janitorGetHostValue().getFirstChild()))
-                .setMetaData(Janitor.MetaData.HELP, "firstChild: The first child node, or null if the node has no children; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "firstChild: The first child node, or null if the node has no children; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(CMNode.dispatch));
         dispatch.addObjectProperty("lastChild", self -> CMNode.createNullable(self.janitorGetHostValue().getLastChild()))
-                .setMetaData(Janitor.MetaData.HELP, "lastChild: The last child node, or null if the node has no children; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "lastChild: The last child node, or null if the node has no children; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(CMNode.dispatch));
         dispatch.addObjectProperty("next", self -> CMNode.createNullable(self.janitorGetHostValue().getNext()))
-                .setMetaData(Janitor.MetaData.HELP, "next: The next sibling node, or null if there is none; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "next: The next sibling node, or null if there is none; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(CMNode.dispatch));
         dispatch.addObjectProperty("previous", self -> CMNode.createNullable(self.janitorGetHostValue().getPrevious()))
-                .setMetaData(Janitor.MetaData.HELP, "previous: The previous sibling node, or null if there is none; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "previous: The previous sibling node, or null if there is none; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(CMNode.dispatch));
         dispatch.addObjectProperty("parent", self -> CMNode.createNullable(self.janitorGetHostValue().getParent()))
-                .setMetaData(Janitor.MetaData.HELP, "parent: The parent node, or null if the node has none; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "parent: The parent node, or null if the node has none; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(CMNode.dispatch));
         dispatch.addVoidMethod("unlink", (self, process, args) -> self.janitorGetHostValue().unlink())
                 .setMetaData(Janitor.MetaData.HELP, "unlink(): Removes the node, with its children, from its parent and siblings.");
         dispatch.addVoidMethod("insertBefore", (self, process, args) -> {
@@ -87,15 +93,18 @@ public abstract class CMNode extends JanitorWrapper<Node> {
         dispatch.addMethod("toHtml", (self, process, args) -> {
             var renderer = HtmlRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to html representation");
+        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to html representation")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         dispatch.addMethod("toMarkdown", (self, process, args) -> {
             var renderer = MarkdownRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to markdown representation");
+        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to markdown representation")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         dispatch.addMethod("toText", (self, process, args) -> {
             var renderer = TextContentRenderer.builder().extensions(CommonMarkModule.EXTENSIONS).build();
             return Janitor.nullableString(renderer.render(self.janitorGetHostValue()));
-        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to plain text representation");
+        }).setMetaData(Janitor.MetaData.HELP, "Converts the node to plain text representation")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         dispatch.addVoidMethod("visit", (self, process, args) -> {
             final JanitorObject callback = args.getRequired(0, JanitorObject.class);
             if (callback instanceof JCallable callable) {

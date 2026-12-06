@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -35,10 +36,12 @@ public class JPDFBaseFont extends JanitorWrapper<BaseFont> {
                 .setMetaData(Janitor.MetaData.HELP, "postscriptFontName: The PostScript name of the font; read-only.");
         DISPATCH_TABLE.addMethod("getWidthPoint", (self, process, args) -> com.eischet.janitor.api.Janitor.floatingPoint(
                 self.janitorGetHostValue().getWidthPoint(args.getRequiredStringValue(0), PdfElements.floatArg(process, args, 1))))
-                .setMetaData(Janitor.MetaData.HELP, "getWidthPoint(text, fontSize): Returns the width of the text in points when set in this font at the given size.");
+                .setMetaData(Janitor.MetaData.HELP, "getWidthPoint(text, fontSize): Returns the width of the text in points when set in this font at the given size.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.FLOAT);
         DISPATCH_TABLE.addMethod("getFont", (self, process, args) -> new JPDFFont(
                 new org.openpdf.text.Font(self.janitorGetHostValue(), PdfElements.optionalFloatArg(process, args, 0, org.openpdf.text.Font.UNDEFINED))))
-                .setMetaData(Janitor.MetaData.HELP, "getFont(size): Returns a Font using this base font at the given size; without a size, the size is left undefined.");
+                .setMetaData(Janitor.MetaData.HELP, "getFont(size): Returns a Font using this base font at the given size; without a size, the size is left undefined.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFFont.DISPATCH_TABLE));
         // TODO: getFullFontName, getFamilyFontName, setSubset/isSubset, and the CJK/embedding-related APIs -- left out, add on request.
     }
 

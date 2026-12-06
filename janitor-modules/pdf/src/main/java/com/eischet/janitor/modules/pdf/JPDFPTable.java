@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
@@ -29,7 +30,8 @@ public class JPDFPTable extends JanitorWrapper<PdfPTable> {
             final JanitorObjectOrCell value = JanitorObjectOrCell.of(process, args, 0);
             self.janitorGetHostValue().addCell(value.cell);
             return self;
-        }).setMetaData(Janitor.MetaData.HELP, "addCell(cell): Adds the next cell, given as a PCell, Phrase or string; returns the table.");
+        }).setMetaData(Janitor.MetaData.HELP, "addCell(cell): Adds the next cell, given as a PCell, Phrase or string; returns the table.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.SELF);
         DISPATCH_TABLE.addIntegerProperty("numberOfColumns", self -> self.janitorGetHostValue().getNumberOfColumns())
                 .setMetaData(Janitor.MetaData.HELP, "numberOfColumns: The number of columns of the table; read-only.");
         DISPATCH_TABLE.addIntegerProperty("size", self -> self.janitorGetHostValue().size())
@@ -65,9 +67,11 @@ public class JPDFPTable extends JanitorWrapper<PdfPTable> {
             }
         }).setMetaData(Janitor.MetaData.HELP, "setWidths(widths): Sets the relative widths of the columns from a list of numbers, one per column; returns the table.");
         DISPATCH_TABLE.addMethod("deleteRow", (self, process, args) -> com.eischet.janitor.api.Janitor.toBool(self.janitorGetHostValue().deleteRow(args.getRequiredIntValue(0))))
-                .setMetaData(Janitor.MetaData.HELP, "deleteRow(index): Deletes the row with the zero-based index; returns true if a row was deleted.");
+                .setMetaData(Janitor.MetaData.HELP, "deleteRow(index): Deletes the row with the zero-based index; returns true if a row was deleted.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BOOL);
         DISPATCH_TABLE.addMethod("deleteLastRow", (self, process, args) -> com.eischet.janitor.api.Janitor.toBool(self.janitorGetHostValue().deleteLastRow()))
-                .setMetaData(Janitor.MetaData.HELP, "deleteLastRow(): Deletes the last row; returns true if a row was deleted.");
+                .setMetaData(Janitor.MetaData.HELP, "deleteLastRow(): Deletes the last row; returns true if a row was deleted.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BOOL);
         DISPATCH_TABLE.addVoidMethod("deleteBodyRows", (self, process, args) -> self.janitorGetHostValue().deleteBodyRows())
                 .setMetaData(Janitor.MetaData.HELP, "deleteBodyRows(): Deletes all rows except the header rows.");
         DISPATCH_TABLE.addVoidMethod("completeRow", (self, process, args) -> self.janitorGetHostValue().completeRow())

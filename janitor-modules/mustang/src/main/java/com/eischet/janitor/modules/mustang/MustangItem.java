@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JDate;
@@ -100,7 +101,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getProduct() instanceof Product product ? new MustangProduct(product) : null,
             (self, value) -> self.janitorGetHostValue().setProduct(value == null ? null : value.janitorGetHostValue()),
             MustangProduct::new)
-                .setMetaData(Janitor.MetaData.HELP, "product: The product of the line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "product: The product of the line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangProduct.DISPATCH));
 
         DISPATCH.addBuilderMethod("setLineSeller", (self, process, args) ->
             self.janitorGetHostValue().setLineSeller(args.getRequired(0, MustangTradeParty.class).janitorGetHostValue()))
@@ -109,7 +111,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getLineSeller() instanceof TradeParty tradeParty ? new MustangTradeParty(tradeParty) : null,
             (self, value) -> self.janitorGetHostValue().setLineSeller(value == null ? null : value.janitorGetHostValue()),
             MustangTradeParty::new)
-                .setMetaData(Janitor.MetaData.HELP, "lineSeller: The seller of this line, if it differs from the invoice's seller, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "lineSeller: The seller of this line, if it differs from the invoice's seller, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangTradeParty.DISPATCH));
 
         // -- referenced documents --------------------------------------------
 
@@ -120,7 +123,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getSellerOrderReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getSellerOrderReferencedDocument()),
             (self, value) -> self.janitorGetHostValue().setSellerOrderReferencedDocument(value == null ? null : value.janitorGetHostValue()),
             MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "sellerOrderReferencedDocument: The reference to the seller's order (order confirmation) for this line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "sellerOrderReferencedDocument: The reference to the seller's order (order confirmation) for this line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setBuyerOrderReferencedDocument", (self, process, args) ->
             self.janitorGetHostValue().setBuyerOrderReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -129,7 +133,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getBuyerOrderReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getBuyerOrderReferencedDocument()),
             (self, value) -> self.janitorGetHostValue().setBuyerOrderReferencedDocument(value == null ? null : value.janitorGetHostValue()),
             MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "buyerOrderReferencedDocument: The reference to the buyer's order for this line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "buyerOrderReferencedDocument: The reference to the buyer's order for this line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setContractReferencedDocument", (self, process, args) ->
             self.janitorGetHostValue().setContractReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -138,7 +143,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getContractReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getContractReferencedDocument()),
             (self, value) -> self.janitorGetHostValue().setContractReferencedDocument(value == null ? null : value.janitorGetHostValue()),
             MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "contractReferencedDocument: The reference to the contract for this line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "contractReferencedDocument: The reference to the contract for this line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setDespatchAdviceReferencedDocument", (self, process, args) ->
             self.janitorGetHostValue().setDespatchAdviceReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -147,7 +153,8 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getDespatchAdviceReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getDespatchAdviceReferencedDocument()),
             (self, value) -> self.janitorGetHostValue().setDespatchAdviceReferencedDocument(value == null ? null : value.janitorGetHostValue()),
             MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "despatchAdviceReferencedDocument: The reference to the despatch advice for this line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "despatchAdviceReferencedDocument: The reference to the despatch advice for this line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("setDeliveryNoteReferencedDocument", (self, process, args) ->
             self.janitorGetHostValue().setDeliveryNoteReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()))
@@ -156,15 +163,18 @@ public class MustangItem extends JanitorWrapper<Item> {
             self -> self.janitorGetHostValue().getDeliveryNoteReferencedDocument() == null ? null : new MustangReferencedDocument(self.janitorGetHostValue().getDeliveryNoteReferencedDocument()),
             (self, value) -> self.janitorGetHostValue().setDeliveryNoteReferencedDocument(value == null ? null : value.janitorGetHostValue()),
             MustangReferencedDocument::new)
-                .setMetaData(Janitor.MetaData.HELP, "deliveryNoteReferencedDocument: The reference to the delivery note for this line, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "deliveryNoteReferencedDocument: The reference to the delivery note for this line, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangReferencedDocument.DISPATCH));
 
         DISPATCH.addBuilderMethod("addReferencedDocument", (self, process, args) ->
             self.janitorGetHostValue().addReferencedDocument(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
-        DISPATCH.addMethod("getReferencedDocuments", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getReferencedDocuments())));
+        DISPATCH.addMethod("getReferencedDocuments", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getReferencedDocuments())))
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangReferencedDocument.DISPATCH)));
 
         DISPATCH.addBuilderMethod("addAdditionalReference", (self, process, args) ->
             self.janitorGetHostValue().addAdditionalReference(args.getRequired(0, MustangReferencedDocument.class).janitorGetHostValue()));
-        DISPATCH.addMethod("getAdditionalReferences", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getAdditionalReferences())));
+        DISPATCH.addMethod("getAdditionalReferences", (self, process, args) -> Janitor.list(wrapReferencedDocuments(self.janitorGetHostValue().getAdditionalReferences())))
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangReferencedDocument.DISPATCH)));
 
         // -- notes -------------------------------------------------------------
 
@@ -182,7 +192,8 @@ public class MustangItem extends JanitorWrapper<Item> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getNotes(): Returns a list of the line's notes as note objects with content and subject code.");
+        }).setMetaData(Janitor.MetaData.HELP, "getNotes(): Returns a list of the line's notes as note objects with content and subject code.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.of(MustangIncludedNote.DISPATCH)));
         DISPATCH.addMethod("getPlainNotes", (self, process, args) -> {
             final List<JanitorObject> result = new ArrayList<>();
             final String[] notes = self.janitorGetHostValue().getNotes();
@@ -192,7 +203,8 @@ public class MustangItem extends JanitorWrapper<Item> {
                 }
             }
             return Janitor.list(result);
-        }).setMetaData(Janitor.MetaData.HELP, "getPlainNotes(): Returns a list of the texts of the line's notes as strings.");
+        }).setMetaData(Janitor.MetaData.HELP, "getPlainNotes(): Returns a list of the texts of the line's notes as strings.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.STRING));
 
         // -- allowances / charges -----------------------------------------------
 

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -32,7 +33,8 @@ public class JPDFSection extends JanitorWrapper<Section> {
                 self -> new JPDFParagraph(self.janitorGetHostValue().getTitle()),
                 (self, value) -> self.janitorGetHostValue().setTitle(value.getParagraph()),
                 JPDFParagraph::new)
-                .setMetaData(Janitor.MetaData.HELP, "title: The title of the section as a Paragraph; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "title: The title of the section as a Paragraph; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFParagraph.DISPATCH_TABLE));
         table.addIntegerProperty("numberDepth", self -> self.janitorGetHostValue().getNumberDepth(), (self, value) -> self.janitorGetHostValue().setNumberDepth(value))
                 .setMetaData(Janitor.MetaData.HELP, "numberDepth: How many levels of the section number are shown in the title, e.g. 2 for \"1.2.\"; 0 shows no number; writable.");
         table.addIntegerProperty("numberStyle", self -> self.janitorGetHostValue().getNumberStyle(), (self, value) -> self.janitorGetHostValue().setNumberStyle(value));
@@ -54,7 +56,8 @@ public class JPDFSection extends JanitorWrapper<Section> {
                     ? self.janitorGetHostValue().addSection(title, args.getRequiredIntValue(1))
                     : self.janitorGetHostValue().addSection(title);
             return new JPDFSection(section);
-        }).setMetaData(Janitor.MetaData.HELP, "addSection(title, numberDepth): Adds a nested Section with the title and returns it; numberDepth is optional, see numberDepth.");
+        }).setMetaData(Janitor.MetaData.HELP, "addSection(title, numberDepth): Adds a nested Section with the title and returns it; numberDepth is optional, see numberDepth.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFSection.DISPATCH_TABLE));
     }
 
     public JPDFSection(final @NotNull Section section) {

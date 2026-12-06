@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -46,7 +47,8 @@ public class JPDFWriter extends JanitorWrapper<PdfWriter> {
             }
             final byte[] bytes = jpdfWriter.getBufferedBytes();
             return bytes == null ? null : com.eischet.janitor.api.Janitor.binary(bytes);
-        }).setMetaData(Janitor.MetaData.HELP, "bytes: The finished PDF as binary for a writer created without a path, available once the document has been closed; null for a writer that writes to a file; read-only.");
+        }).setMetaData(Janitor.MetaData.HELP, "bytes: The finished PDF as binary for a writer created without a path, available once the document has been closed; null for a writer that writes to a file; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, new ScriptType.Builtin("binary"));
         DISPATCH_TABLE.addBuilderMethod("setPdfA", (self, process, args) -> PdfA.enable(process, "setPdfA", self.janitorGetHostValue(), args.require(1).getRequiredStringValue(0)))
                 .setMetaData(Janitor.MetaData.HELP, "setPdfA(level): Makes the writer produce PDF/A, level \"1B\", \"2B\" or \"3B\", with the matching PDF version, an sRGB output intent and XMP metadata; call it before document.open(), and use only embedded fonts (BaseFont with embedded true). Returns the writer.");
         // TODO: getDirectContent()/getDirectContentUnder() -- would need a PdfContentByte wrapper for low-level canvas drawing (lines, shapes, raw text positioning). Not mapped yet.

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.model.Tabs;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
@@ -18,7 +19,8 @@ public class DocusignTabs extends JanitorComposed<DocusignTabs> {
             DocusignSignHere signHere = args.getRequired(0, DocusignSignHere.class);
             self.wrapped.addSignHereTabsItem(signHere.getWrapped());
             return self;
-        }).setMetaData(Janitor.MetaData.HELP, "addSignHere(signHere): Adds a sign-here tab and returns these tabs.");
+        }).setMetaData(Janitor.MetaData.HELP, "addSignHere(signHere): Adds a sign-here tab and returns these tabs.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.SELF);
     }
 
     private final Tabs wrapped;

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.client.ApiClient;
 import com.docusign.esign.client.auth.OAuth;
 import com.eischet.janitor.api.Janitor;
@@ -71,7 +72,8 @@ public class DocusignApiClient extends JanitorComposed<DocusignApiClient> {
                 throw new JanitorNativeException(process, "error getting oauth token", e);
             }
         })
-                .setMetaData(Janitor.MetaData.HELP, "requestJWTUserToken(clientId, userId, scopes, privateKey, expiresIn): Requests an OAuth token for the user via JWT grant, with the scopes as a list and the private key as a string, and returns it; expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.");
+                .setMetaData(Janitor.MetaData.HELP, "requestJWTUserToken(clientId, userId, scopes, privateKey, expiresIn): Requests an OAuth token for the user via JWT grant, with the scopes as a list and the private key as a string, and returns it; expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignOAuthToken.DISPATCHER));
         DISPATCHER.addVoidMethod("setAccessToken", (self, process, arguments) -> {
             final JanitorObject arg = arguments.get(0);
             if (arg instanceof JString string) {
@@ -102,7 +104,8 @@ public class DocusignApiClient extends JanitorComposed<DocusignApiClient> {
                 throw new JanitorNativeException(process, "error getting oauth token", e);
             }
         })
-                .setMetaData(Janitor.MetaData.HELP, "login(clientId, userId, scopes, privateKey, expiresIn): Like requestJWTUserToken, but also makes the client use the new token; returns the OAuth token, expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.");
+                .setMetaData(Janitor.MetaData.HELP, "login(clientId, userId, scopes, privateKey, expiresIn): Like requestJWTUserToken, but also makes the client use the new token; returns the OAuth token, expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignOAuthToken.DISPATCHER));
         DISPATCHER.addMethod("loginWithCredential", (self, process, arguments) -> {
             arguments.require(2, 3);
             final PrivateKeyCredential credential = JanitorCredentials.require(process, arguments.getRequiredStringValue(0), "docusign.loginWithCredential", PrivateKeyCredential.class);
@@ -121,9 +124,11 @@ public class DocusignApiClient extends JanitorComposed<DocusignApiClient> {
                 throw new JanitorNativeException(process, "error getting oauth token", e);
             }
         })
-                .setMetaData(Janitor.MetaData.HELP, "loginWithCredential(credential, scopes, expiresIn): Like login, but takes the integration key, the user id and the private key from the host's credentials of that name, so the script never sees the key; returns the OAuth token, expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.");
+                .setMetaData(Janitor.MetaData.HELP, "loginWithCredential(credential, scopes, expiresIn): Like login, but takes the integration key, the user id and the private key from the host's credentials of that name, so the script never sees the key; returns the OAuth token, expiresIn is optional, a number of seconds or a duration like @1h, and defaults to 3600 seconds.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignOAuthToken.DISPATCHER));
         DISPATCHER.addMethod("envelopes",(self, process, arguments) -> new DocusignEnvelopesApi(self.wrapped))
-                .setMetaData(Janitor.MetaData.HELP, "envelopes(): Returns the envelopes API, which uses this client.");
+                .setMetaData(Janitor.MetaData.HELP, "envelopes(): Returns the envelopes API, which uses this client.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignEnvelopesApi.DISPATCHER));
     }
 
     protected final ApiClient wrapped = new ApiClient();

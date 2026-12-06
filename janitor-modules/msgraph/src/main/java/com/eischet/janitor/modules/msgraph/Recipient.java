@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.msgraph;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
 import com.eischet.janitor.api.types.dispatch.DispatchTable;
@@ -16,7 +17,8 @@ public class Recipient extends JanitorComposed<Recipient> {
 
     static {
         DISPATCH.addObjectProperty("emailAddress", Recipient::getEmailAddress, Recipient::setEmailAddress, EmailAddress::new)
-                .setMetaData(Janitor.MetaData.HELP, "emailAddress: The recipient's email address, with address and name; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "emailAddress: The recipient's email address, with address and name; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(EmailAddress.DISPATCH));
     }
 
     private @Nullable EmailAddress emailAddress;

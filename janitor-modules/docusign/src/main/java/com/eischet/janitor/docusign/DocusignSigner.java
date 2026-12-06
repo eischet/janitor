@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.docusign;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.docusign.esign.model.Signer;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
@@ -114,7 +115,8 @@ public class DocusignSigner extends JanitorComposed<DocusignSigner> {
                 self -> new DocusignTabs(self.wrapped.getTabs()),
                 (self, tabs) -> self.wrapped.setTabs(Objects.requireNonNull(tabs).getWrapped()),
                 DocusignTabs::new)
-                .setMetaData(Janitor.MetaData.HELP, "tabs: The signer's tabs, i.e. the fields to sign or fill in; writable, must not be null.");
+                .setMetaData(Janitor.MetaData.HELP, "tabs: The signer's tabs, i.e. the fields to sign or fill in; writable, must not be null.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignTabs.DISPATCHER));
 
         // TODO: Add wrappers for complex object properties:
         // - PropertyMetadata: accessCodeMetadata, deliveryMethodMetadata, emailMetadata, faxNumberMetadata, firstNameMetadata, fullNameMetadata, idCheckConfigurationNameMetadata, isBulkRecipientMetadata, lastNameMetadata, nameMetadata, noteMetadata, recipientTypeMetadata, requireIdLookupMetadata, routingOrderMetadata, signInEachLocationMetadata, signingGroupIdMetadata

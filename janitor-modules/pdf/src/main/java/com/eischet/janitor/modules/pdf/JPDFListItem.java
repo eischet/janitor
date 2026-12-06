@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -32,7 +33,8 @@ public class JPDFListItem extends JanitorWrapper<ListItem> {
                 self -> new JPDFChunk(self.janitorGetHostValue().getListSymbol()),
                 (self, value) -> self.janitorGetHostValue().setListSymbol(value.getChunk()),
                 JPDFChunk::new)
-                .setMetaData(Janitor.MetaData.HELP, "listSymbol: The symbol (bullet or number) in front of the item, as a Chunk; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "listSymbol: The symbol (bullet or number) in front of the item, as a Chunk; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFChunk.DISPATCH_TABLE));
     }
 
     public JPDFListItem(final @NotNull ListItem listItem) {

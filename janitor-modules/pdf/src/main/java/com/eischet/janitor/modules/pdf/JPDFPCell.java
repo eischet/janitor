@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.pdf;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -62,7 +63,8 @@ public class JPDFPCell extends JanitorWrapper<PdfPCell> {
                 self -> { final var c = self.janitorGetHostValue().getBackgroundColor(); return c == null ? null : new JPDFColor(c); },
                 (self, value) -> self.janitorGetHostValue().setBackgroundColor(value == null ? null : value.getColor()),
                 () -> new JPDFColor(0, 0, 0))
-                .setMetaData(Janitor.MetaData.HELP, "backgroundColor: The background Color of the cell, or null; writable.");
+                .setMetaData(Janitor.MetaData.HELP, "backgroundColor: The background Color of the cell, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JPDFColor.DISPATCH_TABLE));
         DISPATCH_TABLE.addBooleanProperty("useBorderPadding", self -> self.janitorGetHostValue().isUseBorderPadding(), (self, value) -> self.janitorGetHostValue().setUseBorderPadding(value))
                 .setMetaData(Janitor.MetaData.HELP, "useBorderPadding: True if the border width is added to the padding; writable.");
         // TODO: setLeading(fixed, multiplied), setCellEvent, setColumn, setArabicOptions, per-side padding niceties -- left out, add on request.

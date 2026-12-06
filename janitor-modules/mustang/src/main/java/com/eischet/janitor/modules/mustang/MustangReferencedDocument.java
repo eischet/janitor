@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mustang;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.builtin.JDate;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
@@ -57,7 +58,8 @@ public class MustangReferencedDocument extends JanitorWrapper<ReferencedDocument
             self -> self.janitorGetHostValue().getAttachmentBinaryObject() == null ? null : new MustangFileAttachment(self.janitorGetHostValue().getAttachmentBinaryObject()),
             (self, value) -> self.janitorGetHostValue().setAttachmentBinaryObject(value == null ? null : value.janitorGetHostValue()),
             MustangFileAttachment::new)
-            .setMetaData(Janitor.MetaData.HELP, "attachmentBinaryObject: The attached document as a FileAttachment, or null; writable.");
+            .setMetaData(Janitor.MetaData.HELP, "attachmentBinaryObject: The attached document as a FileAttachment, or null; writable.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MustangFileAttachment.DISPATCH));
     }
 
     public MustangReferencedDocument() {
