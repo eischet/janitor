@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.httpclient;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.credentials.CertificateCredential;
@@ -64,6 +65,11 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implements JanitorCleanupRequired, JanitorScopeAware {
 
     public static final DispatchTable<JanitorHttpClient> DISPATCH = new DispatchTable<>(JanitorHttpClient.class);
+
+    /**
+     * The type of binary data, which has no constant in {@link ScriptType}.
+     */
+    private static final ScriptType BINARY = new ScriptType.Builtin("binary");
 
     public static final String authHeaderName = "Authorization";
 
@@ -148,7 +154,8 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "getString(url): Sends a GET request and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "getString(url): Sends a GET request and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("getBinary", (self, process, args) -> {
             try {
                 final byte[] bytes = self.getBinary(args.getRequiredStringValue(0));
@@ -160,7 +167,8 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "getBinary(url): Sends a GET request and returns the response body as binary data, or null if it is empty; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "getBinary(url): Sends a GET request and returns the response body as binary data, or null if it is empty; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, BINARY);
 
         DISPATCH.addMethod("getJson", (self, process, args) -> {
             try {
@@ -168,35 +176,40 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "getJson(url): Sends a GET request that accepts JSON and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "getJson(url): Sends a GET request that accepts JSON and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("postForm", (self, process, args) -> {
             try {
                 return process.getBuiltins().nullableString(self.postForm(args.getRequiredStringValue(0), convertToStringStringMap(args.get(1))));
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "postForm(url, fields): Sends a POST request with the map of fields as URL-encoded form data and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "postForm(url, fields): Sends a POST request with the map of fields as URL-encoded form data and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("postJson", (self, process, args) -> {
             try {
                 return process.getBuiltins().nullableString(self.postJson(args.getRequiredStringValue(0), self.convertToValidJson(process, args.get(1))));
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "postJson(url, body): Sends a POST request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "postJson(url, body): Sends a POST request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("putJson", (self, process, args) -> {
             try {
                 return process.getBuiltins().nullableString(self.putJson(args.getRequiredStringValue(0), self.convertToValidJson(process, args.get(1))));
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "putJson(url, body): Sends a PUT request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "putJson(url, body): Sends a PUT request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("patchJson", (self, process, args) -> {
             try {
                 return process.getBuiltins().nullableString(self.patchJson(args.getRequiredStringValue(0), self.convertToValidJson(process, args.get(1))));
             } catch (HttpException e) {
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "patchJson(url, body): Sends a PATCH request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.");
+        }).setMetaData(Janitor.MetaData.HELP, "patchJson(url, body): Sends a PATCH request with a JSON body (a JSON string or a value that can be written as JSON) and returns the response body as a string; a failed request is an error.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
     }
 
     private final Map<String, String> additionalHeaders = new HashMap<>();

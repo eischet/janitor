@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mcp;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JList;
@@ -26,9 +27,11 @@ public class McpToolResult extends JanitorComposed<McpToolResult> {
         DISPATCH.addStringProperty("text", McpToolResult::getText)
                 .setMetaData(Janitor.MetaData.HELP, "text: All text parts of the content, joined by newlines; empty if there are none; read-only.");
         DISPATCH.addObjectProperty("content", McpToolResult::getContent)
-                .setMetaData(Janitor.MetaData.HELP, "content: List of all parts of the content as maps, e.g. {\"type\": \"text\", \"text\": \"...\"}; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "content: List of all parts of the content as maps, e.g. {\"type\": \"text\", \"text\": \"...\"}; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.MAP));
         DISPATCH.addObjectProperty("structured", McpToolResult::getStructured)
-                .setMetaData(Janitor.MetaData.HELP, "structured: The structured content of the result, or null if the tool returned none; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "structured: The structured content of the result, or null if the tool returned none; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.MAP);
     }
 
     private final @NotNull McpSchema.CallToolResult result;

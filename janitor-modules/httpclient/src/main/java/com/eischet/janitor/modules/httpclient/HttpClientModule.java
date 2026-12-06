@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.httpclient;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.modules.JanitorModule;
@@ -31,11 +32,13 @@ public class HttpClientModule extends JanitorComposed<HttpClientModule> implemen
                 // the same way as the client's own methods, so that e.code, e.body etc. can be read in a catch block
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
-        }).setMetaData(Janitor.MetaData.HELP, "fetch(url): Sends a GET request and returns the body of the response as a string; a failed request is an error with code, body, headers, method and url.");
+        }).setMetaData(Janitor.MetaData.HELP, "fetch(url): Sends a GET request and returns the body of the response as a string; a failed request is an error with code, body, headers, method and url.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.STRING);
         DISPATCH.addMethod("build", (self, process, arguments) -> {
             arguments.require(0);
             return new JanitorHttpClient();
-        }).setMetaData(Janitor.MetaData.HELP, "build(): Returns a new HTTP client, for requests with headers, authentication, JSON and so on.");
+        }).setMetaData(Janitor.MetaData.HELP, "build(): Returns a new HTTP client, for requests with headers, authentication, JSON and so on.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(JanitorHttpClient.DISPATCH));
     }
 
     private final JanitorHttpClient client = new JanitorHttpClient();

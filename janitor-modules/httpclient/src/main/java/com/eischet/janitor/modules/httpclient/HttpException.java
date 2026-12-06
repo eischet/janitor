@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.httpclient;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.errors.JanitorException;
 import com.eischet.janitor.api.types.JanitorObject;
@@ -152,7 +153,7 @@ public class HttpException extends JanitorException implements JanitorAware {
 
     private static class Wrapper extends JanitorWrapper<HttpException> {
 
-        public static final WrapperDispatchTable<HttpException> DISPATCHER = new WrapperDispatchTable<>(Wrapper.class);
+        public static final WrapperDispatchTable<HttpException> DISPATCHER = new WrapperDispatchTable<>("HttpException");
 
         static {
             DISPATCHER.addStringProperty("url", self -> self.janitorGetHostValue().getUrl())
@@ -167,7 +168,8 @@ public class HttpException extends JanitorException implements JanitorAware {
                 final @NotNull JMap map = Janitor.map();
                 self.janitorGetHostValue().getHeaders().forEach(map::put);
                 return map;
-            }).setMetaData(Janitor.MetaData.HELP, "headers: The headers of the server's response as a map; empty if there was no response; read-only.");
+            }).setMetaData(Janitor.MetaData.HELP, "headers: The headers of the server's response as a map; empty if there was no response; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.MAP);
             // DISPATCHER.addMapProperty("headers", self -> self.janitorGetHostValue().getHeaders(), null);
 
         }

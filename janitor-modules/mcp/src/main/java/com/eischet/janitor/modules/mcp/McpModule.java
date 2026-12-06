@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mcp;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.credentials.JanitorCredential;
 import com.eischet.janitor.api.credentials.JanitorCredentials;
@@ -83,7 +84,8 @@ public class McpModule extends JanitorComposed<McpModule> implements JanitorModu
             // close the connection when the script ends, even if it never lands in a variable
             process.registerCleanable(connection);
             return connection;
-        }).setMetaData(Janitor.MetaData.HELP, "connect(url, options): Connects to the MCP server at the URL and returns the connection; options is an optional map with headers, credential (the name of the host's credentials: a token is sent as \"Authorization: Bearer\", a user name and password as HTTP basic authentication), timeout (or timeoutSeconds), clientName, clientVersion, transport and throwOnError.");
+        }).setMetaData(Janitor.MetaData.HELP, "connect(url, options): Connects to the MCP server at the URL and returns the connection; options is an optional map with headers, credential (the name of the host's credentials: a token is sent as \"Authorization: Bearer\", a user name and password as HTTP basic authentication), timeout (or timeoutSeconds), clientName, clientVersion, transport and throwOnError.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(McpConnection.DISPATCH));
     }
 
     private final @NotNull Supplier<McpOptions> defaults;

@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.modules.mcp;
 
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorEnvironment;
 import com.eischet.janitor.api.JanitorScriptProcess;
@@ -82,7 +83,8 @@ public class McpConnection extends JanitorComposed<McpConnection> implements Jan
         DISPATCH.addStringProperty("protocolVersion", McpConnection::getProtocolVersion)
                 .setMetaData(Janitor.MetaData.HELP, "protocolVersion: The MCP protocol version agreed on with the server; read-only.");
         DISPATCH.addObjectProperty("capabilities", self -> toJanitor(Janitor.current(), self.initResult.capabilities()))
-                .setMetaData(Janitor.MetaData.HELP, "capabilities: The server's capabilities as a map, as received in JSON, or null; read-only.");
+                .setMetaData(Janitor.MetaData.HELP, "capabilities: The server's capabilities as a map, as received in JSON, or null; read-only.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.MAP);
         DISPATCH.addMethod("tools", (self, process, args) -> {
             args.require(0);
             final List<McpSchema.Tool> tools = call(process, self::listTools);
@@ -91,7 +93,8 @@ public class McpConnection extends JanitorComposed<McpConnection> implements Jan
                 list.add(toJanitor(process.getEnvironment(), tool));
             }
             return list;
-        }).setMetaData(Janitor.MetaData.HELP, "tools(): Returns a list of all tools of the server, each a map with name, description, inputSchema and so on.");
+        }).setMetaData(Janitor.MetaData.HELP, "tools(): Returns a list of all tools of the server, each a map with name, description, inputSchema and so on.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.listOf(ScriptType.MAP));
         DISPATCH.addMethod("call", (self, process, args) -> {
             args.require(1, 2);
             final String name = args.getRequiredStringValue(0);
@@ -107,7 +110,8 @@ public class McpConnection extends JanitorComposed<McpConnection> implements Jan
                         new McpException("tool '" + name + "' returned an error"));
             }
             return toolResult;
-        }).setMetaData(Janitor.MetaData.HELP, "call(name, arguments): Calls a tool with a map of arguments (none if omitted or null) and returns its result; a tool error is a script error if the option throwOnError is set.");
+        }).setMetaData(Janitor.MetaData.HELP, "call(name, arguments): Calls a tool with a map of arguments (none if omitted or null) and returns its result; a tool error is a script error if the option throwOnError is set.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(McpToolResult.DISPATCH));
         DISPATCH.addVoidMethod("close", (self, process, args) -> {
             args.require(0);
             self.close();
