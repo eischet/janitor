@@ -56,7 +56,7 @@ public class GeneratedClass extends JanitorComposed<GeneratedClass> implements J
         out.write("public class ").write(name).space().startBlock();
 
         out.emptyLine();
-        out.write("    public static final DispatchTable<").write(name).write("> DISPATCH = new DispatchTable<>();").newline();
+        out.write("    public static final DispatchTable<").write(name).write("> DISPATCH = new DispatchTable<>(").write(name).write(".class);").newline();
         out.emptyLine();
         out.writeIndent().write("static {").newline();
         for (final var field : fields) {

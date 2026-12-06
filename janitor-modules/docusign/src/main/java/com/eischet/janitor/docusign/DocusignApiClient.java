@@ -51,7 +51,8 @@ public class DocusignApiClient extends JanitorComposed<DocusignApiClient> {
             }
             // String accountId = userInfo.getAccounts().get(0).getAccountId();
         })
-                .setMetaData(Janitor.MetaData.HELP, "getUserInfo(token): Returns the information about the user that the OAuth token belongs to, including their accounts.");
+                .setMetaData(Janitor.MetaData.HELP, "getUserInfo(token): Returns the information about the user that the OAuth token belongs to, including their accounts.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(DocusignUserInfo.DISPATCH));
 
         DISPATCHER.addMethod("requestJWTUserToken", (self, process, arguments) -> {
             arguments.require(4, 5);

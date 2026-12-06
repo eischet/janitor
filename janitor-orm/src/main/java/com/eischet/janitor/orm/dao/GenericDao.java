@@ -86,7 +86,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  */
 public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection<U>> extends JanitorComposed<GenericDao<?, ?>> implements Dao<T>, JCallable {
 
-    public static final DispatchTable<GenericDao<?, ?>> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<GenericDao<?, ?>> DISPATCH = new DispatchTable<>(GenericDao.class);
 
     static {
         DISPATCH.addBooleanProperty("verbose", GenericDao::isVerbose, GenericDao::setVerbose)

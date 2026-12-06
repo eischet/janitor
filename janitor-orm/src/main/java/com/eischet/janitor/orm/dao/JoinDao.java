@@ -73,7 +73,7 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  */
 public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinDao<?>> implements JCallable {
 
-    public static final DispatchTable<JoinDao<?>> DISPATCH = new DispatchTable<>();
+    public static final DispatchTable<JoinDao<?>> DISPATCH = new DispatchTable<>(JoinDao.class);
 
     static {
         DISPATCH.addBooleanProperty("verbose", JoinDao::isVerbose, JoinDao::setVerbose)

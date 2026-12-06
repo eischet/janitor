@@ -38,7 +38,7 @@ public class GenerateFromJavaTestCase {
                 
                 public class Foo {
                 
-                    public static final DispatchTable<Foo> DISPATCH = new DispatchTable<>();
+                    public static final DispatchTable<Foo> DISPATCH = new DispatchTable<>(Foo.class);
                 
                     static {
                         DISPATCH.addStringProperty("bar", Foo::getBar, Foo::setBar);
