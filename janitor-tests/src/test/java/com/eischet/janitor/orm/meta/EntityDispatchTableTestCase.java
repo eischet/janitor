@@ -99,9 +99,11 @@ public class EntityDispatchTableTestCase extends JanitorTest {
 
     @Test
     void extendHonorsApplyFlag() {
-        final DispatchTable<Thing> without = new DispatchTable<Thing>(false).extend(false);
-        assertFalse(without.has("apply"));
-        assertTrue(new DispatchTable<Thing>(false).extend(true).has("apply"));
+        final DispatchTable<Thing> writable = new DispatchTable<>(false);
+        writable.addStringProperty("label", Thing::getLabel, Thing::setLabel);
+        assertFalse(writable.extend(false).has("apply"));
+        assertTrue(writable.extend(true).has("apply"), "the parent's writable property counts");
+        assertFalse(new DispatchTable<Thing>(false).extend(true).has("apply"), "nothing to assign, so no apply");
     }
 
     static class ThingDao extends GenericDao<Thing, TestCollection> {

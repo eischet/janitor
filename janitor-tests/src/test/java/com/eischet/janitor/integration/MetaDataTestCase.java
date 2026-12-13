@@ -56,7 +56,7 @@ public class MetaDataTestCase extends JanitorTest {
         final OutputCatchingTestRuntime rt = OutputCatchingTestRuntime.fresh();
         rt.compile("test", "print(dir(simpy));")
                 .run(rt, g -> g.bind("simpy", new Simpleton()));
-        assertEquals("[apply, stoopid]\n", rt.getAllOutput()); // apply is now automatically added by the GenericDispatchTable
+        assertEquals("[stoopid]\n", rt.getAllOutput()); // no apply: the table has no writable property
     }
 
     /* this cannot work right now, because simply.stoopid will return false, which does not

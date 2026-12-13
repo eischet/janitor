@@ -110,7 +110,9 @@ method has run.
 
 Methods registered with `addBuilderMethod(name, ...)` return the object they are called on, for chains like
 `mail.setTitle("Hello").send()`. Their `RETURNS` metadata is `ScriptType.SELF`, so editors know the type of the result: the
-object's own type, also where the method comes from a parent table. The same holds for `apply(map)`.
+object's own type, also where the method comes from a parent table. The same holds for `apply(map)`, which a table adds with
+its first writable property, so that modules and read-only objects do not offer it; `addApplyMethod()` adds it to a table
+whose objects take assignments of their own, like maps.
 
 <a id="module-resolvers"></a>
 

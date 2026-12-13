@@ -108,6 +108,12 @@ public abstract class GenericDispatchTable<T extends JanitorObject> implements D
     private JConstructor<T> constructor;
     private @Nullable Supplier<T> javaDefaultConstructor;
     private @Nullable Map<String, String> aliases;
+    /**
+     * Whether the table adds "apply" with its first writable property: apply assigns properties, so a table without writable
+     * ones, e.g. that of a module, has no use for it.
+     */
+    private boolean applyWithWritableProperties;
+    private boolean writableProperties;
 
     public GenericDispatchTable(final @Nullable Supplier<T> javaDefaultConstructor, boolean includeApplyMethod) {
         parent = null;
@@ -116,9 +122,7 @@ public abstract class GenericDispatchTable<T extends JanitorObject> implements D
         parentAttributeReader = null;
         parentAttributeWriter = null;
         this.javaDefaultConstructor = javaDefaultConstructor;
-        if (includeApplyMethod) {
-            addApplyMethod();
-        }
+        this.applyWithWritableProperties = includeApplyMethod;
     }
 
     /**
@@ -158,7 +162,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
      * Creates a table that falls back to a parent table for everything it does not define itself.
      * @param parent the parent dispatcher
      * @param caster converts instances of this table's type to instances of the parent's type
-     * @param includeApplyMethod whether to add the "apply" method
+     * @param includeApplyMethod whether to add the "apply" method with the first writable property
      * @param <P> the parent type
      */
     public <P extends JanitorObject> GenericDispatchTable(final @NotNull Dispatcher<P> parent, final Function<T, P> caster, boolean includeApplyMethod) {
@@ -181,18 +185,40 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
             // otherwise?
             System.out.println("parent is an instance of " + parent.getClass() + ", but only GenericDispatchTable is supported at the moment. This needs to be fixed within GenericDispatchTable.java in the Janitor project, module janitor-api.");
         };
-        if (includeApplyMethod) {
+        this.applyWithWritableProperties = includeApplyMethod;
+        // a table that extends one with writable properties has them, too
+        if (includeApplyMethod && parent instanceof GenericDispatchTable<?> parentTable && parentTable.hasWritableProperties()) {
             addApplyMethod();
         }
     }
 
-    private void addApplyMethod() {
+    /**
+     * Adds the "apply" method even though the table has no writable property, for objects that accept assignments of their own,
+     * like maps. A table that asks for apply in its constructor gets it anyway with its first writable property.
+     */
+    public void addApplyMethod() {
+        applyWithWritableProperties = false;
         addMethod("apply", (self, process, args) -> {
             final JMap data = args.require(1).getRequired(0, JMap.class);
             data.applyTo(process, self);
             return self;
         }).setMetaData(Janitor.MetaData.HELP, "apply(map): Assigns each entry of the map to the property of the same name, and returns the object itself.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.SELF);
+        // apply comes first, as it did when every table added it in its constructor
+        attributeNames.remove("apply");
+        attributeNames.addFirst("apply");
+        attributes.stream().filter(attribute -> attribute.name().equals("apply")).findFirst().ifPresent(apply -> {
+            attributes.remove(apply);
+            attributes.addFirst(apply);
+        });
+    }
+
+    /**
+     * Tells whether objects of this table have a property that scripts can assign, defined here or in the table it extends.
+     * @return true if this table or its parent has a writable property
+     */
+    public boolean hasWritableProperties() {
+        return writableProperties || (parent instanceof GenericDispatchTable<?> parentTable && parentTable.hasWritableProperties());
     }
 
     /**
@@ -421,6 +447,10 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
             readOnlyProperties.add(name);
         } else {
             readOnlyProperties.remove(name);
+            writableProperties = true;
+            if (applyWithWritableProperties) {
+                addApplyMethod();
+            }
         }
         final InternalPropertyHandle<V> builder = new InternalPropertyHandle<>(name, getter, setter);
         builder.setMetaData(Janitor.MetaData.NAME, name);

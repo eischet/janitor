@@ -4,8 +4,8 @@
 
 This file lists the members of the objects that the [standard modules](modules.md) create, as their dispatch tables
 define them. It is generated from the code, so it is complete but terse: a description is shown where the code has
-one. Each module is only available if the host registers it. Members that every object has, like `apply(map)`, are
-listed, too.
+one. Each module is only available if the host registers it. `apply(map)` is listed where an object has it, i.e.
+where it has writable properties.
 
 <a id="types-collections"></a>
 
@@ -29,7 +29,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `name` | property, string, read-only | The name of the class to generate; read-only. |
 
 <a id="types-generator-generatedfield"></a>
@@ -38,16 +37,13 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `name` | property, string, read-only | The name of the field; read-only. |
 
 <a id="types-generator-generator"></a>
 
 ### Generator
 
-| Member | Kind | Description |
-| --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+No members.
 
 <a id="types-httpclient"></a>
 
@@ -59,7 +55,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `body` | property, string, read-only | The body of the server's response, or null if there is none; read-only. |
 | `code` | property, int, read-only | The HTTP status code, or 0 if there was no response; read-only. |
 | `headers` | property, read-only | The headers of the server's response as a map; empty if there was no response; read-only. |
@@ -133,7 +128,6 @@ This module defines no object types of its own.
 | `addBinary(data, entryName)` | method | Adds binary data as an entry. Returns this ZIP file. |
 | `addFile(path, entryName)` | method | Adds a file from the file system; without an entry name, the file's name is used. Returns this ZIP file. |
 | `addText(text, entryName, charset)` | method | Adds the text as an entry; charset defaults to UTF-8. Returns this ZIP file. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `close()` | method | Finishes and closes the ZIP file; no entries can be added afterwards. Calling it twice is harmless. |
 | `setComment(comment)` | method | Sets the comment of the ZIP file. Returns this ZIP file. |
 | `setLevel(level)` | method | Sets the compression level (0-9) for the following entries. Returns this ZIP file. |
@@ -153,9 +147,7 @@ This module defines no object types of its own.
 
 ### CMBlock
 
-| Member | Kind | Description |
-| --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+No members.
 
 <a id="types-commonmark-cmblockquote"></a>
 
@@ -164,7 +156,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -218,17 +209,13 @@ This module defines no object types of its own.
 
 ### CMCustomBlock
 
-| Member | Kind | Description |
-| --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+No members.
 
 <a id="types-commonmark-cmcustomnode"></a>
 
 ### CMCustomNode
 
-| Member | Kind | Description |
-| --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+No members.
 
 <a id="types-commonmark-cmdocument"></a>
 
@@ -237,7 +224,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -260,7 +246,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `closingDelimiter` | property, string | The delimiter that closes the emphasis, "*" or "_"; read-only. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
@@ -315,7 +300,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -544,7 +528,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property, read-only | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -579,7 +562,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -602,7 +584,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -625,7 +606,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `closingDelimiter` | property, string | The delimiter that closes the strong emphasis, "**" or "__"; read-only. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
@@ -650,7 +630,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -673,7 +652,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -722,7 +700,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -745,7 +722,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `appendChild(node)` | method | Adds the given node as the last child of this node. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `firstChild` | property | The first child node, or null if the node has no children; read-only. |
 | `insertAfter(node)` | method | Inserts the given node as the next sibling of this node. |
 | `insertBefore(node)` | method | Inserts the given node as the previous sibling of this node. |
@@ -834,7 +810,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `content` | property, string, read-only | The text content of the annotation; read-only. |
 | `llx` | property, float, read-only | The x coordinate of the lower left corner of the annotation area; read-only, see setDimensions(). |
 | `lly` | property, float, read-only | The y coordinate of the lower left corner of the annotation area; read-only, see setDimensions(). |
@@ -849,7 +824,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `getFont(size)` | method | Returns a Font using this base font at the given size; without a size, the size is left undefined. |
 | `getWidthPoint(text, fontSize)` | method | Returns the width of the text in points when set in this font at the given size. |
 | `postscriptFontName` | property, string, read-only | The PostScript name of the font; read-only. |
@@ -900,7 +874,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `alpha` | property, int, read-only | The alpha (opacity) component of the color, 0 to 255; read-only. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `blue` | property, int, read-only | The blue component of the color, 0 to 255; read-only. |
 | `green` | property, int, read-only | The green component of the color, 0 to 255; read-only. |
 | `red` | property, int, read-only | The red component of the color, 0 to 255; read-only. |
@@ -963,7 +936,6 @@ This module defines no object types of its own.
 | --- | --- | --- |
 | `addPadding(padding)` | method | Adds the given amount in points to the padding; returns the header/footer. |
 | `after` | property, read-only | The Phrase shown after the page number; read-only. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `before` | property, read-only | The Phrase shown before the page number; read-only. |
 | `numbered` | property, bool, read-only | True if the page number is shown after the "before" text; read-only. |
 | `setAlignment(alignment)` | method | Sets the horizontal alignment, e.g. pdf.ALIGN_CENTER; returns the header/footer. |
@@ -1042,7 +1014,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `content` | property, string, read-only | The value of the meta-information; read-only. |
 | `name` | property, string, read-only | The name (tag) of the meta-information, e.g. title or author; read-only. |
 
@@ -1143,7 +1114,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `close()` | method | Closes the reader and releases the PDF. |
 | `encrypted` | property, bool, read-only | True if the PDF is encrypted; read-only. |
 | `numberOfPages` | property, int, read-only | The number of pages of the PDF; read-only. |
@@ -1195,7 +1165,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `addJavaScript(code)` | method | Adds document-level JavaScript code to the PDF; returns the writer. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `bytes` | property, read-only | The finished PDF as binary for a writer created without a path, available once the document has been closed; null for a writer that writes to a file; read-only. |
 | `close()` | method | Closes the writer. |
 | `setPdfA(level)` | method | Makes the writer produce PDF/A, level "1B", "2B" or "3B", with the matching PDF version, an sRGB output intent and XMP metadata; call it before document.open(), and use only embedded fonts (BaseFont with embedded true). Returns the writer. |
@@ -1266,7 +1235,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `asMap()` | method | Returns the row as a map from each header to the value of its column, as strings or null; columns without a header are left out, and the map is empty without reader.useHeaders(). |
 
 <a id="types-excel-tabularfilereader"></a>
@@ -1275,7 +1243,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `close()` | method | Closes the file; returns the reader. |
 | `sheet(sheet)` | method | Reads another sheet of an Excel file than the first one, given by its number (from 0) or its name; returns the reader. |
 | `startAt(row)` | method | Skips the given number of rows before reading; returns the reader. |
@@ -1474,7 +1441,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `attachFile(attachment)` | method | Attaches an additional file to the PDF. Returns this exporter. |
 | `close()` | method | Closes the exporter and its PDF. |
 | `disableAutoClose(yes)` | method | If true, the PDF is not closed after export, so close() must be called. Returns this exporter. |
@@ -1880,7 +1846,6 @@ This module defines no object types of its own.
 | --- | --- | --- |
 | `accountId` | property, string, read-only | The ID of the DocuSign account; read-only. |
 | `accountName` | property, string, read-only | The name of the DocuSign account; read-only. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `baseUri` | property, string, read-only | The base URI of the API server that hosts the account; read-only. |
 | `isDefault` | property, string, read-only |  |
 
@@ -1981,9 +1946,7 @@ This module defines no object types of its own.
 
 ### DocusignCreateEnvelopeOptions
 
-| Member | Kind | Description |
-| --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+No members.
 
 <a id="types-docusign-docusigndocument"></a>
 
@@ -2195,7 +2158,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `CreateEnvelopeOptions(properties)` | method | Creates a new set of options for creating an envelope; an optional map argument is applied to its properties. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `createEnvelope(accountId, envelopeDefinition)` | method | Creates an envelope in the account from the envelope definition and returns the envelope summary. |
 | `getDocumentWithHttpInfo(accountId, envelopeId, documentId, options)` | method | Downloads a document of the envelope and returns its content as binary, or null; options is an optional map with the get document options, e.g. certificate. |
 | `getEnvelope(accountId, envelopeId, options)` | method | Fetches the envelope from the account and returns it; options is an optional map with the get envelope options, e.g. include. |
@@ -2259,7 +2221,6 @@ This module defines no object types of its own.
 | --- | --- | --- |
 | `addCarbonCopy(carbonCopy)` | method | Adds the carbon copy recipient and returns the recipients. |
 | `addSigner(signer)` | method | Adds the signer and returns the recipients. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 
 <a id="types-docusign-docusignsignhere"></a>
 
@@ -2385,7 +2346,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `addSignHere(signHere)` | method | Adds a sign-here tab and returns these tabs. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 
 <a id="types-docusign-docusigntemplaterole"></a>
 
@@ -2414,7 +2374,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `accounts` | property, list, read-only | List of the DocuSign accounts the user can access; read-only. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `email` | property, string, read-only | The user's email address; read-only. |
 | `familyName` | property, string, read-only | The user's family name; read-only. |
 | `givenName` | property, string, read-only | The user's given name; read-only. |
@@ -2513,7 +2472,6 @@ This module defines no object types of its own.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `allFolders(user)` | method | Returns a list of all mail folders of the user's mailbox, each folder directly followed by its subfolders. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `createFolder(user, displayName, parentId)` | method | Creates a visible folder below the parent folder (without a parent, at the top level) and returns it. |
 | `deleteFolder(user, folderId)` | method | Deletes a folder; Graph moves it to "Deleted Items". |
 | `findFolder(user, displayName, parentId)` | method | Returns the first folder with that name (case-insensitive) below the parent folder, or null; without a parent, searches the top level. |
@@ -2559,7 +2517,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `call(name, arguments)` | method | Calls a tool with a map of arguments (none if omitted or null) and returns its result; a tool error is a script error if the option throwOnError is set. |
 | `capabilities` | property, read-only | The server's capabilities as a map, as received in JSON, or null; read-only. |
 | `close()` | method | Closes the connection; further calls fail, closing again does nothing. Happens automatically when the script ends. |
@@ -2589,7 +2546,6 @@ This module defines no object types of its own.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `content` | property, read-only | List of all parts of the content as maps, e.g. {"type": "text", "text": "..."}; read-only. |
 | `isError` | property, bool, read-only | True if the server flagged the result as an error, e.g. because the tool failed; read-only. |
 | `structured` | property, read-only | The structured content of the result, or null if the tool returned none; read-only. |

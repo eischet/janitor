@@ -259,6 +259,8 @@ public class JMapClass {
      * @param mapDispatcher the dispatch table to add them to
      */
     public static void applyDefaults(WrapperDispatchTable<Map<JanitorObject, JanitorObject>> mapDispatcher) {
+        // a map has no writable properties, but takes any key: m.apply({a: 1}) sets the entry "a"
+        mapDispatcher.addApplyMethod();
         // Every HELP text starts with the call form, "name(arguments): ", which the language reference relies on.
         mapDispatcher.addMethod("toJson", JMapClass::__toJson)
                 .setMetaData(Janitor.MetaData.HELP, "toJson(): Returns the map as a JSON string.");

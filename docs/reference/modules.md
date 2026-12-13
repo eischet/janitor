@@ -215,7 +215,6 @@ Generator
 | Member | Kind | Description |
 | --- | --- | --- |
 | `Generator(properties)` | method | Creates a new Java code generator; an optional map argument is applied to its properties. |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 <!-- generated:end -->
 
 <a id="module-httpclient"></a>

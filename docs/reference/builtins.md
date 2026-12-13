@@ -93,7 +93,7 @@ print(dir(1));
 ```
 
 ```output
-[apply, class, epoch, int]
+[class, epoch, int]
 ```
 
 These methods can also be called directly, but the operators are the usual way:
@@ -123,12 +123,11 @@ Values of the built-in types have these members:
 <!-- generated:begin builtins/common -->
 | Member | Kind | Description |
 | --- | --- | --- |
-| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `class` | property, string, read-only | The name of the value's type, e.g. "string", "int" or "list". |
 <!-- generated:end -->
 
-`apply(map)` is meant for objects with writable properties, such as objects from modules; see
-[module-types.md](module-types.md).
+`apply(map)` assigns properties, so only maps and objects with writable properties have it, such as many objects from
+modules; see [module-types.md](module-types.md).
 
 <a id="type-null"></a>
 
@@ -367,6 +366,7 @@ true
 <!-- generated:begin builtins/map -->
 | Member | Kind | Description |
 | --- | --- | --- |
+| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `clear()` | method | Removes all entries. |
 | `containsKey(key)` | method | Returns true if the map has an entry for the key. Same as the operator: key in map. |
 | `containsValue(value)` | method | Returns true if an entry has a value equal to the argument. |
@@ -620,6 +620,7 @@ Their class name is `JElement`.
 <!-- generated:begin builtins/xml-element -->
 | Member | Kind | Description |
 | --- | --- | --- |
+| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
 | `attrs` | property, read-only | The attributes of the element, as a map from name to value. |
 | `children` | property, list, read-only | The list of child elements. |
 | `name` | property, string, writable | The tag name of the element; writable. |
@@ -631,5 +632,5 @@ Their class name is `JElement`.
 ## Types provided by the host
 
 Hosts add types of their own, e.g. for their business objects. Such objects behave like the objects of modules: they
-have methods and properties, and often `apply(map)`. They are described in the host's documentation; see
+have methods and properties, and `apply(map)` if they have writable properties. They are described in the host's documentation; see
 [hosting.md](hosting.md#host-provided-types).

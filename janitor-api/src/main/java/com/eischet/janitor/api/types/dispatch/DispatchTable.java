@@ -28,7 +28,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * Create a "root" dispatch table.
      *
      * @param javaDefaultConstructor a default constructor for the type
-     * @param includeApplyMethod     whether to include the apply method
+     * @param includeApplyMethod     whether to add the apply method with the first writable property
      */
     public DispatchTable(final @Nullable Supplier<T> javaDefaultConstructor, final boolean includeApplyMethod) {
         super(javaDefaultConstructor, includeApplyMethod);
@@ -46,7 +46,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
     /**
      * Create a "root" dispatch table.
      *
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public DispatchTable(final boolean includeApplyMethod) {
         super(null, includeApplyMethod);
@@ -64,7 +64,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      *
      * @param parent             the parent or super "class" dispatch table
      * @param caster             a function to case from our T type to the parent P type, because Java cannot provide this automatically
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P>                the type of the parent dispatch table
      */
     public <P extends JanitorObject> DispatchTable(final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
@@ -76,7 +76,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      *
      * @param className              the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
      * @param javaDefaultConstructor a default constructor for the type
-     * @param includeApplyMethod     whether to include the apply method
+     * @param includeApplyMethod     whether to add the apply method with the first writable property
      */
     public DispatchTable(final @NotNull String className, final @Nullable Supplier<T> javaDefaultConstructor, final boolean includeApplyMethod) {
         this(javaDefaultConstructor, includeApplyMethod);
@@ -88,14 +88,14 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      *
      * @param type                   the Java class whose simple name becomes the class name
      * @param javaDefaultConstructor a default constructor for the type
-     * @param includeApplyMethod     whether to include the apply method
+     * @param includeApplyMethod     whether to add the apply method with the first writable property
      */
     public DispatchTable(final @NotNull Class<?> type, final @Nullable Supplier<T> javaDefaultConstructor, final boolean includeApplyMethod) {
         this(type.getSimpleName(), javaDefaultConstructor, includeApplyMethod);
     }
 
     /**
-     * Create a "root" dispatch table with the apply method, for a class named as scripts and documentation see it.
+     * Create a "root" dispatch table that adds the apply method with its first writable property, for a class named as scripts and documentation see it.
      *
      * @param className              the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
      * @param javaDefaultConstructor a default constructor for the type
@@ -105,7 +105,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
     }
 
     /**
-     * Create a "root" dispatch table with the apply method, named after the simple name of a Java class.
+     * Create a "root" dispatch table that adds the apply method with its first writable property, named after the simple name of a Java class.
      *
      * @param type                   the Java class whose simple name becomes the class name
      * @param javaDefaultConstructor a default constructor for the type
@@ -118,7 +118,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * Create a "root" dispatch table for a class named as scripts and documentation see it.
      *
      * @param className          the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public DispatchTable(final @NotNull String className, final boolean includeApplyMethod) {
         this(className, null, includeApplyMethod);
@@ -128,14 +128,14 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * Create a "root" dispatch table, named after the simple name of a Java class.
      *
      * @param type               the Java class whose simple name becomes the class name
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public DispatchTable(final @NotNull Class<?> type, final boolean includeApplyMethod) {
         this(type.getSimpleName(), null, includeApplyMethod);
     }
 
     /**
-     * Create a "root" dispatch table with the apply method, for a class named as scripts and documentation see it.
+     * Create a "root" dispatch table that adds the apply method with its first writable property, for a class named as scripts and documentation see it.
      *
      * @param className the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
      */
@@ -144,7 +144,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
     }
 
     /**
-     * Create a "root" dispatch table with the apply method, named after the simple name of a Java class.
+     * Create a "root" dispatch table that adds the apply method with its first writable property, named after the simple name of a Java class.
      *
      * @param type the Java class whose simple name becomes the class name
      */
@@ -158,7 +158,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * @param className          the class name, stored as {@link com.eischet.janitor.api.Janitor.MetaData#CLASS}
      * @param parent             the parent or super "class" dispatch table
      * @param caster             a function to case from our T type to the parent P type, because Java cannot provide this automatically
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P>                the type of the parent dispatch table
      */
     public <P extends JanitorObject> DispatchTable(final @NotNull String className, final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
@@ -172,7 +172,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * @param type               the Java class whose simple name becomes the class name
      * @param parent             the parent or super "class" dispatch table
      * @param caster             a function to case from our T type to the parent P type, because Java cannot provide this automatically
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P>                the type of the parent dispatch table
      */
     public <P extends JanitorObject> DispatchTable(final @NotNull Class<?> type, final Dispatcher<P> parent, final Function<T, P> caster, final boolean includeApplyMethod) {
@@ -189,7 +189,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
      * Subclasses should override this to return their own type.
      * </p>
      *
-     * @param includeApplyMethod whether to include the apply method
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @return a new dispatch table that extends this one
      */
     public DispatchTable<T> extend(final boolean includeApplyMethod) {
@@ -197,7 +197,7 @@ public class DispatchTable<T extends JanitorObject> extends GenericDispatchTable
     }
 
     /**
-     * Creates a new dispatch table that extends this one, including the apply method.
+     * Creates a new dispatch table that extends this one and adds the apply method with its first writable property.
      * @return a new dispatch table that extends this one
      */
     public DispatchTable<T> extend() {

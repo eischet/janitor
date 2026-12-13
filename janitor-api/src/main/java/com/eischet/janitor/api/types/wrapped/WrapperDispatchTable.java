@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 /**
  * Dispatch Table Variant for JanitorWrapper descendants.
- * By default, an apply method will be added.
+ * By default, the apply method is added with the first writable property.
  * The constructors that take a class name, or a Java class whose simple name is used, store it as
  * {@link Janitor.MetaData#CLASS}, the name under which scripts, editors and documentation know the class.
  * @param <T> the wrapped type
@@ -37,7 +37,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * This is used for "root" objects or for objects where it is not necessary
      * to simulate any form of inheritance.
      * @param javaDefaultConstructor the default constructor for the wrapped type
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public WrapperDispatchTable(@Nullable Supplier<JanitorWrapper<T>> javaDefaultConstructor, boolean includeApplyMethod) {
         super(javaDefaultConstructor, includeApplyMethod);
@@ -66,7 +66,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * Create a new dispatch table that uses a parent or "super" table to look um super methods.
      * @param parent the parent dispatch table
      * @param caster a function that casts up to the parent type, because Java cannot provide that automatically
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P> the type of the parent dispatch table
      */
     public <P extends JanitorObject> WrapperDispatchTable(final Dispatcher<P> parent,
@@ -95,7 +95,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
     /**
      * Create a new dispatch table for a class named as scripts and documentation see it.
      * @param className the class name, stored as {@link Janitor.MetaData#CLASS}
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public WrapperDispatchTable(final @NotNull String className, final boolean includeApplyMethod) {
         this(includeApplyMethod);
@@ -105,7 +105,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
     /**
      * Create a new dispatch table, named after the simple name of a Java class.
      * @param type the Java class whose simple name becomes the class name
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public WrapperDispatchTable(final @NotNull Class<?> type, final boolean includeApplyMethod) {
         this(type.getSimpleName(), includeApplyMethod);
@@ -134,7 +134,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * Create a new dispatch table for a class named as scripts and documentation see it.
      * @param className the class name, stored as {@link Janitor.MetaData#CLASS}
      * @param javaDefaultConstructor the default constructor for the wrapped type
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public WrapperDispatchTable(final @NotNull String className, final @Nullable Supplier<JanitorWrapper<T>> javaDefaultConstructor, final boolean includeApplyMethod) {
         this(javaDefaultConstructor, includeApplyMethod);
@@ -145,7 +145,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * Create a new dispatch table, named after the simple name of a Java class.
      * @param type the Java class whose simple name becomes the class name
      * @param javaDefaultConstructor the default constructor for the wrapped type
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      */
     public WrapperDispatchTable(final @NotNull Class<?> type, final @Nullable Supplier<JanitorWrapper<T>> javaDefaultConstructor, final boolean includeApplyMethod) {
         this(type.getSimpleName(), javaDefaultConstructor, includeApplyMethod);
@@ -179,7 +179,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * @param className the class name, stored as {@link Janitor.MetaData#CLASS}
      * @param parent the parent dispatch table
      * @param caster a function that casts up to the parent type
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P> the type of the parent dispatch table
      */
     public <P extends JanitorObject> WrapperDispatchTable(final @NotNull String className, final Dispatcher<P> parent, final Function<JanitorWrapper<T>, P> caster, final boolean includeApplyMethod) {
@@ -192,7 +192,7 @@ public class WrapperDispatchTable<T> extends GenericDispatchTable<JanitorWrapper
      * @param type the Java class whose simple name becomes the class name
      * @param parent the parent dispatch table
      * @param caster a function that casts up to the parent type
-     * @param includeApplyMethod whether to include the apply method in the dispatch table
+     * @param includeApplyMethod whether to add the apply method with the first writable property
      * @param <P> the type of the parent dispatch table
      */
     public <P extends JanitorObject> WrapperDispatchTable(final @NotNull Class<?> type, final Dispatcher<P> parent, final Function<JanitorWrapper<T>, P> caster, final boolean includeApplyMethod) {

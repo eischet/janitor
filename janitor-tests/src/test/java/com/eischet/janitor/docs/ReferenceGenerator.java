@@ -353,8 +353,8 @@ public class ReferenceGenerator {
         out.append("# Object types of the standard modules\n\n");
         out.append("This file lists the members of the objects that the [standard modules](modules.md) create, as their dispatch tables\n");
         out.append("define them. It is generated from the code, so it is complete but terse: a description is shown where the code has\n");
-        out.append("one. Each module is only available if the host registers it. Members that every object has, like `apply(map)`, are\n");
-        out.append("listed, too.\n");
+        out.append("one. Each module is only available if the host registers it. `apply(map)` is listed where an object has it, i.e.\n");
+        out.append("where it has writable properties.\n");
         for (final ModuleInfo module : MODULES) {
             final Class<?> moduleClass = module(module).getClass();
             final List<Class<?>> types = typesWithDispatchTables(moduleClass);

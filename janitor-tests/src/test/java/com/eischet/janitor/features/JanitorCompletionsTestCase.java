@@ -88,6 +88,8 @@ public class JanitorCompletionsTestCase extends JanitorTest {
             OWN.setMetaData(Janitor.MetaData.CLASS, "Mail");
             OWN.addBuilderMethod("send", (self, process, args) -> {})
                     .setMetaData(Janitor.MetaData.HELP, "send(): Sends the mail and returns it.");
+            OWN.addStringProperty("subject", self -> null, (self, value) -> {})
+                    .setMetaData(Janitor.MetaData.HELP, "subject: The subject; writable.");
             TYPE = Dispatcher.inherit(BASE, OWN);
         }
 
