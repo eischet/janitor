@@ -4,6 +4,7 @@
 package com.eischet.janitor.features;
 
 import com.eischet.janitor.JanitorTest;
+import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
 import com.eischet.janitor.api.types.dispatch.DispatchTable;
 import com.eischet.janitor.api.types.dispatch.GenericDispatchTable;
@@ -47,6 +48,21 @@ public class ApplyMethodTestCase extends JanitorTest {
         }
     }
 
+    private static class Record extends JanitorComposed<Record> {
+        public static final DispatchTable<Record> DISPATCH = new DispatchTable<>(Record.class, Record::new);
+
+        static {
+            DISPATCH.addMethod("apply", (self, process, args) -> Janitor.string("own apply"));
+            DISPATCH.addStringProperty("name", self -> self.name, (self, value) -> self.name = value);
+        }
+
+        private String name;
+
+        Record() {
+            super(DISPATCH);
+        }
+    }
+
     private static boolean hasApply(final GenericDispatchTable<?> table) {
         return table.getDirectAttributes().stream().anyMatch(attribute -> attribute.name().equals("apply"));
     }
@@ -63,6 +79,11 @@ public class ApplyMethodTestCase extends JanitorTest {
         final Mail mail = new Mail();
         evaluate("mail.apply({title: 'Hello'});", g -> g.bind("mail", mail));
         assertEquals("Hello", mail.title);
+    }
+
+    @Test
+    void ownApplyIsKept() throws Exception {
+        assertEquals("own apply", evaluate("return record.apply({name: 'x'});", g -> g.bind("record", new Record())).janitorToString());
     }
 
     @Test

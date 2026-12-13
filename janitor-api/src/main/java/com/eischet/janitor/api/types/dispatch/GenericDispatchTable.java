@@ -449,7 +449,12 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
             readOnlyProperties.remove(name);
             writableProperties = true;
             if (applyWithWritableProperties) {
-                addApplyMethod();
+                // a table that defines apply itself, e.g. with a more specific return type, keeps its own
+                if (map.containsKey("apply")) {
+                    applyWithWritableProperties = false;
+                } else {
+                    addApplyMethod();
+                }
             }
         }
         final InternalPropertyHandle<V> builder = new InternalPropertyHandle<>(name, getter, setter);
