@@ -101,7 +101,7 @@ public interface JanitorScriptProcess {
 
     /**
      * Takes over the parent's own meta-data, replacing this process's values for the same keys, and the parent's
-     * {@linkplain #setValueGuard value guard}, if it has one. A new process does not
+     * {@linkplain #setValueGuard value guard} and {@linkplain #setDebugger debugger}, if it has them. A new process does not
      * inherit anything by itself: whoever starts a script on behalf of another one decides, usually in the setup callback
      * of the run method. This is a one-time copy: later changes to either process do not reach the other, and the parent
      * may already have ended.
@@ -142,6 +142,23 @@ public interface JanitorScriptProcess {
      * @throws JanitorRuntimeException if the guard refuses
      */
     @NotNull JanitorObject guard(final @NotNull JanitorObject value) throws JanitorRuntimeException;
+
+    /**
+     * Sets a debugger that watches this process. Hosts set it in the setup callback of the run method, before the script
+     * starts.
+     * @param debugger the debugger, or null for none
+     */
+    void setDebugger(final @Nullable ScriptDebugger debugger);
+
+    /**
+     * @return the debugger of this process, or null if it has none
+     */
+    @Nullable ScriptDebugger getDebugger();
+
+    /**
+     * @return what the interpreter reports to while the script runs, or null if there is no debugger
+     */
+    @Nullable ScriptDebugger.Hooks getDebugHooks();
 
     /**
      * Enters a block of code, which gets its own scope.

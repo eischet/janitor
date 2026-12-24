@@ -4,6 +4,7 @@
 package com.eischet.janitor.compiler.ast.statement;
 
 import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.ScriptDebugger;
 import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
 import com.eischet.janitor.api.errors.runtime.JanitorError;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -21,6 +22,35 @@ public abstract class Statement extends AstNode implements JsonExportable {
      */
     public Statement(final Location location) {
         super(location);
+    }
+
+    /**
+     * Execute this statement as a step of the script, which a debugger gets to see. Everything that executes a list of
+     * statements calls this instead of {@link #execute}.
+     * @param process the script process
+     * @throws JanitorRuntimeException if something goes wrong
+     * @throws JanitorControlFlowException on control flow events
+     */
+    public final void executeStep(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
+        final ScriptDebugger.Hooks hooks = process.getDebugHooks();
+        if (hooks == null || !isStep()) {
+            execute(process);
+        } else {
+            hooks.beforeStatement(getLocation());
+            try {
+                execute(process);
+            } catch (JanitorRuntimeException | RuntimeException e) {
+                hooks.statementFailed(getLocation(), e);
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * @return true if a debugger can stop at this statement; false for statements that only group others or do nothing
+     */
+    public boolean isStep() {
+        return true;
     }
 
     /**

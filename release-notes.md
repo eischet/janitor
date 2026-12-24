@@ -9,6 +9,9 @@
   network. The Java client `EnetClient` also works without scripts.
 - toolbox: `JsonValues` reads and writes JSON as plain Java maps and lists; `DeviceTrustManager` checks the certificates of
   devices on the local network, by fingerprint or by the manufacturer's root certificates.
+- API: hosts can debug scripts. A `DebugSession`, set with `process.setDebugger(session)`, pauses scripts at breakpoints
+  (with or without a condition), after single steps and at errors; the host sees the call stack and the variables, and
+  evaluates expressions in the paused script. Scripts without a debugger run as before.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

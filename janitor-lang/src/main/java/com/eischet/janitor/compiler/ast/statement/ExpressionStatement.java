@@ -39,6 +39,13 @@ public class ExpressionStatement extends Statement implements JsonExportableObje
         this.expression = expression;
     }
 
+    /**
+     * @return the expression that this statement evaluates
+     */
+    public Expression getExpression() {
+        return expression;
+    }
+
     @Override
     public void execute(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
         process.setCurrentLocation(getLocation());

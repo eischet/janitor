@@ -187,6 +187,11 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
     }
 
     @Override
+    public @NotNull @Unmodifiable List<Integer> getStatementLines() {
+        return module.getStatementLocations().stream().map(Location::getLine).toList();
+    }
+
+    @Override
     public @Nullable String getDocumentation() {
         return scriptObject == null ? null : scriptObject.getDocumentation();
     }

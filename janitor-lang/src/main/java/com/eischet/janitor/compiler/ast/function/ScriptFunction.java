@@ -4,6 +4,7 @@
 package com.eischet.janitor.compiler.ast.function;
 
 import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.ScriptDebugger;
 import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
 import com.eischet.janitor.api.errors.runtime.JanitorInternalException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -205,6 +206,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
             try {
                 // Arguments are matched before the function's scope exists, so that a wrong call fails at the caller.
                 final JanitorObject[] values = formalParameters.layout().match(process, arguments);
+                final ScriptDebugger.Hooks hooks = process.getDebugHooks();
                 try {
                     if (moduleScope != null) {
                         process.pushModuleScope(moduleScope);
@@ -215,6 +217,9 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
                         process.enterBlock(null); // do NOT put anonymous blocks into the stack trace
                     }
                     process.pushClosureScope(closureScope);
+                    if (hooks != null) {
+                        hooks.enterFunction(name, getLocation(), closureScope, moduleScope);
+                    }
                     // Bound in the order of the parameters, so that a default value can use the parameters before it.
                     final List<FormalParameter> parameters = formalParameters.getParameters();
                     for (int i = 0; i < values.length; i++) {
@@ -225,6 +230,9 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
 
                     block.executeFunctionCall(process);
                 } finally {
+                    if (hooks != null) {
+                        hooks.exitFunction();
+                    }
                     process.popClosureScope(closureScope);
                     process.exitBlock();
                     if (moduleScope != null) {

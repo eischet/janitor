@@ -43,6 +43,11 @@ public class Block extends Statement implements JsonExportableList {
     }
 
     @Override
+    public boolean isStep() {
+        return false;
+    }
+
+    @Override
     public void execute(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
         try {
             process.setCurrentLocation(getLocation());
@@ -52,7 +57,7 @@ public class Block extends Statement implements JsonExportableList {
             process.trace(() -> "executing " + getStatements().size() + " statements...");
             for (final Statement statement : getStatements()) {
                 process.trace(() -> "executing: " + statement);
-                statement.execute(process);
+                statement.executeStep(process);
             }
         } finally {
             process.exitBlock();
@@ -68,7 +73,7 @@ public class Block extends Statement implements JsonExportableList {
      */
     public void executeFunctionCall(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
         for (final Statement statement : getStatements()) {
-            statement.execute(process);
+            statement.executeStep(process);
         }
     }
 

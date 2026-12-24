@@ -115,6 +115,15 @@ public interface RunnableScript {
     }
 
     /**
+     * Get the lines on which a statement starts, e.g. for showing in an editor where breakpoints are possible.
+     * A debugger moves a breakpoint on any other line to the next one of these.
+     * @return the line numbers in ascending order, starting at 1; empty if the script did not compile
+     */
+    default @NotNull List<Integer> getStatementLines() {
+        return List.of();
+    }
+
+    /**
      * Experimental method for JSR223, because that needs a way of retrieving stuff from the original scope.
      * @param runtime the runtime to run with, of the environment the script was compiled for
      * @param parentScope  the scope to run in

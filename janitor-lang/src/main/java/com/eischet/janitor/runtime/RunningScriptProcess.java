@@ -4,14 +4,18 @@
 package com.eischet.janitor.runtime;
 
 import com.eischet.janitor.api.JanitorRuntime;
+import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.ScriptDebugger;
 import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
 import com.eischet.janitor.api.errors.runtime.JanitorCancelledException;
 import com.eischet.janitor.api.errors.runtime.JanitorInstructionLimitExceededException;
 import com.eischet.janitor.api.errors.runtime.JanitorInternalException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.errors.runtime.JanitorTimeLimitExceededException;
+import com.eischet.janitor.api.scopes.Location;
 import com.eischet.janitor.api.scopes.VariableScope;
 import com.eischet.janitor.api.types.JanitorObject;
+import com.eischet.janitor.compiler.ast.expression.Expression;
 import com.eischet.janitor.compiler.ast.statement.Script;
 import com.eischet.janitor.compiler.ast.statement.controlflow.ReturnStatement;
 import com.eischet.janitor.toolbox.json.api.JsonWriteOptions;
@@ -19,6 +23,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -41,6 +47,12 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     private @NotNull JsonWriteOptions jsonWriteOptions;
     // once an abort was detected, check on every instruction, so that code which swallows the error cannot keep going
     private boolean aborting = false;
+    private volatile boolean terminated = false;
+    // set while the debugger evaluates an expression, which has no limits, but can be cancelled on its own
+    private @Nullable AtomicBoolean evaluationCancellation = null;
+    // for the debugger: the process that this one was started from, and the thread that runs the script
+    private @Nullable RunningScriptProcess debugParent = null;
+    private @Nullable Thread runThread = null;
 
     /**
      * @param runtime     the runtime
@@ -70,7 +82,13 @@ public class RunningScriptProcess extends AbstractScriptProcess {
 
     @Override
     public void checkAbort() throws JanitorRuntimeException {
-        if (cancellation.get()) {
+        if (evaluationCancellation != null) {
+            if (evaluationCancellation.get() || terminated || cancellation.get()) {
+                throw new JanitorCancelledException(this);
+            }
+            return;
+        }
+        if (terminated || cancellation.get()) {
             aborting = true;
             throw new JanitorCancelledException(this);
         }
@@ -88,7 +106,7 @@ public class RunningScriptProcess extends AbstractScriptProcess {
 
     @Override
     public @Nullable Duration getRemainingRunTime() {
-        if (deadlineLimit == null) {
+        if (deadlineLimit == null || evaluationCancellation != null) {
             return null;
         }
         final long left = deadline - System.nanoTime();
@@ -122,6 +140,95 @@ public class RunningScriptProcess extends AbstractScriptProcess {
         cancellation.set(true);
     }
 
+    @Override
+    public void inheritMetaData(final @NotNull JanitorScriptProcess parent) {
+        super.inheritMetaData(parent);
+        if (getDebugger() != null && parent instanceof RunningScriptProcess running) {
+            debugParent = running;
+        }
+        // a template in an expression that the debugger evaluates belongs to that evaluation
+        if (parent instanceof RunningScriptProcess running && running.evaluationCancellation != null && running.runThread == Thread.currentThread()) {
+            startEvaluation(running.evaluationCancellation);
+        }
+    }
+
+    // the processes that wait for this one, because they started it on the same thread, beginning with this one
+    private List<RunningScriptProcess> waitingChain() {
+        final List<RunningScriptProcess> chain = new ArrayList<>();
+        for (RunningScriptProcess process = this; process != null && (process == this || process.runThread == Thread.currentThread()); process = process.debugParent) {
+            chain.add(process);
+        }
+        return chain;
+    }
+
+    /** For the debugger, on the script's thread: gives the script back the time that it spent in the debugger. */
+    void extendRunTime(final long nanos) {
+        for (final RunningScriptProcess process : waitingChain()) {
+            process.deadline += nanos;
+        }
+    }
+
+    /** For the debugger, on the script's thread: tells if the host cancelled the script while it was paused. */
+    boolean isCancelled() {
+        for (final RunningScriptProcess process : waitingChain()) {
+            if (process.terminated || process.cancellation.get()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** For the debugger, from any thread: asks for {@link #terminate()}, which the script's thread then does. */
+    void requestTermination() {
+        terminated = true;
+    }
+
+    boolean isTerminated() {
+        return terminated;
+    }
+
+    /** For the debugger, on the script's thread: ends this run, but no others that share its cancellation token. */
+    void terminate() {
+        for (final RunningScriptProcess process : waitingChain()) {
+            process.terminated = true;
+            process.aborting = true;
+        }
+    }
+
+    // no limits, but every instruction checks if the evaluation was cancelled
+    private void startEvaluation(final @NotNull AtomicBoolean cancelled) {
+        evaluationCancellation = cancelled;
+        maxInstructionCount = 0;
+        aborting = true;
+    }
+
+    /**
+     * For the debugger, on the script's thread: evaluates an expression where the script is right now. It sees the same
+     * variables as the script there, does not count towards its limits, and is not debugged itself.
+     */
+    @NotNull JanitorObject evaluateForDebugger(final @NotNull Expression expression, final @NotNull AtomicBoolean cancelled) throws JanitorRuntimeException {
+        final ScriptDebugger debugger = getDebugger();
+        final ScriptDebugger.Hooks hooks = getDebugHooks();
+        final JanitorObject result = getScriptResult();
+        final Location location = getCurrentLocation();
+        final long instructions = instructionCounter;
+        final long maxInstructions = maxInstructionCount;
+        final boolean wasAborting = aborting;
+        restoreDebugger(null, null);
+        startEvaluation(cancelled);
+        try {
+            return guard(expression.evaluate(this).janitorUnpack());
+        } finally {
+            evaluationCancellation = null;
+            instructionCounter = instructions;
+            maxInstructionCount = maxInstructions;
+            aborting = wasAborting;
+            restoreDebugger(debugger, hooks);
+            setScriptResult(result);
+            setCurrentLocation(location);
+        }
+    }
+
     /**
      * @return the number of instructions executed so far
      */
@@ -151,6 +258,7 @@ public class RunningScriptProcess extends AbstractScriptProcess {
      * the script in another way, e.g. a REPL, calls it before it does.
      */
     public void startRunTimeLimit() {
+        runThread = Thread.currentThread();
         if (maxRunTime != null && maxRunTime.isPositive()) {
             deadline = System.nanoTime() + maxRunTime.toNanos();
             deadlineLimit = maxRunTime;

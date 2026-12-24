@@ -19,6 +19,11 @@ public class EmptyStatement extends Statement implements Ast {
     }
 
     @Override
+    public boolean isStep() {
+        return false;
+    }
+
+    @Override
     public void execute(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
         // by definition, the empty statement does nothing
     }

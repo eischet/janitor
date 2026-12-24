@@ -7,6 +7,7 @@ package com.eischet.janitor.api.scopes;
 import com.eischet.janitor.api.util.Memoized;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
 
@@ -21,6 +22,7 @@ public class ScriptSource {
     private final @NotNull String source;
     private final @Nullable String origin;
     private final @NotNull Memoized<List<String>> sourceLines;
+    private volatile @NotNull List<Location> statementLocations = List.of();
 
     /**
      * Constructs a new ScriptModule.
@@ -137,6 +139,25 @@ public class ScriptSource {
             // the four space characters make the stack trace align correctly ...
         }
         return text;
+    }
+
+    /**
+     * Get the first statement of every line on which one starts, in the order of the lines, for debuggers.
+     *
+     * @return the locations, the same objects that the interpreter reports when it executes the statements; empty if the
+     * source was not compiled
+     */
+    public @NotNull @Unmodifiable List<Location> getStatementLocations() {
+        return statementLocations;
+    }
+
+    /**
+     * Called by the compiler.
+     *
+     * @param locations the first statement of every line, in the order of the lines
+     */
+    public void setStatementLocations(final @NotNull List<Location> locations) {
+        this.statementLocations = List.copyOf(locations);
     }
 
 }

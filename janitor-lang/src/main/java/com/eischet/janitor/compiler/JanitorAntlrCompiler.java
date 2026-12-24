@@ -51,6 +51,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -73,6 +74,7 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
     private final JanitorEnvironment env;
     private final BuiltinTypes builtinTypes;
     private @Nullable DocComments docComments;
+    private final TreeMap<Integer, Location> statementLocations = new TreeMap<>(); // the first statement of every line
 
 
     public JanitorAntlrCompiler(final JanitorEnvironment env, final ScriptSource module, final boolean verbose, final String source) {
@@ -197,14 +199,15 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
                 // this also catches e.g. function call expressions!
                 if (verbose) log.info("top level expression: {}", expression);
                 final ExpressionStatement expressionStatement = new ExpressionStatement(location(topLevelStatementContext.start, topLevelStatementContext.stop), expression);
-                topLevelStatements.add(expressionStatement);
+                topLevelStatements.add(step(expressionStatement));
             } else if (construct instanceof final Statement stmt) {
                 if (verbose) log.info("top level statement: {}", stmt);
-                topLevelStatements.add(stmt);
+                topLevelStatements.add(step(stmt));
             } else {
                 log.warn("invalid top level construct: {} in {} at {}, built from {} [{}]", construct, ctx.getText(), location(ctx.start, ctx.stop), topLevelStatementContext, simpleClassNameOf(topLevelStatementContext));
             }
         }
+        module.setStatementLocations(List.copyOf(statementLocations.values()));
         return new Script(location(ctx.start, ctx.stop), topLevelStatements, source).setDocumentation(docComments().moduleText());
     }
 
@@ -230,7 +233,7 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
                     && INDEXED_GET_METHOD.equals(call.getFunctionName());
             if (blockStatementCandidate instanceof final Statement stmt && !indexAccess) {
                 if (verbose) log.info("block statement: {}", stmt);
-                statements.add(stmt);
+                statements.add(step(stmt));
             } else {
                 final String where = blockStatementContext.getText();
                 throw new CompilerError("this expression has no effect: " + where
@@ -490,7 +493,7 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
     public IfStatement visitIfStatementDef(final JanitorParser.IfStatementDefContext ctx) {
         final Location loc = location(ctx.start, ctx.stop);
         if (ctx.ifStatementDef() != null) { // else if
-            final Block elseBlock = new Block(location(ctx.start, ctx.stop), List.of(visitIfStatementDef(ctx.ifStatementDef())));
+            final Block elseBlock = new Block(location(ctx.start, ctx.stop), List.of(step(visitIfStatementDef(ctx.ifStatementDef()))));
             final Ast nested = visit(ctx.expression());
             if (nested instanceof Expression expr) {
                 return new IfStatement(loc,
@@ -1102,7 +1105,7 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
 
             return new ScriptFunction(loc, "lambda", lambdaParameters,
                     new Block(loc, List.of(
-                            new ReturnStatement(loc, (Expression) visit(lambdaExpressionContext))
+                            step(new ReturnStatement(loc, (Expression) visit(lambdaExpressionContext)))
                     ))
             );
 
@@ -1332,6 +1335,15 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
 
     private static String sourceOf(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(Interval.of(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
+    }
+
+    // remembers where a debugger can stop; the lines are visited inside out, so the leftmost statement wins
+    private <T extends Statement> T step(final T statement) {
+        if (statement.isStep()) {
+            statementLocations.merge(statement.getLocation().getLine(), statement.getLocation(),
+                    (known, added) -> added.getColumn() < known.getColumn() ? added : known);
+        }
+        return statement;
     }
 
     /**

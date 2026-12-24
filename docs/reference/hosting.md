@@ -280,6 +280,42 @@ script.run(runtime, process -> {
   `process.inheritMetaData(parent)`, which takes over the guard as well; template expansion does this. A function that
   the host calls later as a callback runs in a new process without a guard, unless the host sets one.
 
+<a id="debugger"></a>
+
+## Debugging scripts
+
+A `DebugSession` pauses scripts at breakpoints, after single steps and at errors. The host sets it on every run it wants to
+debug; scripts that run without one are not affected. It has no user interface of its own: the host shows the paused
+script and passes on what the user does.
+
+```java
+DebugSession session = new DebugSession(paused -> ui.show(paused));   // called on the thread of the script
+session.setBreakpoints("order-check", List.of(new Breakpoint(12), new Breakpoint(20, "order.total > 100")));
+session.setPauseOnErrors(true);
+script.run(runtime, process -> process.setDebugger(session));         // the script was compiled as "order-check"
+
+// later, on any thread:
+paused.getStack();                                     // the functions, the current one first, each with its location
+paused.getVariables(paused.getStack().getFirst());     // its LOCAL, CLOSURE, MODULE and GLOBAL variables
+paused.evaluate("order.total * 2").getResult();
+paused.stepOver();                                     // or stepInto, stepOut, resume, terminate
+session.close();                                       // all paused scripts continue
+```
+
+- `script.getStatementLines()` returns the lines on which a breakpoint is possible. One on any other line moves down to the
+  next of them. If several statements start on a line, the script pauses before the first one. It pauses at the head of
+  a loop once, not on every iteration.
+- A condition pauses the script if it is true, and also if it fails; `paused.getError()` then tells why. It is evaluated
+  every time the line is reached.
+- `evaluate` takes any expression, including function calls, but no statements. It runs with the rights of the script, and
+  what it changes stays changed. `evaluation.cancel()` ends one that takes too long.
+- The thread of the script waits while it is paused, and keeps its transactions and locks. The time does not count
+  towards its run time limit, and evaluations do not count towards any limit. Cancelling the script still works.
+- Whoever uses the session can see and change everything the script can. A value guard applies to the debugger as well.
+- A process started on behalf of a script is only debugged if the host calls `process.inheritMetaData(parent)`, as for the
+  value guard; template expansion does this. `stepInto` does not follow the script into another process, but breakpoints
+  there work. The top-level code of an imported module is not debugged, its functions are.
+
 ## Credentials
 
 Modules that log in somewhere accept credentials by name, so that passwords and tokens stay out of script code, output

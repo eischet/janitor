@@ -84,7 +84,7 @@ public class Script extends Statement implements JsonExportableList {
         for (final Statement statement : getStatements()) {
             try {
                 process.trace(() -> "executing: " + statement);
-                statement.execute(process);
+                statement.executeStep(process);
             } catch (RuntimeException runtimeException) {
                 throw new JanitorNativeException(process, runtimeException.getMessage(), runtimeException);
             }
@@ -122,6 +122,11 @@ public class Script extends Statement implements JsonExportableList {
         @Override
         public void writeJson(final JsonOutputStream producer) throws JsonException {
             throw new JsonException("you cannot convert a callback function to JSON");
+        }
+
+        @Override
+        public boolean isStep() {
+            return false;
         }
 
         @Override

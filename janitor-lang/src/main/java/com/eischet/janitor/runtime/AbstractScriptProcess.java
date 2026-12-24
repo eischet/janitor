@@ -23,6 +23,7 @@ import com.eischet.janitor.template.TemplateParser;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.eischet.janitor.api.ScriptDebugger;
 import com.eischet.janitor.api.ValueGuard;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -43,6 +44,8 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     private JanitorObject scriptResult = JNull.NULL;
     private @Nullable ValueGuard valueGuard;
+    private @Nullable ScriptDebugger debugger;
+    private @Nullable ScriptDebugger.Hooks debugHooks;
 
     /**
      * Constructor.
@@ -70,6 +73,28 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     public @NotNull JanitorObject guard(final @NotNull JanitorObject value) throws JanitorRuntimeException {
         final ValueGuard guard = valueGuard;
         return guard == null ? value : guard.guard(this, value);
+    }
+
+    @Override
+    public void setDebugger(final @Nullable ScriptDebugger debugger) {
+        this.debugHooks = debugger == null ? null : debugger.attach(this);
+        this.debugger = debugger;
+    }
+
+    @Override
+    public @Nullable ScriptDebugger getDebugger() {
+        return debugger;
+    }
+
+    @Override
+    public @Nullable ScriptDebugger.Hooks getDebugHooks() {
+        return debugHooks;
+    }
+
+    // lets the debugger run code of its own in this process, which is not watched itself
+    void restoreDebugger(final @Nullable ScriptDebugger debugger, final @Nullable ScriptDebugger.Hooks hooks) {
+        this.debugger = debugger;
+        this.debugHooks = hooks;
     }
 
     @Override
@@ -101,6 +126,9 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
         final ValueGuard parentGuard = parent.getValueGuard();
         if (parentGuard != null) {
             valueGuard = parentGuard;
+        }
+        if (parent.getDebugger() != null) {
+            setDebugger(parent.getDebugger());
         }
     }
 
