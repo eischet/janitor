@@ -14,6 +14,8 @@ import com.eischet.janitor.docusign.DocusignModule;
 import com.eischet.janitor.env.JanitorDefaultEnvironment;
 import com.eischet.janitor.modules.common.JanitorModulesCommon;
 import com.eischet.janitor.modules.commonmark.CommonMarkModule;
+import com.eischet.janitor.modules.enet.EnetModule;
+import com.eischet.janitor.modules.hue.HueModule;
 import com.eischet.janitor.modules.janitor.JanitorInternalsModule;
 import com.eischet.janitor.modules.mcp.McpModule;
 import com.eischet.janitor.modules.msgraph.MsGraphModule;
@@ -212,6 +214,8 @@ public class JanitorStandaloneRepl {
         env.addModule(DocusignModule.REGISTRATION);
         env.addModule(MsGraphModule.REGISTRATION);
         env.addModule(McpModule.REGISTRATION);
+        env.addModule(HueModule.REGISTRATION);
+        env.addModule(EnetModule.REGISTRATION);
         env.addModule(PdfModule.REGISTRATION);
         env.addModule(ExcelModule.REGISTRATION);
         env.addModule(WordModule.REGISTRATION);

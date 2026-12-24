@@ -3,6 +3,12 @@
 
 - brrr: `brrr.sendWithCredential(credential, message)` takes the webhook URL from the host's credentials (a token that
   holds the whole URL), so scripts never see the secret in it; errors do not show the URL.
+- New module `hue`: controls the lights, rooms and scenes of a Philips Hue bridge on the local network. The Java client
+  `HueClient` also works without scripts.
+- New module `enet`: controls lights, blinds and scenes through an eNet SMART HOME server (Gira, Jung) on the local
+  network. The Java client `EnetClient` also works without scripts.
+- toolbox: `JsonValues` reads and writes JSON as plain Java maps and lists; `DeviceTrustManager` checks the certificates of
+  devices on the local network, by fingerprint or by the manufacturer's root certificates.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

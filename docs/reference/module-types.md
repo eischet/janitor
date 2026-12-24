@@ -2550,3 +2550,141 @@ No members.
 | `isError` | property, bool, read-only | True if the server flagged the result as an error, e.g. because the tool failed; read-only. |
 | `structured` | property, read-only | The structured content of the result, or null if the tool returned none; read-only. |
 | `text` | property, string, read-only | All text parts of the content, joined by newlines; empty if there are none; read-only. |
+
+<a id="types-hue"></a>
+
+## hue
+
+<a id="types-hue-huebridge"></a>
+
+### HueBridge
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `close()` | method | Closes the connection to the bridge. Happens automatically when the script ends. |
+| `group(name)` | method | Returns the room or zone with that name, regardless of case, or that ID; null if there is none, an error if there are several with that name. |
+| `groups()` | method | Returns a list of all rooms and zones, rooms first. |
+| `light(name)` | method | Returns the light with that name, regardless of case, or that ID; null if there is none, an error if there are several with that name. |
+| `lights()` | method | Returns a list of all lights. |
+| `scenes()` | method | Returns a list of all scenes of all rooms and zones. |
+
+<a id="types-hue-huegroup"></a>
+
+### HueGroup
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `brightness` | property, read-only | The average brightness in percent, or null if unknown; read-only. |
+| `dim(percent)` | method | Turns all lights on with a brightness from 0 to 100 percent; 0 turns them off. |
+| `id` | property, string, read-only | The ID, which stays the same when the room or zone is renamed; read-only. |
+| `lights` | property, read-only | A list of the lights, read along with the room or zone; read-only. |
+| `name` | property, string, read-only | The name; read-only. |
+| `on` | property, bool, read-only | Whether any light was on; read-only. |
+| `scene(name)` | method | Returns the scene of this room or zone with that name, regardless of case, or that ID; null if there is none, an error if there are several with that name. |
+| `scenes` | property, read-only | A list of the scenes, read along with the room or zone; read-only. |
+| `turnOff()` | method | Turns all lights off. |
+| `turnOn()` | method | Turns all lights on, with the brightness they had before. |
+| `zone` | property, bool, read-only | True for a zone, false for a room; read-only. |
+
+<a id="types-hue-huelight"></a>
+
+### HueLight
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `brightness` | property, read-only | The brightness in percent, which a light also has while it is off; null if it cannot be dimmed; read-only. |
+| `dim(percent)` | method | Turns the light on with a brightness from 0 to 100 percent; 0 turns it off. |
+| `id` | property, string, read-only | The ID, which stays the same when the light is renamed; read-only. |
+| `name` | property, string, read-only | The name; read-only. |
+| `on` | property, bool, read-only | Whether the light was on; read-only. |
+| `reachable` | property, bool, read-only | Whether the bridge could reach the light; false e.g. if a wall switch cut its power; read-only. |
+| `turnOff()` | method | Turns the light off. |
+| `turnOn()` | method | Turns the light on, with the brightness it had before. |
+
+<a id="types-hue-hueoptions"></a>
+
+### HueOptions
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+| `credential` | property, string, writable | The name of the host's credentials, a token that holds the application key, instead of key; the script never sees the key; writable. |
+| `fingerprint` | property, string, writable | The SHA-256 fingerprint of the bridge's certificate, only needed for a bridge whose certificate was not issued by the manufacturer; writable. |
+| `key` | property, string, writable | The application key, as returned by hue.pair; writable. |
+| `timeout` | property, int, writable | Time limit for connecting and for each request (default 10 seconds; 0 or less means the default); writable, as a number of seconds or a duration like @5s. |
+
+<a id="types-hue-huescene"></a>
+
+### HueScene
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `activate()` | method | Sets the lights of the room or zone as stored in the scene. |
+| `active` | property, bool, read-only | Whether the scene was active when it was read; read-only. |
+| `groupId` | property, string, read-only | The ID of the scene's room or zone; read-only. |
+| `id` | property, string, read-only | The ID, which stays the same when the scene is renamed; read-only. |
+| `name` | property, string, read-only | The name, which is often the same in several rooms; read-only. |
+
+<a id="types-enet"></a>
+
+## enet
+
+<a id="types-enet-enetchannel"></a>
+
+### EnetChannel
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `brightness` | property, int, read-only | The brightness of a dimmer in percent; null for everything else, and for dimmers that do not report it; read-only. |
+| `dim(percent)` | method | Sets the brightness of a dimmer from 0 to 100 percent, which also turns it on; 0 turns it off; an error for everything else. |
+| `down()` | method | Closes a blind; an error for everything else. |
+| `floor` | property, string, read-only | The name of the floor, or null; read-only. |
+| `id` | property, string, read-only | The ID, which stays the same when the channel is renamed; read-only. |
+| `kind` | property, string, read-only | "switch", "dimmer" or "blind"; read-only. |
+| `moveTo(percent)` | method | Moves a blind to a position from 0 (open) to 100 (closed); an error for everything else. |
+| `name` | property, string, read-only | The name; read-only. |
+| `on` | property, read-only | Whether the channel was on; null for blinds, and for actuators that do not report it; read-only. |
+| `position` | property, int, read-only | How far a blind was closed, from 0 (open) to 100 (closed); null for everything else; read-only. |
+| `room` | property, string, read-only | The name of the room, or null; read-only. |
+| `slats` | property, int, read-only | How far the slats of a blind were closed, from 0 (open) to 100 (closed); null if it has none; read-only. |
+| `stop()` | method | Stops a moving blind; an error for everything else. |
+| `turnOff()` | method | Turns a switch or dimmer off; an error for blinds. |
+| `turnOn()` | method | Turns a switch or dimmer on; an error for blinds. |
+| `turnSlats(percent)` | method | Turns the slats of a blind, from 0 (open) to 100 (closed); an error if it has none. |
+| `up()` | method | Opens a blind; an error for everything else. |
+
+<a id="types-enet-enetoptions"></a>
+
+### EnetOptions
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `apply(map)` | method | Assigns each entry of the map to the property of the same name, and returns the object itself. |
+| `credential` | property, string, writable | The name of the host's credentials, a user name and password, instead of username and password; the script never sees them; writable. |
+| `fingerprint` | property, string, writable | The SHA-256 fingerprint of the server's certificate, needed for https with a self-signed certificate; writable. |
+| `password` | property, string, writable | The password of the user; writable. |
+| `timeout` | property, int, writable | Time limit for connecting and for each request (default 30 seconds; 0 or less means the default); writable, as a number of seconds or a duration like @10s. |
+| `username` | property, string, writable | The name of a user of the server; writable. |
+
+<a id="types-enet-enetscene"></a>
+
+### EnetScene
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `activate()` | method | Activates the scene. |
+| `automatic` | property, bool, read-only | True if the server created the scene itself, e.g. to turn off all lights of a room; such names start with "~"; read-only. |
+| `id` | property, string, read-only | The ID; read-only. |
+| `name` | property, string, read-only | The name; read-only. |
+
+<a id="types-enet-enetserver"></a>
+
+### EnetServer
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `channel(name)` | method | Returns the channel with that name, regardless of case, or that ID; null if there is none, an error if there are several with that name. Reads all channels, so call channels() once to use several. |
+| `channels()` | method | Returns a list of all channels, i.e. lamps, sockets and blinds, with the state the server knows now. Unused channels and sensors are left out. |
+| `close()` | method | Logs out and closes the connection. Happens automatically when the script ends. |
+| `scene(name)` | method | Returns the scene with that name, regardless of case, or that ID; null if there is none, an error if there are several with that name. |
+| `scenes()` | method | Returns a list of all scenes, including those the server created itself (automatic). |

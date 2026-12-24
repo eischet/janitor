@@ -57,7 +57,7 @@ Commit messages are written in English, even when the conversation is in another
 | `janitor-repl` | REPL tooling |
 | `janitor-logging` | Logging integration |
 | `janitor-dbxs` / `janitor-orm` | Database and ORM support |
-| `janitor-modules` | Optional plugin modules (`httpclient`, `files`, `os`, `brrr`, `mustang`, `msgraph`, `mcp`) |
+| `janitor-modules` | Optional plugin modules (`httpclient`, `files`, `os`, `brrr`, `mustang`, `msgraph`, `mcp`, `hue`, `enet`) |
 | `janitor-maven-plugin` | Maven plugin (uses JUnit 4, unlike other modules) |
 | `janitor-docs` | The language reference from `docs/reference` as class path resources (`JanitorDocs`) |
 

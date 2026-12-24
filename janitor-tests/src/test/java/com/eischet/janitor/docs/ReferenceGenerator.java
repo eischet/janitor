@@ -24,6 +24,8 @@ import com.eischet.janitor.modules.common.JanitorModulesCommon;
 import com.eischet.janitor.modules.files.FilesModule;
 import com.eischet.janitor.modules.httpclient.HttpClientModule;
 import com.eischet.janitor.modules.janitor.JanitorInternalsModule;
+import com.eischet.janitor.modules.enet.EnetModule;
+import com.eischet.janitor.modules.hue.HueModule;
 import com.eischet.janitor.modules.mcp.McpModule;
 import com.eischet.janitor.modules.msgraph.MsGraphModule;
 import com.eischet.janitor.modules.mustang.MustangModule;
@@ -104,7 +106,9 @@ public class ReferenceGenerator {
             new ModuleInfo(MustangModule.REGISTRATION, "com.eischet.janitor.modules:mustang", "MustangModule.REGISTRATION"),
             new ModuleInfo(DocusignModule.REGISTRATION, "com.eischet.janitor.modules:docusign", "DocusignModule.REGISTRATION"),
             new ModuleInfo(MsGraphModule.REGISTRATION, "com.eischet.janitor.modules:msgraph", "MsGraphModule.REGISTRATION"),
-            new ModuleInfo(McpModule.REGISTRATION, "com.eischet.janitor.modules:mcp", "McpModule.REGISTRATION")
+            new ModuleInfo(McpModule.REGISTRATION, "com.eischet.janitor.modules:mcp", "McpModule.REGISTRATION"),
+            new ModuleInfo(HueModule.REGISTRATION, "com.eischet.janitor.modules:hue", "HueModule.REGISTRATION"),
+            new ModuleInfo(EnetModule.REGISTRATION, "com.eischet.janitor.modules:enet", "EnetModule.REGISTRATION")
     );
 
     /**

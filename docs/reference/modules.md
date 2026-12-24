@@ -110,6 +110,8 @@ unknown, prefer the [built-in types and functions](builtins.md), which are alway
 | [`docusign`](modules.md#module-docusign) | `com.eischet.janitor.modules:docusign` | `DocusignModule.REGISTRATION` | no; register it explicitly |
 | [`msgraph`](modules.md#module-msgraph) | `com.eischet.janitor.modules:msgraph` | `MsGraphModule.REGISTRATION` | no; register it explicitly |
 | [`mcp`](modules.md#module-mcp) | `com.eischet.janitor.modules:mcp` | `McpModule.REGISTRATION` | no; register it explicitly |
+| [`hue`](modules.md#module-hue) | `com.eischet.janitor.modules:hue` | `HueModule.REGISTRATION` | no; register it explicitly |
+| [`enet`](modules.md#module-enet) | `com.eischet.janitor.modules:enet` | `EnetModule.REGISTRATION` | no; register it explicitly |
 <!-- generated:end -->
 
 For each module, the following sections describe its functions; the generated table at the end of each section lists all
@@ -779,6 +781,91 @@ print(result.text);
 | Member | Kind | Description |
 | --- | --- | --- |
 | `connect(url, options)` | method | Connects to the MCP server at the URL and returns the connection; options is an optional map with headers, credential (the name of the host's credentials: a token is sent as "Authorization: Bearer", a user name and password as HTTP basic authentication), timeout (or timeoutSeconds), clientName, clientVersion, transport and throwOnError. |
+<!-- generated:end -->
+
+<a id="module-hue"></a>
+
+### hue
+
+Controls the lights of a Philips Hue bridge on the local network. Needs network access. The bridge needs an application
+key, which `pair` creates once: press the button on the bridge, then call it within 30 seconds.
+
+| Function | Returns |
+| --- | --- |
+| `pair(host, name, options)` | a new application key, a string to be stored safely |
+| `connect(host, options)` | the bridge; `options` has `key` or `credential`, see `HueOptions` in [module-types.md](module-types.md#types-hue-hueoptions) |
+
+| Member of a bridge | Returns |
+| --- | --- |
+| `groups()`, `group(name)` | the rooms and zones, or one of them; each has `on`, `brightness`, `lights`, `scenes`, `scene(name)`, `turnOn()`, `turnOff()` and `dim(percent)` |
+| `lights()`, `light(name)` | the lights, or one of them; each has `on`, `brightness`, `reachable`, `turnOn()`, `turnOff()` and `dim(percent)` |
+| `scenes()` | the scenes of all rooms and zones; each has `activate()` |
+
+The objects show the state when they were read; read them again to see the effect of a command. The manufacturer asks for
+no more than about ten commands per second to lights and one per second to groups, so switch a group instead of each of
+its lights.
+
+```janitor compile-only
+import hue;
+bridge = hue.connect("192.168.1.20", {credential: "HUE"});
+office = bridge.group("Office");
+if (office.on) {
+    office.dim(40);
+} else {
+    office.scene("Relax").activate();
+}
+```
+
+The bridge's certificate is checked against the root certificates of the manufacturer. If a bridge has another one, the
+error names its SHA-256 fingerprint; after comparing it, pass it as the option `fingerprint`.
+
+<!-- generated:begin modules/hue -->
+| Member | Kind | Description |
+| --- | --- | --- |
+| `connect(host, options)` | method | Returns the bridge at the address; options is a map with key or credential, and optionally fingerprint and timeout. Sends nothing yet, so a wrong key shows on the first use. |
+| `pair(host, name, options)` | method | Registers with the bridge and returns the application key, which gives full control over the bridge and does not expire; press the button on the bridge up to 30 seconds before. The optional name (up to 19 characters) is stored with the key; options is an optional map with fingerprint and timeout. |
+<!-- generated:end -->
+
+<a id="module-enet"></a>
+
+### enet
+
+Controls lights and blinds through an eNet SMART HOME server (Gira, Jung) on the local network. Needs network access and a
+user of the server. The older eNet Mobile Gate is not supported. The manufacturers do not document the interface, so an
+update of the server may break this module.
+
+| Function | Returns |
+| --- | --- |
+| `connect(url, options)` | the server, after logging in; `options` has `username` and `password` or `credential`, see `EnetOptions` in [module-types.md](module-types.md#types-enet-enetoptions) |
+
+| Member of a server | Returns |
+| --- | --- |
+| `channels()`, `channel(name)` | the lamps, sockets and blinds, or one of them; each has `kind` (`"switch"`, `"dimmer"` or `"blind"`), `room` and `floor` |
+| `scenes()`, `scene(name)` | the scenes, or one of them; each has `automatic` and `activate()` |
+| `close()` | logs out; this also happens when the script ends |
+
+Switches and dimmers have `on`, `turnOn()` and `turnOff()`, dimmers also `brightness` and `dim(percent)`. Blinds have
+`position`, `slats`, `up()`, `down()`, `stop()`, `moveTo(percent)` and `turnSlats(percent)`; 0 is open and 100 is closed.
+A command returns when the server has accepted it; the server reports the new state a moment later.
+
+```janitor compile-only
+import enet;
+server = enet.connect("http://192.168.1.10", {credential: "ENET"});
+for (channel in server.channels()) {
+    if (channel.kind != "blind" and channel.on) {
+        print(channel.room, channel.name);
+        channel.turnOff();
+    }
+}
+```
+
+With `http`, the password is readable on the network. For `https` with a self-signed certificate, pass its SHA-256
+fingerprint as the option `fingerprint`; the error without it names the fingerprint.
+
+<!-- generated:begin modules/enet -->
+| Member | Kind | Description |
+| --- | --- | --- |
+| `connect(url, options)` | method | Logs in to the eNet server at the address and returns it; options is a map with username and password or credential, and optionally fingerprint and timeout. |
 <!-- generated:end -->
 
 <a id="host-modules"></a>

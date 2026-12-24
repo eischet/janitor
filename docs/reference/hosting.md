@@ -59,7 +59,7 @@ env.addModule(new JanitorModuleRegistration("billing", BillingModule::new));
 - `env.autoDiscoverModules()` registers all modules that `DiscoverableModules` services on the class path provide
   (`java.util.ServiceLoader`).
 - Register a module only for scripts that may use everything it offers: Janitor does not restrict what a registered
-  module can do. `files`, `os`, `httpclient`, `msgraph`, `mcp`, `docusign` and `brrr` reach outside the process.
+  module can do. `files`, `os`, `httpclient`, `msgraph`, `mcp`, `docusign`, `brrr`, `hue` and `enet` reach outside the process.
 
 <a id="writing-modules"></a>
 
@@ -284,6 +284,7 @@ script.run(runtime, process -> {
 
 Modules that log in somewhere accept credentials by name, so that passwords and tokens stay out of script code, output
 and logs: `client.credential("API")` and `client.clientCertificate("CERT")` in `httpclient`, the option `credential` of `mcp.connect`,
+`hue.connect` and `enet.connect`,
 `msgraph.connectWithCredential` and `loginWithCredential` of a `docusign` client. The host resolves the names with a
 `JanitorCredentialProvider`:
 

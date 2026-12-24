@@ -59,6 +59,16 @@
         </dependency>
         <dependency>
             <groupId>com.eischet.janitor.modules</groupId>
+            <artifactId>hue</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.eischet.janitor.modules</groupId>
+            <artifactId>enet</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.eischet.janitor.modules</groupId>
             <artifactId>commonmark</artifactId>
             <version>${revision}</version>
         </dependency>
