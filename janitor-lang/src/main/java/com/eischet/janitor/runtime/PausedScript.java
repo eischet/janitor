@@ -10,6 +10,7 @@ import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.scopes.Location;
 import com.eischet.janitor.api.scopes.Scope;
 import com.eischet.janitor.api.scopes.ScriptSource;
+import com.eischet.janitor.api.scopes.VariableScope;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JList;
 import com.eischet.janitor.api.types.builtin.JMap;
@@ -284,7 +285,7 @@ public class PausedScript {
         // the scope right below the built-in one is the top level of a module, unless it is the script's own
         while (outer != null && outer != main && outer != builtin && outer != call.moduleScope && outer.getParent() != builtin) {
             read(outer, closure);
-            outer = outer.getParent();
+            outer = outer instanceof VariableScope variables ? variables.getEnclosingScope() : outer.getParent();
         }
         final Map<String, JanitorObject> module = new LinkedHashMap<>();
         if (outer != null && outer != main && outer != builtin) {

@@ -15,6 +15,9 @@
 - Fixed: inside a block (`if`, loop, `try`) of a function, a variable from outside the function hid the parameter, loop or
   catch variable of the same name, for reading and for assignments: `x = 1; function g(x) { if (true) { return x; } }`
   returned 1 for `g(2)`.
+- Fixed: a function or lambda reads the variables around its definition, no matter where it is called from. Variables of
+  the same name from the script's top level or from calling functions came first in many cases, or a variable was not
+  found at all.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -50,6 +50,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
     private final @Nullable Scope moduleScope;
     private final JanitorEnvironment env;
     private @Nullable Location ip;
+    private @Nullable Scope closureScope;
     private boolean sealed = false;
     // set once a binding of this scope held a JanitorScopeAware object, so leaving the scope can skip all others
     private volatile boolean holdsScopeAware = false;
@@ -167,6 +168,25 @@ public class VariableScope implements Scope, JanitorScopeAware {
     @Override
     public @Nullable Scope getParent() {
         return parent;
+    }
+
+    /**
+     * Makes this the scope of a function call; the interpreter calls this.
+     *
+     * @param closureScope the scope in which the function was defined
+     */
+    public void setClosureScope(final @Nullable Scope closureScope) {
+        this.closureScope = closureScope;
+    }
+
+    /**
+     * Get the scope around this one in the source code. For a function call, that is the scope in which the function was
+     * defined, while {@link #getParent()} is the scope it was called from; for all other scopes, both are the same.
+     *
+     * @return the scope, or null if there is none
+     */
+    public @Nullable Scope getEnclosingScope() {
+        return closureScope != null ? closureScope : parent;
     }
 
     /**

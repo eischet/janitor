@@ -161,6 +161,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     @Override
     public void pushClosureScope(final Scope closureScope) {
         closureScopes.add(closureScope);
+        currentScope.setClosureScope(closureScope);
         functionScopes.add(currentScope);
     }
 
@@ -175,11 +176,23 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     @Override
     public JanitorObject lookup(final String text) {
+        // what the script's author sees around the code comes first, no matter who called the running function
+        for (Scope at = currentScope; isPlainScope(at); at = ((VariableScope) at).getEnclosingScope()) {
+            final JanitorObject value = at.get(this, text);
+            if (value != null) {
+                return value;
+            }
+        }
         return find(getCurrentScope(), text, closureScopes, functionScopes.isEmpty() ? null : functionScopes.getLast());
     }
 
+    // The built-in scope and those of host objects come last, because the script and its callers can shadow their names.
+    private boolean isPlainScope(final @Nullable Scope scope) {
+        return scope instanceof VariableScope && scope != getEnvironment().getBuiltinScope();
+    }
+
     /**
-     * Looks up a name for reading: in the scopes of the running function, from the innermost block outwards, then in the
+     * Looks up a name for reading that the code around the running function does not define: in the scopes of the running function, from the innermost block outwards, then in the
      * closure scopes of the running functions, then in the scope of the module whose function runs here, then the same
      * way in the parent scopes.
      *
