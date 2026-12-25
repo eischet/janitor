@@ -113,7 +113,7 @@ public class JListClass {
         final JanitorObject countable = arguments.require(1).get(0);
         int count = 0;
         for (final JanitorObject element : self.janitorGetHostValue()) {
-            if (Objects.equals(countable, element)) {
+            if (Janitor.Semantics.areEquals(countable, element).janitorIsTrue()) {
                 ++count;
             }
         }
