@@ -8,8 +8,10 @@ import com.eischet.janitor.api.errors.glue.JanitorGlueException;
 import com.eischet.janitor.api.JanitorEnvironment;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.types.*;
+import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorNameException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.api.errors.runtime.JanitorTypeException;
 import com.eischet.janitor.api.types.dispatch.Dispatcher;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -22,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Consumer;
 
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
@@ -373,13 +376,15 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      *
      * @param process     the script process
      * @param target the target object
-     * @throws JanitorNameException if any of the fields could not be assigned
+     * @throws JanitorNameException if any of the fields cannot be assigned to
+     * @throws JanitorRuntimeException if assigning any of the fields failed: the kind of error that assigning it alone would give
      *                              <p>
      *                                                           TODO: this used to be helpful when Janitor was in a very early stage, but should probably be avoided now
      */
     @Contract(mutates = "param2")
-    public void applyTo(final JanitorScriptProcess process, final JanitorObject target) throws JanitorNameException {
+    public void applyTo(final JanitorScriptProcess process, final JanitorObject target) throws JanitorRuntimeException {
         final Set<String> notAssignable = new HashSet<>();
+        final List<Function<String, JanitorRuntimeException>> failures = new ArrayList<>(); // creates the error to report from a message
         wrapped.forEach((key, value) -> {
             // Look up the property without reading its current value: the getter might be expensive or fail, e.g. for lazily loaded data.
             @Nullable final JanitorObject prop;
@@ -387,23 +392,28 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
                 prop = target.janitorGetAttributeForAssignment(process, key.janitorToString());
             } catch (JanitorRuntimeException lookupError) {
                 notAssignable.add("error looking up %s.%s: %s '%s'".formatted(simpleClassNameOf(target), key, simpleClassNameOf(lookupError), lookupError.getMessage()));
+                failures.add(message -> lookupError);
                 return;
             }
             if (prop instanceof JAssignable assignableProperty) {
                 try {
                     if (!assignableProperty.assign(value)) {
                         notAssignable.add("property %s.%s [%s] did not accept type %s".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop), simpleClassNameOf(value)));
+                        failures.add(message -> new JanitorTypeException(process, message));
                     }
                 } catch (JanitorGlueException assignmentError) {
                     notAssignable.add("error assigning to %s.%s [%s]: %s '%s'".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop), simpleClassNameOf(assignmentError), assignmentError.getMessage()));
+                    failures.add(message -> assignmentError.getCause() instanceof SelfReferenceException
+                            ? new JanitorArgumentException(process, message)
+                            : assignmentError.withMessage(message).toRuntimeException(process));
                 }
             } else {
                 notAssignable.add("property value %s.%s [%s] cannot be assigned to".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop)));
+                failures.addFirst(message -> new JanitorNameException(process, message)); // takes precedence
             }
         });
         if (!notAssignable.isEmpty()) {
-            throw new JanitorNameException(process, "assigned invalid object properties: " + notAssignable + " to instance of class " + simpleClassNameOf(target)
-              );
+            throw failures.getFirst().apply("assigned invalid object properties: " + notAssignable + " to instance of class " + simpleClassNameOf(target));
         }
     }
 

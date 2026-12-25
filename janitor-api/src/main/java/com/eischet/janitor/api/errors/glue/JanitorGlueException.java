@@ -53,6 +53,15 @@ public class JanitorGlueException extends JanitorException {
     }
 
     /**
+     * Creates the same kind of exception, with the same cause, but another message.
+     * @param message the message
+     * @return the new exception
+     */
+    public JanitorGlueException withMessage(final String message) {
+        return new JanitorGlueException(runtimeExceptionConverter, message, getCause());
+    }
+
+    /**
      * Converts this glue exception to a proper runtime exception, now that a running script process is available.
      * @param process the running script process
      * @return a runtime exception carrying the script stack trace

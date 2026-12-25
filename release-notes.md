@@ -68,6 +68,10 @@
   changes in the last round went unnoticed. Storing another value under a key that exists is not a change.
 - Changed: sets cannot be put into themselves (`s.add(s)`), like lists and maps; using a set that contains itself in a roundabout
   way is an error that scripts can catch. Before, the script ended with a stack overflow.
+- Changed: `apply(map)` reports the kind of error that assigning the property would give, e.g. a `JanitorAssignmentException` if a
+  setter fails, instead of a `JanitorNameException` for everything. That is still the error for names that cannot be assigned
+  to. For Java code: `JMap.applyTo` and
+  `JCallArgs.applyOptionalMap` declare `JanitorRuntimeException` now.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

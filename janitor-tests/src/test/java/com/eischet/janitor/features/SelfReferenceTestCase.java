@@ -67,7 +67,7 @@ public class SelfReferenceTestCase extends JanitorTest {
 
     @ParameterizedTest
     @CsvSource({"m.put('x'; m), JanitorArgumentException", "m.put(m; 1), JanitorArgumentException", "m.x = m, JanitorAssignmentException",
-        "m['x'] = m, JanitorAssignmentException", "m[m] = 1, JanitorAssignmentException", "m.apply({x: m}), JanitorNameException"})
+        "m['x'] = m, JanitorAssignmentException", "m[m] = 1, JanitorAssignmentException", "m.apply({x: m}), JanitorArgumentException"})
     void theMapItself(final String code, final String type) throws Exception {
         final String statement = code.replace(';', ',');
         fails(JanitorRuntimeException.class, "m = {a: 1}; " + statement + ";", "a map cannot contain itself");

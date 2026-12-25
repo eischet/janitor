@@ -7,7 +7,6 @@ package com.eischet.janitor.api.types.functions;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
-import com.eischet.janitor.api.errors.runtime.JanitorNameException;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.JanitorObject;
@@ -494,7 +493,7 @@ public class JCallArgs {
      * @param instance any object instance
      * @return the same instance, optionally populated with values from the map.
      */
-    public JanitorObject applyOptionalMap(final JanitorScriptProcess process, final JanitorObject instance) throws JanitorNameException {
+    public JanitorObject applyOptionalMap(final JanitorScriptProcess process, final JanitorObject instance) throws JanitorRuntimeException {
         if (positional.size() == 1 && positional.get(0).getValue() instanceof JMap map) {
             map.applyTo(process, instance);
         }
