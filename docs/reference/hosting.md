@@ -247,7 +247,8 @@ reading the clock costs more. A built-in or host method that runs for a long tim
 `process.checkAbort()` in between to end early.
 
 The limits of a run also hold for the code that a module runs when the script imports it: its instructions and its run time count
-for the importing run. This applies to modules made with the `ScriptModule` classes. A host that runs a script on behalf of
+for the importing run. This applies to modules made with the `ScriptModule` classes. The same is true for templates that a
+script expands with `"...".expand(values)`. A host that runs a script on behalf of
 another one, e.g. in a module resolver of its own, calls `process.inheritLimits(parent)` in the setup callback for the same effect.
 
 A script cannot escape these limits: `catch` does not see the error, and every further instruction, also in a `finally`

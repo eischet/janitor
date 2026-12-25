@@ -495,6 +495,20 @@ public class DebugSessionTestCase extends JanitorTest {
         assertEquals("fine", result(run));
     }
 
+    @Test
+    void evaluationsInATemplateDoNotCountTowardsTheLimitsOfItsCaller() throws Exception {
+        breakAt(2);
+        final var run = start("f = () -> {\n  return 'x'; };\nreturn '<%= f() %>'.expand();", process -> {
+            process.setMaxInstructionCount(200);
+            process.setMaxRunTime(Duration.ofMillis(500));
+        });
+        final PausedScript paused = pausedAt(2);
+        Thread.sleep(700); // longer than the script may run
+        assertEquals("9999", eval(paused, "'<% s = 0; for (i from 1 to 9999) { s = i; } %><%= s %>'.expand()"));
+        paused.resume();
+        assertEquals("x", result(run));
+    }
+
     // ---- limits, cancellation, end of the session
 
     private static final String LOOP_AFTER_PAUSE = "a = 1;\nfor (i from 1 to 5000) { a = i; }\nreturn a;";

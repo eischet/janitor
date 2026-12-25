@@ -56,6 +56,8 @@
   Before, only the environment's defaults did, so an endless loop in a module could not be stopped. For hosts that run
   scripts on behalf of another one: `process.inheritLimits(parent)`.
 - Fixed: what a debugger evaluates while a module is being imported does not count towards the limits of the importing run.
+- Fixed: the limits of a run (instructions, run time, cancellation) also hold for the code in templates that the script expands
+  with `"...".expand(values)`. Before, only the environment's defaults did.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

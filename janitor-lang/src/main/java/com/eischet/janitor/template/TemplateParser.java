@@ -200,6 +200,7 @@ public class TemplateParser {
             // a template is code of the calling script, which merely runs in a process of its own, with the same runtime
             code.script().runInScope(runtime, g -> {
                 g.inheritMetaData(process);
+                g.inheritLimits(process);
                 g.bind("__POP__", popper.asObject("__POP__"));
                 g.bind("__OUT__", writer.asObject("__OUT__"));
             }, ObjectScope.withTemplateGlobals(runtime.getEnvironment(), values, process.getCurrentScope()));
