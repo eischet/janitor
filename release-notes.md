@@ -36,6 +36,9 @@
   `toSet` and map keys treated equal lists as different. In Java, `JList` has `equals` and `hashCode` now.
 - Fixed: `list.sort()` orders values like the operator `<`. It can sort dates and datetimes now; booleans, which it left in a
   wrong order, are an error.
+- Fixed: an endless recursion ends the script with a `JanitorStackOverflowException`, which scripts cannot catch, instead of a
+  Java `StackOverflowError` for the host. If it was the first error of all scripts, it could also break the error messages
+  of all other scripts until the JVM was restarted.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

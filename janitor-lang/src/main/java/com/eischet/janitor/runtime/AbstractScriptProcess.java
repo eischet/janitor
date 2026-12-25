@@ -8,7 +8,7 @@ import com.eischet.janitor.api.JanitorRuntime;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.types.JanitorCleanupRequired;
 import com.eischet.janitor.api.types.functions.JCallArgs;
-import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.api.errors.runtime.*;
 import com.eischet.janitor.api.metadata.MetaDataKey;
 import com.eischet.janitor.api.metadata.MetaDataMap;
 import com.eischet.janitor.api.scopes.Location;
@@ -33,6 +33,21 @@ import java.util.List;
 public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     private static final JanitorLogger log = JanitorLogger.getLogger(AbstractScriptProcess.class);
+
+    static {
+        // Java never tries again to initialize a class after this has failed. If the first script error of all came from a stack
+        // overflow, that would happen to the errors, and no script could report an error anymore until the JVM is restarted.
+        for (final Class<?> error : List.of(JanitorRuntimeException.class, JanitorStackOverflowException.class, JanitorNativeException.class,
+            JanitorArgumentException.class, JanitorNameException.class, JanitorTypeException.class, JanitorNotImplementedException.class,
+            JanitorInternalException.class, JanitorScriptThrownException.class, JanitorCancelledException.class,
+            JanitorTimeLimitExceededException.class, JanitorInstructionLimitExceededException.class)) {
+            try {
+                Class.forName(error.getName(), true, error.getClassLoader());
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
 
     private final JanitorRuntime runtime;
     private final VariableScope mainScope;
@@ -248,6 +263,28 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
      * Looks up a name for an assignment: only in the scopes around the running code, from the innermost block outwards, so that a
      * function cannot change variables of whoever called it by accident.
      */
+    /**
+     * Turns a Java stack overflow into an error that ends the script. The overflow can hit the interpreter anywhere, also while it enters
+     * or leaves a block, so the scopes are reset to what they were at the place that catches it.
+     * @param process the running script
+     * @param scope the scope at the place that catches the overflow
+     * @param cause the overflow
+     * @return the error to throw
+     */
+    public static @NotNull JanitorStackOverflowException stackOverflow(final @NotNull JanitorScriptProcess process, final @NotNull Scope scope, final @NotNull StackOverflowError cause) {
+        requireStack(500, 0, 0, 0, 0);
+        if (process instanceof AbstractScriptProcess running && scope instanceof VariableScope variables) {
+            running.currentScope = variables;
+        }
+        return new JanitorStackOverflowException(process, cause);
+    }
+
+    // Overflows again if there is little room left. Creating the error in too little room is not safe: java.util.regex, for example,
+    // turns an overflow into an exception that looks like an invalid pattern.
+    private static long requireStack(final int calls, final long a, final long b, final long c, final long d) {
+        return calls == 0 ? a + b + c + d : requireStack(calls - 1, b + 1, c + 1, d + 1, a + 1) + calls;
+    }
+
     @Override
     public @Nullable ScopedVariable lookupScopedVar(final String id) {
         Scope outermost = null;

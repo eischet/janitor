@@ -37,6 +37,9 @@ public abstract class JanitorRuntimeException extends JanitorException implement
                 .setMetaData(Janitor.MetaData.HELP, "value: The value a script threw, e.g. with throw {code: 404}; null for other errors; read-only.");
     }
 
+    /** How many lines the traceback of a stack overflow shows at the start and at the end. */
+    private static final int RECURSION_LINES = 20;
+
     /** The message without the traceback, as scripts see it in {@code e.message}. */
     private final @NotNull String text;
 
@@ -156,7 +159,14 @@ public abstract class JanitorRuntimeException extends JanitorException implement
         // final ImmutableList<String> sourceLines = splitSource(process);
         out.append("Traceback (most recent call last):");
         if (!stack.isEmpty()) {
-            for (final Location location : stack) {
+            // an endless recursion has thousands of calls, which all look the same
+            final int hidden = cls == JanitorStackOverflowException.class ? stack.size() - 2 * RECURSION_LINES : 0;
+            for (int i = 0; i < stack.size(); i++) {
+                if (hidden > 0 && i == RECURSION_LINES) {
+                    out.append("\n  ... ").append(hidden).append(" more ...");
+                    i += hidden;
+                }
+                final Location location = stack.get(i);
                 if (location != null) {
                     if (ScriptSource.isBuiltin(location.getModule())) {
                         // skip over the builtin module, or else it would appear at the top of every script

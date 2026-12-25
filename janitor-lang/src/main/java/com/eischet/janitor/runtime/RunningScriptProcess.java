@@ -280,6 +280,8 @@ public class RunningScriptProcess extends AbstractScriptProcess {
             return e.getValue();
         } catch (JanitorControlFlowException e) {
             throw new JanitorInternalException(this, "invalid control flow: exited script at top level", e);
+        } catch (StackOverflowError e) {
+            throw stackOverflow(this, getMainScope(), e);
         } finally {
             getMainScope().janitorLeaveScope();
             processCleanups();

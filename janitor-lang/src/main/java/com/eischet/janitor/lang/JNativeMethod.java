@@ -160,6 +160,8 @@ public class JNativeMethod implements JCallable, JanitorObject {
                 return res;
             }
             return JNull.NULL;
+        } catch (StackOverflowError e) {
+            throw e; // the function that called this turns it into a script error, where the script's scopes are intact again
         } catch (Throwable e) { // used to be Exception, but Throwable makes much more sense since we want the have this in the script, not kill the script!
             if (e instanceof JanitorRuntimeException rte) {
                 throw rte;

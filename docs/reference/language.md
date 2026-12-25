@@ -1279,6 +1279,7 @@ These are the runtime errors of the language itself; modules and hosts can add t
 | `JanitorInstructionLimitExceededException` | the script ran more instructions than the host allows; it cannot be caught |
 | `JanitorTimeLimitExceededException` | the script ran longer than the host allows; it cannot be caught |
 | `JanitorCancelledException` | the host cancelled the script; it cannot be caught |
+| `JanitorStackOverflowException` | too many nested function calls, usually an endless recursion; it cannot be caught |
 
 <a id="try-catch"></a>
 

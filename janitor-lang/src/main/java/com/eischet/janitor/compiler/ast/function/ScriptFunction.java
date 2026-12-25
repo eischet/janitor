@@ -24,6 +24,7 @@ import com.eischet.janitor.compiler.ast.expression.Expression;
 import com.eischet.janitor.compiler.ast.statement.controlflow.Block;
 import com.eischet.janitor.compiler.ast.statement.controlflow.ReturnStatement;
 import com.eischet.janitor.logging.JanitorLogger;
+import com.eischet.janitor.runtime.AbstractScriptProcess;
 import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.toolbox.json.api.JsonExportableObject;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
@@ -203,10 +204,12 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
         @Override
         public JanitorObject call(final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
             process.countInstruction();
+            final Scope callerScope = process.getCurrentScope();
             try {
                 // Arguments are matched before the function's scope exists, so that a wrong call fails at the caller.
                 final JanitorObject[] values = formalParameters.layout().match(process, arguments);
                 final ScriptDebugger.Hooks hooks = process.getDebugHooks();
+                boolean debuggerKnows = false;
                 try {
                     if (moduleScope != null) {
                         process.pushModuleScope(moduleScope);
@@ -219,6 +222,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
                     process.pushClosureScope(closureScope);
                     if (hooks != null) {
                         hooks.enterFunction(name, getLocation(), closureScope, moduleScope);
+                        debuggerKnows = true;
                     }
                     // Bound in the order of the parameters, so that a default value can use the parameters before it.
                     final List<FormalParameter> parameters = formalParameters.getParameters();
@@ -230,7 +234,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
 
                     block.executeFunctionCall(process);
                 } finally {
-                    if (hooks != null) {
+                    if (debuggerKnows) {
                         hooks.exitFunction();
                     }
                     process.popClosureScope(closureScope);
@@ -244,6 +248,9 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
                 return e.getValue().janitorUnpack();
             } catch (JanitorControlFlowException e) {
                 throw new JanitorInternalException(process, "invalid control flow exception within function call", e);
+            } catch (StackOverflowError e) {
+                // If there is too little room for this here, it overflows again, and the next function further up does it.
+                throw AbstractScriptProcess.stackOverflow(process, callerScope, e);
             }
             return JNull.NULL;
         }
