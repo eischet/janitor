@@ -122,15 +122,20 @@ public class TemplateParser {
         }).filter(Objects::nonNull).collect(Collectors.joining());
     }
 
+    /**
+     * Turn a text block into a string literal. The text is not source code, so its backslashes are doubled; otherwise the
+     * compiler would take them for escape sequences.
+     */
     private static String carefullyQuote(final TemplateBlock block) {
-        final boolean hasSingleQuote = block.getSource().contains("'");
-        final boolean hasDoubleQuote = block.getSource().contains("\"");
+        final String text = block.getSource().replace("\\", "\\\\");
+        final boolean hasSingleQuote = text.contains("'");
+        final boolean hasDoubleQuote = text.contains("\"");
         if (!hasSingleQuote) {
-            return "__OUT__('''" + block.getSource() + "''');";
+            return "__OUT__('''" + text + "''');";
         } else if (!hasDoubleQuote) {
-            return "__OUT__(\"\"\"" + block.getSource() + "\"\"\");";
+            return "__OUT__(\"\"\"" + text + "\"\"\");";
         } else {
-            return "__OUT__('''" + block.getSource().replace("'", "\\'") + "''');";
+            return "__OUT__('''" + text.replace("'", "\\'") + "''');";
         }
     }
 

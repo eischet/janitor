@@ -58,6 +58,10 @@
 - Fixed: what a debugger evaluates while a module is being imported does not count towards the limits of the importing run.
 - Fixed: the limits of a run (instructions, run time, cancellation) also hold for the code in templates that the script expands
   with `"...".expand(values)`. Before, only the environment's defaults did.
+- Fixed: `expand` leaves backslashes in the text of a template alone: `"C:\\temp".expand({})` turned `\t` into a tab, and `\s` was
+  an error. This also applies to hosts that use `TemplateParser.plainRenderer`. Templates that doubled their backslashes to
+  work around this, or that come from a file or database and use `\n` for a line break, have to be changed. Escape sequences
+  in the code of a template (`<%= ... %>`) work as before.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
