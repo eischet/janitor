@@ -19,7 +19,8 @@ import java.util.Map;
 
 /**
  * JSON as plain Java values, for Java code that talks to a JSON API without a Janitor runtime: objects are maps, arrays are
- * lists, numbers are {@link Double}s when read, and strings, booleans and null are what they are.
+ * lists, whole numbers are {@link Long}s when read, all other numbers, also those beyond the range of long, are {@link Double}s,
+ * and strings, booleans and null are what they are.
  * <p>
  * The accessors are lenient: a missing key or a value of another type yields null, or an empty map or list, so that
  * reading a deeply nested answer needs no checks in between.
@@ -33,7 +34,7 @@ public class JsonValues {
     /**
      * Parses a JSON text.
      * @param json the text
-     * @return a map, a list, a string, a double, a boolean or null
+     * @return a map, a list, a string, a long, a double, a boolean or null
      * @throws JsonException if the text is not valid JSON
      */
     public static @Nullable Object parse(final @NotNull String json) throws JsonException {
@@ -66,7 +67,7 @@ public class JsonValues {
                 return in.nextString();
             }
             case NUMBER -> {
-                return in.nextDouble();
+                return in.nextNumber();
             }
             case BOOLEAN -> {
                 return in.nextBoolean();

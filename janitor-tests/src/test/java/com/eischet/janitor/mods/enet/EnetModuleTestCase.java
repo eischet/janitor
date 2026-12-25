@@ -161,8 +161,8 @@ public class EnetModuleTestCase extends JanitorTest {
                 blind.moveTo(70);
                 server.scene("Evening").activate();
                 """);
-        assertEquals(List.of("i-soo true VT_SWITCH", "i-asc 40.0 VT_SCALING_RANGE_0_100_DEF_0", "i-soo false VT_SWITCH", "i-mud true VT_UP_DOWN",
-                        "i-mud false VT_UP_DOWN", "i-stop true VT_TRIGGER", "i-pos 70.0 VT_SCALING_RANGE_0_100_DEF_0"),
+        assertEquals(List.of("i-soo true VT_SWITCH", "i-asc 40 VT_SCALING_RANGE_0_100_DEF_0", "i-soo false VT_SWITCH", "i-mud true VT_UP_DOWN",
+                        "i-mud false VT_UP_DOWN", "i-stop true VT_TRIGGER", "i-pos 70 VT_SCALING_RANGE_0_100_DEF_0"),
                 calls.stream().filter(call -> call.contains("callInputDeviceFunction")).map(call -> call.substring(call.indexOf("Function ") + 9)).toList());
         assertTrue(bodies.stream().anyMatch(body -> body.matches(".*\"value\":40[,}].*")), "percentages are sent as integers");
         assertTrue(calls.contains("visualization executeAction s1"), calls.toString());
