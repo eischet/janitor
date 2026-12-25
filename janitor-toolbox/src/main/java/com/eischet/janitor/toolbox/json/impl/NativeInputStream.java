@@ -636,6 +636,29 @@ public class NativeInputStream implements JsonInputStream {
     }
 
     @Override
+    public Number nextNumber() throws JsonException {
+        if (token() == JsonTokenType.NUMBER && isWholeNumber(peekedText)) {
+            try {
+                final long value = Long.parseLong(peekedText);
+                consumed();
+                return value;
+            } catch (NumberFormatException ignored) {
+                // beyond the range of long
+            }
+        }
+        return nextDouble();
+    }
+
+    private static boolean isWholeNumber(final String text) {
+        for (int i = text.startsWith("-") ? 1 : 0; i < text.length(); i++) {
+            if (text.charAt(i) < '0' || text.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
     public long nextLong() throws JsonException {
         final JsonTokenType token = token();
         if (token != JsonTokenType.NUMBER && token != JsonTokenType.STRING) {

@@ -498,7 +498,7 @@ public class DefaultBuiltinTypes implements BuiltinTypes {
 
     @Override
     public @NotNull JanitorObject numeric(final double v) {
-        boolean isAnInteger = v == Math.floor(v) && !Double.isInfinite(v);
+        boolean isAnInteger = v == Math.floor(v) && Math.abs(v) < 0x1p63; // beyond that, a cast to long would return the largest or smallest long
         if (isAnInteger) {
             return integer((long) v);
         } else {

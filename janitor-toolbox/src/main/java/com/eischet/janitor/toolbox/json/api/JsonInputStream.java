@@ -86,6 +86,16 @@ public interface JsonInputStream {
     double nextDouble() throws JsonException;
 
     /**
+     * Consumes the next token as a number of the type that fits it best.
+     * @return a Long, if the number is written without a fraction or exponent and in the range of long, or else a Double; implementations
+     *         that cannot tell the difference always return a Double, which cannot represent every whole number beyond 2^53
+     * @throws JsonException if the next token is not a number
+     */
+    default Number nextNumber() throws JsonException {
+        return nextDouble();
+    }
+
+    /**
      * Consumes the next token as a long.
      * @return the value
      * @throws JsonException if the next token is not a number

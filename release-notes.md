@@ -27,6 +27,9 @@
   name. Functions of modules no longer read the global variables of the script that uses the module, either, including those
   that the host binds for that script; pass them as arguments. Hosts provide names for all modules in the built-in scope.
 - Fixed: the error for `++x` and `--x` on an unknown variable names the variable.
+- Fixed: `parseJson` changed whole numbers beyond 2^53, e.g. long IDs: `9007199254740993` became `9007199254740992`. Whole
+  numbers in the range of `int` are exact now, larger ones become floats instead of the largest `int`.
+  `Janitor.numeric(double)` does the same for doubles that are out of range.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

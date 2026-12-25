@@ -304,7 +304,8 @@ public class Janitor {
 
     /**
      * Reads the next value from a JSON stream as an untyped Janitor object.
-     * Arrays become lists and objects become maps; numbers are read as floating point.
+     * Arrays become lists and objects become maps. Numbers without a fraction become integers, all others, and those beyond the
+     * range of integers, become floats.
      * All values, including nested lists and maps, are created by the given environment's builtin types.
      * This is the single implementation behind {@link JMap#readJson} and {@link JList#readJson} (for lists without an element type).
      *
@@ -327,7 +328,10 @@ public class Janitor {
                 yield map;
             }
             case STRING -> builtins.nullableString(stream.nextString());
-            case NUMBER -> builtins.numeric(stream.nextDouble());
+            case NUMBER -> {
+                final Number number = stream.nextNumber();
+                yield number instanceof Long whole ? builtins.integer(whole) : builtins.numeric(number.doubleValue());
+            }
             case BOOLEAN -> toBool(stream.nextBoolean());
             case NULL -> {
                 stream.nextNull();
