@@ -31,7 +31,7 @@ import java.util.Set;
  * {@link JanitorOrm.MetaData}) and does not change afterwards, so it can be built once and shared.
  * <p>
  * An entity is exposed if and only if its dispatch table has a {@link RestMetaData#PATH}. Of its properties, the API exposes those that are
- * backed by a database column, are not {@link RestMetaData#HIDDEN} and exist in the schema version of the collection.
+ * backed by a database column or declared with {@link RestOrm#computed}, are not {@link RestMetaData#HIDDEN} and exist in the schema version of the collection.
  * </p>
  */
 public class OrmApiModel {
@@ -390,13 +390,18 @@ public class OrmApiModel {
         for (final String name : table.streamAttributeNames().toList()) {
             final String column = table.getMetaData(name, JanitorOrm.MetaData.COLUMN_NAME);
             final ColumnTypeHint columnType = table.getMetaData(name, JanitorOrm.MetaData.COLUMN_TYPE);
-            if (column == null || column.isBlank() || columnType == null) {
-                continue; // not backed by a column: not exposed
+            final boolean computed = (column == null || column.isBlank()) && Boolean.TRUE.equals(table.getMetaData(name, RestMetaData.COMPUTED));
+            if (columnType == null || !computed && (column == null || column.isBlank())) {
+                continue; // not backed by a column: not exposed, unless declared
             }
             if (Boolean.TRUE.equals(table.getMetaData(name, RestMetaData.HIDDEN))) {
                 continue;
             }
             if (!OrmPropertyHandle.isAvailableIn(table.getMetaData(name, JanitorOrm.MetaData.VERSION_RANGE), collection.getSchemaVersion())) {
+                continue;
+            }
+            if (computed) {
+                fields.add(buildField(collection, table, name, "", columnType, false));
                 continue;
             }
             final boolean isId = column.equals(idColumn);
@@ -439,12 +444,13 @@ public class OrmApiModel {
         final boolean readOnly = readOnlyByRole || table instanceof GenericDispatchTable<?> generic && generic.isReadOnlyProperty(name);
         final boolean longText = columnType == ColumnTypeHint.CLOB || columnType == ColumnTypeHint.NCLOB;
         final boolean lazy = Boolean.TRUE.equals(table.getMetaData(name, JanitorOrm.MetaData.LAZY_LOAD));
+        final boolean inDatabase = !column.isEmpty();
         final boolean defaultAllowed = !longText && !lazy;
         final Boolean filterable = table.getMetaData(name, RestMetaData.FILTERABLE);
         final Boolean sortable = table.getMetaData(name, RestMetaData.SORTABLE);
         return new ApiField(name, column, columnType, nullable, required, readOnly,
-                filterable == null ? defaultAllowed : filterable,
-                sortable == null ? defaultAllowed : sortable,
+                inDatabase && (filterable == null ? defaultAllowed : filterable),
+                inDatabase && (sortable == null ? defaultAllowed : sortable),
                 table.getMetaData(name, JanitorOrm.MetaData.MAX_LENGTH),
                 table.getMetaData(name, JanitorOrm.MetaData.DECIMAL_PRECISION),
                 table.getMetaData(name, JanitorOrm.MetaData.DECIMAL_SCALE),

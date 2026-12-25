@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  * One property of an entity as it appears in the API.
  *
  * @param name             the name of the property, which is also its name in JSON and in filters
- * @param column           the database column
+ * @param column           the database column, empty if there is none ({@link RestOrm#computed})
  * @param columnType       the type of the column
  * @param nullable         whether the value can be null
  * @param required         whether the value is always present in JSON written by the API

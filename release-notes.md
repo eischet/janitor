@@ -42,6 +42,7 @@
 - Changed: lists and maps cannot be put into themselves (`l.add(l)`, `m.x = m`); that is an error now. If they contain
   themselves in a roundabout way, comparing them, converting them to text or JSON and using them as a key is an error that
   scripts can catch.
+- orm-rest: `RestOrm.computed(property, type)` offers a property without a database column in a REST API.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -70,6 +70,12 @@ public class RestMetaData {
     public static final MetaDataKey<Boolean> HIDDEN = new MetaDataKey<>("rest_hidden", Boolean.class);
 
     /**
+     * Set on a property of an entity that has no database column of its own to offer it nevertheless, see {@link RestOrm#computed}. It can
+     * neither be filtered nor sorted by.
+     */
+    public static final MetaDataKey<Boolean> COMPUTED = new MetaDataKey<>("rest_computed", Boolean.class);
+
+    /**
      * Set on a property to allow or forbid filtering by it. Absent means: allowed for database-backed properties except long texts and lazily
      * loaded ones.
      */

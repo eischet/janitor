@@ -21,7 +21,7 @@ static {
 }
 ```
 
-Of the properties of an exposed entity, the API shows those that are backed by a database column, are not hidden (`RestOrm.hidden`) and exist in the schema version of the collection. Everything else is derived:
+Of the properties of an exposed entity, the API shows those that are backed by a database column, are not hidden (`RestOrm.hidden`) and exist in the schema version of the collection. A property without a column is offered with `RestOrm.computed(property, type)`; it can be written if it has a setter, but not used in filters and sort orders. Everything else is derived:
 
 | Source | Becomes |
 |---|---|
@@ -170,4 +170,4 @@ The pattern must end in `/*`; the API description is then at `/api/openapi.json`
 
 ## Not part of the API yet
 
-Addressing parents and the other end of links by key (`by-key`), filtering and sorting links, and properties that are not backed by a column.
+Addressing parents and the other end of links by key (`by-key`), and filtering and sorting links.

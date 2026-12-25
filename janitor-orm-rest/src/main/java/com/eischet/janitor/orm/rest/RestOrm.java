@@ -3,12 +3,15 @@
 
 package com.eischet.janitor.orm.rest;
 
+import com.eischet.janitor.api.metadata.PropertyHandle;
 import com.eischet.janitor.api.types.dispatch.DispatchTable;
+import com.eischet.janitor.orm.JanitorOrm;
 import com.eischet.janitor.orm.entity.OrmEntity;
 import com.eischet.janitor.orm.dao.Uplink;
 import com.eischet.janitor.orm.meta.EntityDispatchTable;
 import com.eischet.janitor.orm.meta.OrmDispatchTable;
 import com.eischet.janitor.orm.meta.OrmPropertyHandle;
+import com.eischet.janitor.orm.sql.ColumnTypeHint;
 import org.jetbrains.annotations.NotNull;
 
 /** Fluent helpers for setting the {@link RestMetaData} of entities and properties. */
@@ -136,6 +139,15 @@ public class RestOrm {
     /** Keeps a property out of the API. */
     public static <T, V> OrmPropertyHandle<T, V> hidden(final @NotNull OrmPropertyHandle<T, V> handle) {
         return handle.setMetaData(RestMetaData.HIDDEN, Boolean.TRUE);
+    }
+
+    /**
+     * Offers a property of an entity that has no database column of its own, e.g. one that is computed from others. Clients can write it if it
+     * has a setter, but neither filter nor sort by it.
+     * @param type the type of the value, as if it were a column
+     */
+    public static <T, V> PropertyHandle<T, V> computed(final @NotNull PropertyHandle<T, V> handle, final @NotNull ColumnTypeHint type) {
+        return handle.setMetaData(JanitorOrm.MetaData.COLUMN_TYPE, type).setMetaData(RestMetaData.COMPUTED, Boolean.TRUE);
     }
 
     /** Forbids filtering by a property. */

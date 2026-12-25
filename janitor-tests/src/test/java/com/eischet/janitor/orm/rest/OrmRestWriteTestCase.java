@@ -23,6 +23,7 @@ import com.eischet.janitor.orm.filter.FilterOperator;
 import com.eischet.janitor.orm.meta.EntityDispatchTable;
 import com.eischet.janitor.orm.ref.ForeignKey;
 import com.eischet.janitor.orm.ref.ForeignKeyNull;
+import com.eischet.janitor.orm.sql.ColumnTypeHint;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,12 +54,20 @@ public class OrmRestWriteTestCase extends JanitorTest {
             DISPATCH.addLongColumn("id", "folder_id", Folder::getId, Folder::setId);
             DISPATCH.addStringColumn("key", "folder_key", Folder::getKey, Folder::setKey, 20);
             DISPATCH.addStringColumn("name", "folder_name", Folder::getName, Folder::setName, 50);
+            RestOrm.hidden(DISPATCH.addStringColumn("storedNote", "folder_note", Folder::getStoredNote, Folder::setStoredNote, 50));
+            RestOrm.computed(DISPATCH.addStringProperty("note", Folder::getNote, Folder::setNote), ColumnTypeHint.NVARCHAR);
             RestOrm.allow(RestOrm.expose(DISPATCH, "folders"), RestOperation.CREATE, RestOperation.UPDATE, RestOperation.DELETE);
         }
 
         private long id;
         private String key;
         private String name;
+        private String storedNote;
+
+        String getStoredNote() { return storedNote; }
+        void setStoredNote(final String storedNote) { this.storedNote = storedNote; }
+        String getNote() { return storedNote == null ? null : storedNote.replace("[img]", "<img>"); }
+        void setNote(final String note) { this.storedNote = note; }
 
         @Override public long getId() { return id; }
         @Override public void setId(final long id) { this.id = id; }
@@ -169,7 +178,7 @@ public class OrmRestWriteTestCase extends JanitorTest {
         manager.executeTransaction(conn -> {
             conn.update(UpdateStatement.of("create sequence seq_w_folder start with 1"));
             conn.update(UpdateStatement.of("create sequence seq_w_doc start with 1"));
-            conn.update(UpdateStatement.of("create table w_folder (folder_id bigint primary key, folder_key varchar(20) unique, folder_name varchar(50))"));
+            conn.update(UpdateStatement.of("create table w_folder (folder_id bigint primary key, folder_key varchar(20) unique, folder_name varchar(50), folder_note varchar(50))"));
             conn.update(UpdateStatement.of("""
                     create table w_doc (
                       doc_id bigint primary key, doc_key varchar(30), doc_title varchar(10), doc_rank integer, doc_due timestamp, doc_modified_by bigint, doc_secret varchar(40),
@@ -245,6 +254,20 @@ public class OrmRestWriteTestCase extends JanitorTest {
         assertFalse(body.contains("secret"), body);
         assertEquals(200, send("GET", "/docs/" + id, null).status(), "the entity is there");
         assertEquals("initial-secret", stored(id).getSecret(), "hidden properties are never touched by clients");
+    }
+
+    @Test
+    public void computedPropertiesAreReadAndWrittenLikeOthers() throws Exception {
+        final RestResponse created = send("POST", "/folders", "{\"key\":\"n\",\"name\":\"Notes\",\"note\":\"a[img]b\"}");
+        assertEquals(201, created.status(), created.body());
+        final long id = idOf(created);
+        final Folder stored = manager.callTransaction(conn -> collection.getFolderDao().findByIdIgnoringCache(conn, id));
+        assertEquals("a[img]b", stored.getStoredNote());
+        final String read = compact(send("GET", "/folders/" + id, null));
+        assertTrue(read.contains("\"note\":\"a<img>b\""), read);
+        assertFalse(read.contains("storedNote"), read);
+        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("filter", List.of("{\"field\":\"note\",\"operator\":\"eq\",\"value\":\"x\"}")), Map.of(), null, null)).status(), "no column to filter by");
+        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("sort", List.of("note")), Map.of(), null, null)).status(), "no column to sort by");
     }
 
     @Test
