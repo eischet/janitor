@@ -49,6 +49,17 @@ public interface JNumber extends JConstant, JsonExportablePrimitive, Comparable<
         if (janitorGetHostValue() instanceof Long left && o.janitorGetHostValue() instanceof Long right) {
             return Long.compare(left, right);
         }
-        return Double.compare(toDouble(), o.toDouble());
+        return compareDoubles(toDouble(), o.toDouble());
+    }
+
+    /**
+     * Compares floating point numbers like the language does: 0.0 and -0.0 are equal, NaN equals itself and is greater than all others.
+     * @param left a number
+     * @param right another number
+     * @return a negative number, 0 or a positive number if left is less than, equal to or greater than right
+     */
+    static int compareDoubles(final double left, final double right) {
+        // adding 0.0 turns -0.0 into 0.0 and changes nothing else
+        return Double.compare(left + 0.0, right + 0.0);
     }
 }

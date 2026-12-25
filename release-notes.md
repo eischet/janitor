@@ -44,6 +44,7 @@
   scripts can catch.
 - orm-rest: `RestOrm.computed(property, type)` offers a property without a database column in a REST API.
 - Changed: a date equals the datetime at its midnight: `@2024-03-05 == @2024-03-05-00:00` is true now, as `<=` and `>=` said.
+- Changed: `0.0 == -0.0` is true now, and neither is less than the other. NaN still equals itself and is greater than all numbers.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

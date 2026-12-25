@@ -1106,7 +1106,7 @@ public class Janitor {
             if (Objects.equals(leftValue.janitorGetHostValue(), rightValue.janitorGetHostValue())) {
                 return Janitor.TRUE;
             }
-            if ((leftValue instanceof JNumber leftNumber && rightValue instanceof JNumber rightNumber && 0 == compareNumbers(leftNumber, rightNumber))) {
+            if ((leftValue instanceof JNumber leftNumber && rightValue instanceof JNumber rightNumber && 0 == leftNumber.compareTo(rightNumber))) {
                 return Janitor.TRUE;
             }
             if (leftValue instanceof JDate date && rightValue instanceof JDateTime dateTime) {
@@ -1133,16 +1133,6 @@ public class Janitor {
             return Janitor.toBool(Objects.equals(leftValue.janitorToString().toLowerCase(Janitor.getLocale()), rightValue.janitorToString().toLowerCase(Janitor.getLocale())));
         }
 
-
-        private static int compareNumbers(final JNumber leftNumber, final JNumber rightNumber) {
-            // Same precision concern as JNumber.compareTo: two distinct large longs can round to
-            // the same double and wrongly compare as equal here, which would make areEquals()
-            // return TRUE for genuinely different values.
-            if (leftNumber.janitorGetHostValue() instanceof Long left && rightNumber.janitorGetHostValue() instanceof Long right) {
-                return Long.compare(left, right);
-            }
-            return Double.compare(leftNumber.toDouble(), rightNumber.toDouble());
-        }
 
         /**
          * Check two objects for equality.

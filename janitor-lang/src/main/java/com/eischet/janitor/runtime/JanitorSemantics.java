@@ -49,9 +49,9 @@ public class JanitorSemantics {
                 }),
                 new JanitorComparison<>(JDateTime.class, JDate.class, (left, right) -> ComparisonResult.adaptJava(Long.compare(left.getInternalRepresentation(), right.getInternalRepresentation()))),
                 new JanitorComparison<>(JDate.class, JDateTime.class, (left, right) -> ComparisonResult.adaptJava(Long.compare(left.getInternalRepresentation(), right.getInternalRepresentation()))),
-                new JanitorComparison<>(JInt.class, JFloat.class, (left, right) -> ComparisonResult.adaptJava(Double.compare(left.getAsDouble(), right.getValue()))),
-                new JanitorComparison<>(JFloat.class, JFloat.class, (left, right) -> ComparisonResult.adaptJava(Double.compare(left.getValue(), right.getValue()))),
-                new JanitorComparison<>(JFloat.class, JInt.class, (left, right) -> ComparisonResult.adaptJava(Double.compare(left.getValue(), right.getAsDouble())))
+                new JanitorComparison<>(JInt.class, JFloat.class, (left, right) -> ComparisonResult.adaptJava(JNumber.compareDoubles(left.getAsDouble(), right.getValue()))),
+                new JanitorComparison<>(JFloat.class, JFloat.class, (left, right) -> ComparisonResult.adaptJava(JNumber.compareDoubles(left.getValue(), right.getValue()))),
+                new JanitorComparison<>(JFloat.class, JInt.class, (left, right) -> ComparisonResult.adaptJava(JNumber.compareDoubles(left.getValue(), right.getAsDouble())))
 
         );
     }
