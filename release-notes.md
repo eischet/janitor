@@ -82,6 +82,7 @@
 - Fixed: `datetime.formatAtTimezone(zone)` without a pattern uses the host's default format instead of failing.
 - Fixed: source code that is nested too deeply, e.g. in 5000 parentheses, is a `JanitorCompilerException` instead of a
   `StackOverflowError`.
+- Reference: the embedding example in `hosting.md` calls `Janitor.setUserProvider`, without which most scripts fail.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

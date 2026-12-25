@@ -18,6 +18,7 @@ JanitorDefaultEnvironment env = new JanitorDefaultEnvironment(new JanitorFormatt
         log.warn(message);
     }
 };
+Janitor.setUserProvider(() -> env);  // once per application, before the first script runs
 BaseRuntime runtime = new BaseRuntime(env) {
     @Override
     public JanitorObject print(JanitorScriptProcess process, JCallArgs args) {
@@ -33,6 +34,9 @@ BaseRuntime runtime = new BaseRuntime(env) {
 RunnableScript script = runtime.compile("discount-rule", source);  // throws JanitorCompilerException
 JanitorObject result = script.run(runtime, process -> process.bind("order", orderObject));
 ```
+
+`Janitor.setUserProvider` tells Janitor which environment creates its values, such as strings and lists; without it, most
+scripts fail with "No JanitorEnvironmentProvider was found". Libraries leave this call to the application.
 
 A compiled script belongs to the environment, not to the runtime it was compiled with: every run names the runtime, and a
 host can keep compiled scripts as long as it likes, e.g. in a cache, and run them with a different runtime each time, such
