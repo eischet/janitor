@@ -49,7 +49,6 @@ public class VariableScope implements Scope, JanitorScopeAware {
     private final @Nullable Location location;
     private final @Nullable Scope moduleScope;
     private final JanitorEnvironment env;
-    private final boolean local;
     private @Nullable Location ip;
     private @Nullable Scope closureScope;
     private boolean sealed = false;
@@ -57,12 +56,11 @@ public class VariableScope implements Scope, JanitorScopeAware {
     private volatile boolean holdsScopeAware = false;
     private volatile @Nullable Map<String, NameDoc> nameDocs;
 
-    private VariableScope(final JanitorEnvironment env, final @Nullable Location location, final @Nullable Scope parent, final @Nullable Scope moduleScope, final boolean threadEnabled, final boolean local) {
+    private VariableScope(final JanitorEnvironment env, final @Nullable Location location, final @Nullable Scope parent, final @Nullable Scope moduleScope, final boolean threadEnabled) {
         this.env = env;
         this.location = location;
         this.parent = parent;
         this.moduleScope = moduleScope;
-        this.local = local;
         this._variables = threadEnabled ? new ConcurrentHashMap<>(4) : new HashMap<>(4);
         // Initially, we always used HashMap. 2025-11-05, I became aware of a potential issue where an app keeps updating the builtin scope in a background thread,
         // *while scripts might be running*, which would lead to a potential ConcurrentModificationException. Now, I'm not sure if it's a good idea to use ConcurrentHashMap
@@ -78,7 +76,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      * @return the global scope
      */
     public static VariableScope createGlobalScope(final JanitorEnvironment env, final ScriptSource module) {
-        return new VariableScope(env, Location.startOf(module), env.getBuiltinScope(), null, true, false);
+        return new VariableScope(env, Location.startOf(module), env.getBuiltinScope(), null, true);
     }
 
     /**
@@ -90,7 +88,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      * @return the global scope
      */
     public static VariableScope createGlobalScope(final JanitorEnvironment env, final ScriptSource module, final Scope parent) {
-        return new VariableScope(env, Location.startOf(module), parent, null, true, false);
+        return new VariableScope(env, Location.startOf(module), parent, null, true);
     }
 
     /**
@@ -101,7 +99,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      * @return the builtin scope
      */
     public static VariableScope createBuiltinScope(final JanitorEnvironment env, final Location location) {
-        return new VariableScope(env, location, null, null, true, false);
+        return new VariableScope(env, location, null, null, true);
     }
 
     /**
@@ -112,7 +110,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      * @return the main scope
      */
     public static VariableScope createMainScope(final JanitorEnvironment env, final @Nullable Scope parent) {
-        return new VariableScope(env, null, parent, null, true, false);
+        return new VariableScope(env, null, parent, null, true);
     }
 
     /**
@@ -124,7 +122,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      */
     public static VariableScope createFreshModuleScope(final Scope moduleScope, final VariableScope currentScope) {
         final Location location = moduleScope instanceof VariableScope variables ? variables.getLocation() : null;
-        return new VariableScope(currentScope.env, location, currentScope, moduleScope, true, true);
+        return new VariableScope(currentScope.env, location, currentScope, moduleScope, true);
     }
 
     /**
@@ -135,7 +133,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
      * @return the fresh block scope
      */
     public static VariableScope createFreshBlockScope(final Location location, final VariableScope currentScope) {
-        return new VariableScope(currentScope.env, location, currentScope, null, false, true);
+        return new VariableScope(currentScope.env, location, currentScope, null, false);
     }
 
     /**
@@ -189,13 +187,6 @@ public class VariableScope implements Scope, JanitorScopeAware {
      */
     public @Nullable Scope getEnclosingScope() {
         return closureScope != null ? closureScope : parent;
-    }
-
-    /**
-     * @return true for the scope of a block or function call, false for one that holds the globals of a script or module
-     */
-    public boolean isLocal() {
-        return local;
     }
 
     /**

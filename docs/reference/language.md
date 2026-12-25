@@ -1215,8 +1215,8 @@ syntax error.
 ### Closures
 
 Functions and lambdas can use the variables of the scope in which they were defined, also after that scope has ended.
-They see the variable itself, not a copy of its value at the time of definition. They do not see the local variables of the
-code that calls them. Functions of a module can also read the global variables of the script that uses the module.
+They see the variable itself, not a copy of its value at the time of definition. They do not see the variables
+of the code that calls them, and functions of a module do not see those of the script that uses the module.
 
 ```janitor
 function makeCounter() {

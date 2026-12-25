@@ -13,17 +13,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** A function does not see the local variables of the code that calls it; the globals of the running script stay visible to modules. */
+/** A function sees the variables around its definition, but none of the code that calls it; a module sees none of the script that uses it. */
 public class CallerVariablesReadTestCase extends JanitorTest {
 
     private static final String MODULE = """
+            own = 1;
+            function known() { return [own, builtIn]; }
             function show() { return shared; }
+            function count() { shared += 1; }
+            function host() { return fromHost; }
             function template() { return '<%= shared %>'.expand({a: 1}); }
             function call(f) { hidden = 7; return f(); }
             """;
 
     private static String run(final @Language("Janitor") String script) throws Exception {
-        final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("tools", MODULE, null)));
+        final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(env -> {
+            env.addModule(new ScriptModule("tools", MODULE, null));
+            env.getBuiltinScope().bind("builtIn", "everywhere");
+        });
         return runtime.compile("test", script).run(runtime, process -> process.bind("fromHost", "host")).janitorToString();
     }
 
@@ -72,12 +79,23 @@ public class CallerVariablesReadTestCase extends JanitorTest {
     }
 
     @Test
-    void modulesSeeTheGlobalsOfTheScript() throws Exception {
-        assertEquals("5", run("import tools; shared = 5; return tools.show();"));
-        assertEquals("5", run("import tools; shared = 5; function g() { return tools.template(); } return g();"));
-        assertEquals("host", run("import tools; shared = fromHost; return tools.call(() -> tools.show());"));
-        assertEquals("6", run("import tools; shared = 5; return '<% shared = 6; %><%= tools.show() %>'.expand({a: 1});"));
-        assertEquals("9", run("import tools; return '<%= tools.show() %>'.expand({shared: 9});"));
+    void globalsOfTheScriptThatUsesAModule() {
+        assertUnknownName("import tools; shared = 5; return tools.show();");
+        assertUnknownName("import tools; shared = 5; return tools.template();");
+        assertUnknownName("import tools; shared = 5; return tools.call(() -> tools.show());");
+        assertUnknownName("import tools; shared = 5; tools.count(); return shared;");
+        assertUnknownName("import tools; return '<%= tools.show() %>'.expand({shared: 9});");
+    }
+
+    @Test
+    void globalsThatTheHostBindsForTheScript() throws Exception {
+        assertUnknownName("import tools; return tools.host();");
+        assertEquals("host", run("import tools; return tools.call(() -> fromHost);"));
+    }
+
+    @Test
+    void builtInNamesAndThoseOfTheModule() throws Exception {
+        assertEquals("[1, everywhere]", run("import tools; own = 2; return tools.known();"));
     }
 
     @Test

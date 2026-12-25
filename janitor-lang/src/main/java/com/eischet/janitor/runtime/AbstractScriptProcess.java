@@ -169,22 +169,13 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     /**
-     * Looks up a name for reading: first in the scopes around the running code, from the innermost block outwards, then
-     * among the globals of the running script. The latter is for functions of modules, which find what the script or its
-     * host defined there. The local variables of whoever called the running function are never found.
+     * Looks up a name for reading: first in the scopes around the running code, from the innermost block outwards. The
+     * variables of whoever called the running function are never found, nor are those of a script that uses a module by the
+     * functions of that module.
      */
     @Override
     public JanitorObject lookup(final String text) {
         for (Scope at = currentScope; at != null; at = enclosing(at)) {
-            final JanitorObject value = at.get(this, text);
-            if (value != null) {
-                return value;
-            }
-        }
-        for (Scope at = currentScope; at != null; at = at.getParent()) {
-            if (at instanceof VariableScope variables && variables.isLocal()) {
-                continue;
-            }
             final JanitorObject value = at.get(this, text);
             if (value != null) {
                 return value;
