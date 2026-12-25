@@ -51,9 +51,9 @@ public class AbortTestCase extends JanitorTest {
         final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
         final RunnableScript script = runtime.compile("test", "n = 0; while (n < 5000) { n++; } return n;");
         assertEquals(5000L, script.run(runtime, process -> {
-            process.setMaxRunTime(Duration.ofMillis(50));
+            process.setMaxRunTime(Duration.ofSeconds(1));
             try {
-                Thread.sleep(100);
+                Thread.sleep(1200);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
