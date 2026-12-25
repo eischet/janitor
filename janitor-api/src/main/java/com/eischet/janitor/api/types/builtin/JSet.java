@@ -7,6 +7,11 @@ import com.eischet.janitor.api.types.dispatch.Dispatcher;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.JIterable;
 import com.eischet.janitor.api.types.JanitorObject;
+import com.eischet.janitor.toolbox.json.api.JsonException;
+import com.eischet.janitor.toolbox.json.api.JsonExportable;
+import com.eischet.janitor.toolbox.json.api.JsonExportableList;
+import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
+import com.eischet.janitor.toolbox.json.api.JsonWriter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
@@ -19,7 +24,7 @@ import java.util.StringJoiner;
  * This is one of the built-in types that Janitor provides automatically.
  * There's currently no syntax to define a set directly, though.
  */
-public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterable {
+public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterable, JsonExportableList {
 
     private JSet(final Dispatcher<JanitorWrapper<Set<JanitorObject>>> dispatcher, final Set<JanitorObject> set) {
         super(dispatcher, set);
@@ -86,6 +91,27 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
      */
     public boolean contains(JanitorObject value) {
         return wrapped.contains(value);
+    }
+
+    @Override
+    public boolean isDefaultOrEmpty() {
+        return wrapped.isEmpty();
+    }
+
+    /** Writes the elements as a JSON array, in no particular order. */
+    @Override
+    public void writeJson(final JsonOutputStream producer) throws JsonException {
+        producer.beginArray();
+        for (final JanitorObject element : wrapped) {
+            if (element instanceof JsonExportable exportable) {
+                exportable.writeJson(producer);
+            } else if (element instanceof JsonWriter writer) {
+                writer.writeJson(producer);
+            } else {
+                throw new JsonException("cannot write " + element + " as json because it does not implement JsonExportable or JsonWriter");
+            }
+        }
+        producer.endArray();
     }
 
     @Override

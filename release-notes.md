@@ -62,6 +62,7 @@
   an error. This also applies to hosts that use `TemplateParser.plainRenderer`. Templates that doubled their backslashes to
   work around this, or that come from a file or database and use `\n` for a line break, have to be changed. Escape sequences
   in the code of a template (`<%= ... %>`) work as before.
+- Fixed: `toJson()` writes sets inside of lists and maps as arrays; it failed.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
