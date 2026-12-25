@@ -155,6 +155,15 @@ public class JDateTime extends JanitorComposed<JDateTime> implements JConstant {
     }
 
     /**
+     * Checks if this is midnight at the start of a day. A date counts as that when it is compared to a datetime.
+     * @param date the day
+     * @return true if this is 00:00:00 on that day
+     */
+    public boolean isStartOf(final @NotNull JDate date) {
+        return dateTime == date.getInternalRepresentation();
+    }
+
+    /**
      * Get the date part of the date and time.
      * @return the date
      */

@@ -43,6 +43,7 @@
   themselves in a roundabout way, comparing them, converting them to text or JSON and using them as a key is an error that
   scripts can catch.
 - orm-rest: `RestOrm.computed(property, type)` offers a property without a database column in a REST API.
+- Changed: a date equals the datetime at its midnight: `@2024-03-05 == @2024-03-05-00:00` is true now, as `<=` and `>=` said.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
