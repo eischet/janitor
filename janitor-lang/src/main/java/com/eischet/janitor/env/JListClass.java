@@ -13,6 +13,7 @@ import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.builtin.*;
 import com.eischet.janitor.compiler.JanitorAntlrCompiler;
+import com.eischet.janitor.runtime.JanitorSemantics;
 import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.api.types.functions.JCallable;
 import com.eischet.janitor.api.types.*;
@@ -317,8 +318,30 @@ public class JListClass {
      */
     public static JNull __sort(final JList self, final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
         arguments.require(0);
-        self.replaceAllElements(self.stream().sorted().toList());
+        final List<JanitorObject> sorted = new ArrayList<>(self.janitorGetHostValue());
+        try {
+            sorted.sort((left, right) -> {
+                try {
+                    return JanitorSemantics.compareForSorting(process, left, right);
+                } catch (JanitorRuntimeException e) {
+                    throw new NotComparable(e);
+                }
+            });
+        } catch (NotComparable e) {
+            throw e.error;
+        }
+        self.replaceAllElements(sorted);
         return JNull.NULL;
+    }
+
+    /** Carries the error of a comparison out of the Java method that sorts. */
+    private static class NotComparable extends RuntimeException {
+        private final transient JanitorRuntimeException error;
+
+        private NotComparable(final JanitorRuntimeException error) {
+            super(null, error, false, false);
+            this.error = error;
+        }
     }
 
     /**
@@ -510,7 +533,7 @@ public class JListClass {
                 .setMetaData(Janitor.MetaData.HELP, "get(index): Same as list[index]; get(from, to) and get(from, to, step) return a read-only slice like list[from:to:step].");
         listDispatcher.addMethod(JanitorAntlrCompiler.INDEXED_GET_METHOD, JListClass::__getSliced);
         listDispatcher.addMethod("sort", JListClass::__sort)
-                .setMetaData(Janitor.MetaData.HELP, "sort(): Sorts the list in place, in natural order, and returns null; the elements must be comparable with each other.");
+                .setMetaData(Janitor.MetaData.HELP, "sort(): Sorts the list in place, in the order of the operator <, and returns null; elements that < cannot compare are an error.");
         listDispatcher.addMethod("remove", JListClass::__remove)
                 .setMetaData(Janitor.MetaData.HELP, "remove(x): Removes every element that is equal to x; returns null.");
         listDispatcher.addMethod("removeAll", JListClass::__removeAll)

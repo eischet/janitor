@@ -326,7 +326,7 @@ loop, and the slice `list[::-1]`.
 | `remove(x)` | method | Removes every element that is equal to x; returns null. |
 | `removeAll(other)` | method | Removes every element that is equal to an element of the other list; returns null. |
 | `size()` | method | Returns the number of elements. |
-| `sort()` | method | Sorts the list in place, in natural order, and returns null; the elements must be comparable with each other. |
+| `sort()` | method | Sorts the list in place, in the order of the operator <, and returns null; elements that < cannot compare are an error. |
 | `toJson()` | method | Returns the list as a JSON string. |
 | `toList()` | method | Returns a shallow copy of this list. |
 | `toSet()` | method | Returns a new set with the elements of this list. |

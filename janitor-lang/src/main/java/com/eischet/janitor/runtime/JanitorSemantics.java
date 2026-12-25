@@ -564,6 +564,33 @@ public class JanitorSemantics {
     }
 
     /**
+     * Compare two objects for sorting: in the same order as the operators, or, for host objects that the operators do not know, in
+     * their natural order.
+     *
+     * @param process    the running script process
+     * @param leftValue  the left object
+     * @param rightValue the right object
+     * @return a negative number, zero or a positive number, as in {@link java.util.Comparator}
+     * @throws JanitorRuntimeException if the objects cannot be compared
+     */
+    @SuppressWarnings("unchecked")
+    public static int compareForSorting(final JanitorScriptProcess process, final JanitorObject leftValue, final JanitorObject rightValue) throws JanitorRuntimeException {
+        final ComparisonResult result = bestEffortComparison(leftValue, rightValue);
+        if (result != null) {
+            return result.compareTo(ComparisonResult.EQUALS);
+        }
+        // booleans have a natural order in Java, but only by accident
+        if (leftValue instanceof Comparable<?> comparable && !(leftValue instanceof JBool)) {
+            try {
+                return ((Comparable<Object>) comparable).compareTo(rightValue);
+            } catch (ClassCastException ignored) {
+                // values of different kinds
+            }
+        }
+        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+    }
+
+    /**
      * Compare two objects, trying to make them compatible when needed.
      *
      * @param leftX  left object

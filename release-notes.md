@@ -34,6 +34,8 @@
   second to last element silently skipped the last one. `remove(x)` without a match is not a change.
 - Fixed: lists inside of lists, maps and sets are equal if their contents are equal: `[[1]] == [[1]]` was false, `count`,
   `toSet` and map keys treated equal lists as different. In Java, `JList` has `equals` and `hashCode` now.
+- Fixed: `list.sort()` orders values like the operator `<`. It can sort dates and datetimes now; booleans, which it left in a
+  wrong order, are an error.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
