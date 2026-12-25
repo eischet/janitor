@@ -443,6 +443,8 @@ public class PausedScript {
             }
         } catch (CompilerError e) {
             throw new JanitorCompilerException(e);
+        } catch (StackOverflowError e) {
+            throw JanitorScript.tooDeeplyNested(e);
         }
         throw new JanitorCompilerException("not an expression: " + text);
     }

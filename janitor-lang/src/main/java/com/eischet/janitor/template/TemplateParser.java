@@ -165,7 +165,15 @@ public class TemplateParser {
             throw new JanitorArgumentException(process, "invalid template");
         }
         @Language("Janitor") final String scriptSource = parser.toScript(TemplateParser::plainRenderer);
-        final TemplateCode code = new TemplateCode(environment, new JanitorScript(environment, TEMPLATE, scriptSource));
+        final TemplateCode code;
+        try {
+            code = new TemplateCode(environment, new JanitorScript(environment, TEMPLATE, scriptSource));
+        } catch (JanitorCompilerException e) {
+            if (e.getCause() instanceof StackOverflowError overflow) {
+                throw overflow; // usually an endless recursion that happened to end here, which scripts must not be able to catch
+            }
+            throw e;
+        }
         templateString.setCompiledTemplate(code);
         return code;
     }

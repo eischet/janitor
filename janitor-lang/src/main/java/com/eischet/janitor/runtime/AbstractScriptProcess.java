@@ -273,12 +273,16 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
      * @return the error to throw
      */
     public static @NotNull JanitorStackOverflowException stackOverflow(final @NotNull JanitorScriptProcess process, final @NotNull Scope scope, final @NotNull StackOverflowError cause) {
-        requireStack(500, 0, 0, 0, 0);
+        requireStack();
         Traversal.reset();
         if (process instanceof AbstractScriptProcess running && scope instanceof VariableScope variables) {
             running.currentScope = variables;
         }
         return new JanitorStackOverflowException(process, cause);
+    }
+
+    static void requireStack() {
+        requireStack(500, 0, 0, 0, 0);
     }
 
     // Overflows again if there is little room left. Creating the error in too little room is not safe: java.util.regex, for example,

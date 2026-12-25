@@ -115,11 +115,17 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
 
         final JanitorANTLRErrorListener recorder = new JanitorANTLRErrorListener(source);
 
-        JanitorParser.ScriptContext script;
+        JanitorParser.ScriptContext script = null;
         try {
             script = parseScript(source, recorder);
         } catch (CompilerError e) {
             throw new JanitorCompilerException(e);
+        } catch (JanitorCompilerException e) {
+            if (!checking || !isTooDeeplyNested(e)) {
+                throw e;
+            }
+            this.compilerException = e;
+            diagnostics.add(ScriptDiagnostic.error(e.getMessage()));
         }
         issues = recorder.getIssues();
         diagnostics.addAll(recorder.getDiagnostics());
@@ -137,8 +143,12 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
         }
 
         if (!checking) {
-            scriptObject = JanitorCompiler.build(environment, module, script, source, verbose);
-        } else if (issues.isEmpty()) {
+            try {
+                scriptObject = JanitorCompiler.build(environment, module, script, source, verbose);
+            } catch (StackOverflowError e) {
+                throw tooDeeplyNested(e);
+            }
+        } else if (issues.isEmpty() && script != null) {
             // after syntax errors, the compiler only trips over what the parser made of them (and logs warnings about it),
             // so a check stops at the syntax errors; editors check on every key stroke
             Script myScript = null;
@@ -150,6 +160,9 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
                 if (diagnostics.isEmpty()) {
                     diagnostics.add(diagnosticOf(compilerException));
                 }
+            } catch (StackOverflowError e) {
+                this.compilerException = tooDeeplyNested(e);
+                diagnostics.add(ScriptDiagnostic.error(compilerException.getMessage()));
             }
             scriptObject = myScript;
         } else {
@@ -248,7 +261,19 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
             return parser.script();
         } catch (RuntimeException e) {
             throw new JanitorCompilerException(e);
+        } catch (StackOverflowError e) {
+            throw tooDeeplyNested(e);
         }
+    }
+
+    // Overflows again if there is little room left: then it is not the source that is nested too deeply, but the calls that led here.
+    static @NotNull JanitorCompilerException tooDeeplyNested(final @NotNull StackOverflowError cause) {
+        AbstractScriptProcess.requireStack();
+        return new JanitorCompilerException("the source code is nested too deeply", cause);
+    }
+
+    private static boolean isTooDeeplyNested(final @NotNull JanitorCompilerException e) {
+        return e.getCause() instanceof StackOverflowError;
     }
 
 
