@@ -18,6 +18,8 @@
 - Fixed: a function or lambda reads the variables around its definition, no matter where it is called from. Variables of
   the same name from the script's top level or from calling functions came first in many cases, or a variable was not
   found at all.
+- Fixed: assignments in a function or lambda to a variable around its definition were lost if it was defined inside a block
+  (`if`, loop, `try`) or in another lambda.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

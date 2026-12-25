@@ -37,8 +37,6 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     private final JanitorRuntime runtime;
     private final VariableScope mainScope;
     private final List<Scope> closureScopes = new LinkedList<>();
-    // the scopes that the running functions were entered with, one for each closure scope
-    private final List<Scope> functionScopes = new ArrayList<>();
     private final @NotNull String processName;
     private final MetaDataMap metaData = new MetaDataMap();
     private VariableScope currentScope;
@@ -162,13 +160,11 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     public void pushClosureScope(final Scope closureScope) {
         closureScopes.add(closureScope);
         currentScope.setClosureScope(closureScope);
-        functionScopes.add(currentScope);
     }
 
     @Override
     public void popClosureScope(final Scope closureScope) {
         final Scope poppedScope = closureScopes.remove(closureScopes.size()-1);
-        functionScopes.removeLast();
         if (poppedScope != closureScope) {
             trace(() -> String.format("popClosureScope: poppedScope = %s, but expected %s", poppedScope, closureScope));
         }
@@ -183,7 +179,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
                 return value;
             }
         }
-        return find(getCurrentScope(), text, closureScopes, functionScopes.isEmpty() ? null : functionScopes.getLast());
+        return find(getCurrentScope(), text, closureScopes);
     }
 
     // The built-in scope and those of host objects come last, because the script and its callers can shadow their names.
@@ -192,17 +188,16 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     /**
-     * Looks up a name for reading that the code around the running function does not define: in the scopes of the running function, from the innermost block outwards, then in the
+     * Looks up a name for reading that the code around the running function does not define: in the scope, then in the
      * closure scopes of the running functions, then in the scope of the module whose function runs here, then the same
      * way in the parent scopes.
      *
      * @param scope         the scope to start in
      * @param name          the name
      * @param closures      the closure scopes to consult, or null
-     * @param functionScope the outermost scope that belongs to the running function; the closure scopes come after it
      * @return the value, or null if no scope defines the name
      */
-    private @Nullable JanitorObject find(final @NotNull Scope scope, final @NotNull String name, final @Nullable List<Scope> closures, final @Nullable Scope functionScope) {
+    private @Nullable JanitorObject find(final @NotNull Scope scope, final @NotNull String name, final @Nullable List<Scope> closures) {
         Scope at = scope;
         boolean closuresChecked = closures == null || closures.isEmpty();
         while (at != null) {
@@ -211,7 +206,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
                 return own;
             }
             // the closure scopes are the same on every level, so one look is enough
-            if (!closuresChecked && at == functionScope) {
+            if (!closuresChecked) {
                 closuresChecked = true;
                 for (final Scope closureScope : closures) {
                     final JanitorObject closureVar = closureScope.get(this, name);
@@ -221,7 +216,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
                 }
             }
             if (at instanceof VariableScope variables && variables.getModuleScope() != null) {
-                final JanitorObject inModule = find(variables.getModuleScope(), name, null, null);
+                final JanitorObject inModule = find(variables.getModuleScope(), name, null);
                 if (inModule != null) {
                     return inModule;
                 }
@@ -288,22 +283,20 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     /**
-     * Looks up a name for an assignment: in the scopes of the running function, from the innermost block outwards, then in
+     * Looks up a name for an assignment: in the scopes around the running code, from the innermost block outwards, then in
      * the closure scopes of the running functions, then in the parent scopes; unlike {@link #lookup}, this does not
      * consult the scope of a module whose function runs here.
      */
     @Override
     public @Nullable ScopedVariable lookupScopedVar(final String id) {
         Scope scope = getCurrentScope();
-        // Does the variable belong to the running function, or to a block in it? Then we can make short work of this:
-        final Scope functionScope = functionScopes.isEmpty() ? scope : functionScopes.getLast();
-        JanitorObject variable = scope.get(this, id);
-        while (variable == null && scope != functionScope && scope.getParent() != null) {
-            scope = scope.getParent();
-            variable = scope.get(this, id);
-        }
-        if (variable != null) {
-            return new ScopedVariable(scope, variable);
+        JanitorObject variable = null;
+        // Is the variable defined around the code that is running? Then this is the one that the script's author means:
+        for (Scope at = scope; isPlainScope(at); at = ((VariableScope) at).getEnclosingScope()) {
+            variable = at.get(this, id);
+            if (variable != null) {
+                return new ScopedVariable(at, variable);
+            }
         }
         // before checking parent scopes, let's have a look at possible closure scopes we need to apply...
         // this fixes the issues in DispatchTests.java, where it was not possible to access variables from enclosing scopes
@@ -314,7 +307,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
             if (variable != null) {
                 return new ScopedVariable(currentClosureScope, variable);
             }
-            while (currentClosureScope != null && (variable = find(currentClosureScope, id, closureScopes, currentClosureScope)) == null) {
+            while (currentClosureScope != null && (variable = find(currentClosureScope, id, closureScopes)) == null) {
                 currentClosureScope = currentClosureScope.getParent();
             }
             if (variable != null) {
