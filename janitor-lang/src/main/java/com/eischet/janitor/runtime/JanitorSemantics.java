@@ -525,6 +525,8 @@ public class JanitorSemantics {
     public static @NotNull JanitorObject increment(JanitorScriptProcess process, final JanitorObject currentValue) throws JanitorRuntimeException {
         if (currentValue instanceof JInt currentInteger) {
             return Janitor.integer(currentInteger.getValue() + 1);
+        } else if (currentValue instanceof JFloat currentFloat) {
+            return Janitor.floatingPoint(currentFloat.getValue() + 1);
         } else {
             throw new JanitorNotImplementedException(process, "we can only increment numbers at the moment");
         }
@@ -541,6 +543,8 @@ public class JanitorSemantics {
     public static @NotNull JanitorObject decrement(JanitorScriptProcess process, final JanitorObject currentValue) throws JanitorRuntimeException {
         if (currentValue instanceof JInt currentInteger) {
             return Janitor.integer(currentInteger.getValue() - 1);
+        } else if (currentValue instanceof JFloat currentFloat) {
+            return Janitor.floatingPoint(currentFloat.getValue() - 1);
         } else {
             throw new JanitorNotImplementedException(process, "we can only decrement numbers at the moment");
         }

@@ -72,6 +72,7 @@
   setter fails, instead of a `JanitorNameException` for everything. That is still the error for names that cannot be assigned
   to. For Java code: `JMap.applyTo` and
   `JCallArgs.applyOptionalMap` declare `JanitorRuntimeException` now.
+- Changed: `++` and `--` also count floats: `x = 1.5; x++` was an error, `x += 1` was not.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
