@@ -56,11 +56,26 @@ public class ScriptModule extends JanitorModuleRegistration {
                                                  @Nullable Consumer<JanitorScriptProcess> bindings) throws JanitorRuntimeException {
         try {
             @NotNull RunnableScript compiled = process.getRuntime().compile(qualifiedName, source);
-            @NotNull ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), bindings == null ? g -> {} : bindings);
+            @NotNull ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), setup(process, bindings));
             return new ModuleFromScope(result.getScope(), compiled.getDocumentation());
         } catch (JanitorCompilerException e) {
             throw new JanitorScriptModuleException(process, e);
         }
+    }
+
+    /**
+     * Prepares the process that runs the top level of a module: the limits of the importing run apply to it.
+     * @param importing the process that imports the module
+     * @param bindings the host's own setup of the module, or null
+     * @return the callback for the run method
+     */
+    static @NotNull Consumer<JanitorScriptProcess> setup(final @NotNull JanitorScriptProcess importing, final @Nullable Consumer<JanitorScriptProcess> bindings) {
+        return module -> {
+            module.inheritLimits(importing);
+            if (bindings != null) {
+                bindings.accept(module);
+            }
+        };
     }
 
     /**

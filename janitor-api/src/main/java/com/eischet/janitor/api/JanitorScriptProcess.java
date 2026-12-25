@@ -364,6 +364,16 @@ public interface JanitorScriptProcess {
     void setCancellation(final @NotNull AtomicBoolean token);
 
     /**
+     * Makes this process part of another one's run: its instructions, its run time and a cancellation count for the parent, too, and
+     * whichever of the parent's limits is reached ends both. The environment's default limits do not apply to this process anymore,
+     * because the parent has them, or has its own instead; limits that are set after this call apply in addition. Call this in
+     * the setup callback of a script that runs on behalf of another one, on the same thread, e.g. of a module that is imported.
+     * @param parent the process that waits for this one
+     */
+    default void inheritLimits(final @NotNull JanitorScriptProcess parent) {
+    }
+
+    /**
      * Cancels the script by setting its cancellation token; may be called from any thread.
      * The script notices this within a few instructions and ends with a {@code JanitorCancelledException}.
      */

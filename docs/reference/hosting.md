@@ -246,6 +246,10 @@ The instruction limit is checked on every instruction, the run time and the toke
 reading the clock costs more. A built-in or host method that runs for a long time is not interrupted; it can call
 `process.checkAbort()` in between to end early.
 
+The limits of a run also hold for the code that a module runs when the script imports it: its instructions and its run time count
+for the importing run. This applies to modules made with the `ScriptModule` classes. A host that runs a script on behalf of
+another one, e.g. in a module resolver of its own, calls `process.inheritLimits(parent)` in the setup callback for the same effect.
+
 A script cannot escape these limits: `catch` does not see the error, and every further instruction, also in a `finally`
 block, fails again. All three errors extend `JanitorAbortException`, so a host can catch them together. So does
 `JanitorStackOverflowException`, which ends a script that nests its function calls more deeply than the Java stack of its

@@ -53,6 +53,8 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     // for the debugger: the process that this one was started from, and the thread that runs the script
     private @Nullable RunningScriptProcess debugParent = null;
     private @Nullable Thread runThread = null;
+    // the process whose limits also apply to this one
+    private @Nullable RunningScriptProcess limitedBy = null;
 
     /**
      * @param runtime     the runtime
@@ -71,31 +73,45 @@ public class RunningScriptProcess extends AbstractScriptProcess {
 
     @Override
     public void countInstruction() throws JanitorRuntimeException {
+        countInstruction(this);
+    }
+
+    // running: the process that executes the instruction, for the error message
+    private void countInstruction(final @NotNull RunningScriptProcess running) throws JanitorRuntimeException {
         ++instructionCounter;
         if (maxInstructionCount > 0 && instructionCounter > maxInstructionCount) {
-            throw new JanitorInstructionLimitExceededException(this, maxInstructionCount);
+            throw new JanitorInstructionLimitExceededException(running, maxInstructionCount);
         }
         if (aborting || (instructionCounter & ABORT_CHECK_MASK) == 0) {
-            checkAbort();
+            checkOwnAbort(running);
+        }
+        if (limitedBy != null) {
+            limitedBy.countInstruction(running);
         }
     }
 
     @Override
     public void checkAbort() throws JanitorRuntimeException {
+        for (RunningScriptProcess process = this; process != null; process = process.limitedBy) {
+            process.checkOwnAbort(this);
+        }
+    }
+
+    private void checkOwnAbort(final @NotNull RunningScriptProcess running) throws JanitorRuntimeException {
         if (evaluationCancellation != null) {
             if (evaluationCancellation.get() || terminated || cancellation.get()) {
-                throw new JanitorCancelledException(this);
+                throw new JanitorCancelledException(running);
             }
             return;
         }
         if (terminated || cancellation.get()) {
             aborting = true;
-            throw new JanitorCancelledException(this);
+            throw new JanitorCancelledException(running);
         }
         // compare by difference, as the nanoTime() docs recommend, which also works when the values overflow
         if (deadlineLimit != null && System.nanoTime() - deadline >= 0) {
             aborting = true;
-            throw new JanitorTimeLimitExceededException(this, deadlineLimit);
+            throw new JanitorTimeLimitExceededException(running, deadlineLimit);
         }
     }
 
@@ -106,6 +122,12 @@ public class RunningScriptProcess extends AbstractScriptProcess {
 
     @Override
     public @Nullable Duration getRemainingRunTime() {
+        final Duration own = getOwnRemainingRunTime();
+        final Duration inherited = limitedBy == null ? null : limitedBy.getRemainingRunTime();
+        return own == null || inherited != null && inherited.compareTo(own) < 0 ? inherited : own;
+    }
+
+    private @Nullable Duration getOwnRemainingRunTime() {
         if (deadlineLimit == null || evaluationCancellation != null) {
             return null;
         }
@@ -138,6 +160,15 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     @Override
     public void cancel() {
         cancellation.set(true);
+    }
+
+    @Override
+    public void inheritLimits(final @NotNull JanitorScriptProcess parent) {
+        if (parent instanceof RunningScriptProcess running) {
+            limitedBy = running;
+            maxInstructionCount = 0;
+            maxRunTime = null;
+        }
     }
 
     @Override

@@ -62,8 +62,7 @@ public class ScriptModulePrecompiled extends JanitorModuleRegistration {
 
         @Override
         public JanitorModule getModule(final JanitorScriptProcess process) throws JanitorRuntimeException {
-            final ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), bindings == null ? g -> {
-            } : bindings);
+            final ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), ScriptModule.setup(process, bindings));
             return new ScriptModule.ModuleFromScope(result.getScope(), compiled.getDocumentation());
         }
     }

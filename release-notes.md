@@ -52,6 +52,9 @@
 - Changed: ints and floats are compared exactly, also beyond 2^53. `9007199254740993 == 9007199254740992.0` was true, because the int
   was rounded to a float first.
 - Fixed: `help(module)` shows the documentation of modules that are registered with `ScriptModuleLazy`.
+- Fixed: the limits of a run (instructions, run time, cancellation) also hold for the code that a module runs when it is imported.
+  Before, only the environment's defaults did, so an endless loop in a module could not be stopped. For hosts that run
+  scripts on behalf of another one: `process.inheritLimits(parent)`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

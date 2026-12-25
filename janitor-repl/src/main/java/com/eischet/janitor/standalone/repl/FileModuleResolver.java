@@ -133,8 +133,7 @@ public class FileModuleResolver implements ModuleResolver {
         }
         try {
             final RunnableScript compiled = process.getRuntime().compile(file.getFileName().toString(), source, file.toString());
-            final ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), g -> {
-            });
+            final ResultAndScope result = compiled.runAndKeepGlobals(process.getRuntime(), module -> module.inheritLimits(process));
             return new ScriptModule.ModuleFromScope(result.getScope(), compiled.getDocumentation());
         } catch (JanitorCompilerException e) {
             throw new JanitorScriptModuleException(process, e);
