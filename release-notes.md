@@ -23,6 +23,8 @@
 - Changed: an assignment in a function no longer changes a variable of the code that calls it, unless the function is defined
   there; it creates a variable of its own. Before, `t = 1` in a function overwrote a local variable `t` of its caller, also
   of itself in a recursion. `t++` on a variable of the caller is an error now.
+- Changed: a function no longer reads the local variables of the code that calls it; such a name is an error now, like any
+  other unknown name. Functions of modules still read the global variables of the running script.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

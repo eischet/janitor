@@ -36,7 +36,6 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     private final JanitorRuntime runtime;
     private final VariableScope mainScope;
-    private final List<Scope> closureScopes = new LinkedList<>();
     private final @NotNull String processName;
     private final MetaDataMap metaData = new MetaDataMap();
     private VariableScope currentScope;
@@ -158,76 +157,48 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     @Override
     public void pushClosureScope(final Scope closureScope) {
-        closureScopes.add(closureScope);
         currentScope.setClosureScope(closureScope);
     }
 
     @Override
     public void popClosureScope(final Scope closureScope) {
-        final Scope poppedScope = closureScopes.remove(closureScopes.size()-1);
-        if (poppedScope != closureScope) {
-            trace(() -> String.format("popClosureScope: poppedScope = %s, but expected %s", poppedScope, closureScope));
+        // the scope of the call keeps it, because closures created in the function still need it after the call
+        if (currentScope.getEnclosingScope() != closureScope) {
+            trace(() -> String.format("popClosureScope: scope = %s, but expected %s", currentScope.getEnclosingScope(), closureScope));
         }
     }
 
+    /**
+     * Looks up a name for reading: first in the scopes around the running code, from the innermost block outwards, then
+     * among the globals of the running script. The latter is for functions of modules, which find what the script or its
+     * host defined there. The local variables of whoever called the running function are never found.
+     */
     @Override
     public JanitorObject lookup(final String text) {
-        // what the script's author sees around the code comes first, no matter who called the running function
-        for (Scope at = currentScope; isPlainScope(at); at = ((VariableScope) at).getEnclosingScope()) {
+        for (Scope at = currentScope; at != null; at = enclosing(at)) {
             final JanitorObject value = at.get(this, text);
             if (value != null) {
                 return value;
             }
         }
-        return find(getCurrentScope(), text, closureScopes);
-    }
-
-    // The built-in scope and those of host objects come last, because the script and its callers can shadow their names.
-    private boolean isPlainScope(final @Nullable Scope scope) {
-        return scope instanceof VariableScope && scope != getEnvironment().getBuiltinScope();
-    }
-
-    /**
-     * Looks up a name for reading that the code around the running function does not define: in the scope, then in the
-     * closure scopes of the running functions, then in the scope of the module whose function runs here, then the same
-     * way in the parent scopes.
-     *
-     * @param scope         the scope to start in
-     * @param name          the name
-     * @param closures      the closure scopes to consult, or null
-     * @return the value, or null if no scope defines the name
-     */
-    private @Nullable JanitorObject find(final @NotNull Scope scope, final @NotNull String name, final @Nullable List<Scope> closures) {
-        Scope at = scope;
-        boolean closuresChecked = closures == null || closures.isEmpty();
-        while (at != null) {
-            final JanitorObject own = at.get(this, name);
-            if (own != null) {
-                return own;
+        for (Scope at = currentScope; at != null; at = at.getParent()) {
+            if (at instanceof VariableScope variables && variables.isLocal()) {
+                continue;
             }
-            // the closure scopes are the same on every level, so one look is enough
-            if (!closuresChecked) {
-                closuresChecked = true;
-                for (final Scope closureScope : closures) {
-                    final JanitorObject closureVar = closureScope.get(this, name);
-                    if (closureVar != null) {
-                        return closureVar;
-                    }
-                }
+            final JanitorObject value = at.get(this, text);
+            if (value != null) {
+                return value;
             }
-            if (at instanceof VariableScope variables && variables.getModuleScope() != null) {
-                final JanitorObject inModule = find(variables.getModuleScope(), name, null);
-                if (inModule != null) {
-                    return inModule;
-                }
-                // LATER: *here* we fall through and allow the scope of the main script to be used as well.
-                // This was not really intended, but it used to work like this in earlier versions ("Lua style"),
-                // where there was no module scope at all, so a module ALWAYS ran in the main scope.
-                // Disabling that behavior would break existing scripts, so it is still allowed here.
-            }
-            at = at.getParent();
         }
         return null;
+    }
+
+    private static @Nullable Scope enclosing(final Scope scope) {
+        return scope instanceof VariableScope variables ? variables.getEnclosingScope() : scope.getParent();
+    }
+
+    private boolean isPlainScope(final @Nullable Scope scope) {
+        return scope instanceof VariableScope && scope != getEnvironment().getBuiltinScope();
     }
 
     // a block or module scope ends where it was entered, so its parent is the frame below it
@@ -283,14 +254,13 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     /**
-     * Looks up a name for an assignment: only in the scopes around the running code, from the innermost block outwards. Unlike
-     * {@link #lookup}, this never finds the variables of whoever called the running function, so that a function cannot
-     * change them by accident.
+     * Looks up a name for an assignment: only in the scopes around the running code, from the innermost block outwards, so that a
+     * function cannot change variables of whoever called it by accident.
      */
     @Override
     public @Nullable ScopedVariable lookupScopedVar(final String id) {
         Scope outermost = null;
-        for (Scope at = currentScope; at != null; at = at instanceof VariableScope variables ? variables.getEnclosingScope() : at.getParent()) {
+        for (Scope at = currentScope; at != null; at = enclosing(at)) {
             final JanitorObject variable = at.get(this, id);
             if (variable != null) {
                 // the function of a module shadows a built-in name in its module, not in the script that calls it
