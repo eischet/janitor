@@ -15,6 +15,7 @@
     <description>Unit tests of the Janitor language</description>
 
     <properties>
+        <skipTests>false</skipTests>
         <maven.deploy.skip>true</maven.deploy.skip> <!-- this module contains unit tests only -->
         <maven.install.skip>true</maven.install.skip>
         <jmh.version>1.37</jmh.version>
@@ -225,6 +226,10 @@
             -->
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!-- since version 3.6, the plugin does not look at -DskipTests itself anymore, only at -DskipITs -->
+                    <skipTests>${skipTests}</skipTests>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>
