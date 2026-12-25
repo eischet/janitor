@@ -124,4 +124,16 @@ public class JDurationTestCase extends JanitorTest {
         assertThrows(JanitorTypeException.class, () -> testDurationMethod("1 - @1d", null));
     }
 
+    @Test
+    public void hostsGetWholeUnits() {
+        assertEquals(1, make(90, JDuration.JDurationKind.SECONDS).toMinutes());
+        assertEquals(-1, make(-90, JDuration.JDurationKind.SECONDS).toMinutes());
+        assertEquals(1, make(90, JDuration.JDurationKind.MINUTES).toHours());
+        assertEquals(2, make(7200, JDuration.JDurationKind.SECONDS).toHours());
+        assertEquals(1, make(36, JDuration.JDurationKind.HOURS).toDays());
+        assertEquals(14, make(2, JDuration.JDurationKind.WEEKS).toDays());
+        assertEquals(365, make(1, JDuration.JDurationKind.YEARS).toDays());
+        assertEquals(3652, make(10, JDuration.JDurationKind.YEARS).toDays()); // a year has 365.2425 days
+    }
+
 }

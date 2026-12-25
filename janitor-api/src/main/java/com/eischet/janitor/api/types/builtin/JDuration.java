@@ -45,21 +45,21 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @return the length of this duration in whole minutes
      */
     public long toMinutes() {
-        return unit.unit.getDuration().toMinutes() * amount;
+        return toSeconds() / 60;
     }
 
     /**
      * @return the length of this duration in whole hours
      */
     public long toHours() {
-        return unit.unit.getDuration().toHours() * amount;
+        return toSeconds() / 3600;
     }
 
     /**
      * @return the length of this duration in whole days
      */
     public long toDays() {
-        return unit.unit.getDuration().toDays() * amount;
+        return toSeconds() / 86400;
     }
 
     /**

@@ -78,6 +78,7 @@
 - Changed: dividing a duration by zero is an error, like `1 / 0`; `@1d / 0` was a duration of 292 billion years.
 - Fixed: scripts that read `NUMERIC` and `DECIMAL` columns with `SqlTypeJanitorMapper` get whole numbers beyond 2^53 exactly, as
   they do from `BIGINT` columns: `9007199254740993` became `9007199254740992`.
+- Fixed: `JDuration.toMinutes()`, `toHours()` and `toDays()` (Java API) convert the whole duration: 90 seconds are 1 minute, not 0.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
