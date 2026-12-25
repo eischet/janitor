@@ -76,6 +76,8 @@
 - Changed: `++` and `--` also count list elements, map entries and properties: `l[0]++` and `m.a++` were errors, `l[0] += 1` was not.
 - Changed: `"0".removeLeadingZeros()` and `"000".removeLeadingZeros()` are `"0"`; they were empty.
 - Changed: dividing a duration by zero is an error, like `1 / 0`; `@1d / 0` was a duration of 292 billion years.
+- Fixed: scripts that read `NUMERIC` and `DECIMAL` columns with `SqlTypeJanitorMapper` get whole numbers beyond 2^53 exactly, as
+  they do from `BIGINT` columns: `9007199254740993` became `9007199254740992`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
