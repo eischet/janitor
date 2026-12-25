@@ -556,6 +556,8 @@ print(last);
 Assigning to a name that already exists in an enclosing scope changes that variable; it does not create a new local one.
 This also holds inside functions, for global variables: unlike in Python, there is no `global` or `nonlocal`, and none
 is needed.
+The enclosing scopes are those around the code, as it is written. An assignment in a function never changes a local variable
+of the code that calls the function.
 
 ```janitor
 counter = 0;

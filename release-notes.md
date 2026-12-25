@@ -20,6 +20,9 @@
   found at all.
 - Fixed: assignments in a function or lambda to a variable around its definition were lost if it was defined inside a block
   (`if`, loop, `try`) or in another lambda.
+- Changed: an assignment in a function no longer changes a variable of the code that calls it, unless the function is defined
+  there; it creates a variable of its own. Before, `t = 1` in a function overwrote a local variable `t` of its caller, also
+  of itself in a recursion. `t++` on a variable of the caller is an error now.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

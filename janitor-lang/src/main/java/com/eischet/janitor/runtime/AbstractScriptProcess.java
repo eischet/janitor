@@ -283,48 +283,25 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     /**
-     * Looks up a name for an assignment: in the scopes around the running code, from the innermost block outwards, then in
-     * the closure scopes of the running functions, then in the parent scopes; unlike {@link #lookup}, this does not
-     * consult the scope of a module whose function runs here.
+     * Looks up a name for an assignment: only in the scopes around the running code, from the innermost block outwards. Unlike
+     * {@link #lookup}, this never finds the variables of whoever called the running function, so that a function cannot
+     * change them by accident.
      */
     @Override
     public @Nullable ScopedVariable lookupScopedVar(final String id) {
-        Scope scope = getCurrentScope();
-        JanitorObject variable = null;
-        // Is the variable defined around the code that is running? Then this is the one that the script's author means:
-        for (Scope at = scope; isPlainScope(at); at = ((VariableScope) at).getEnclosingScope()) {
-            variable = at.get(this, id);
+        Scope outermost = null;
+        for (Scope at = currentScope; at != null; at = at instanceof VariableScope variables ? variables.getEnclosingScope() : at.getParent()) {
+            final JanitorObject variable = at.get(this, id);
             if (variable != null) {
-                return new ScopedVariable(at, variable);
+                // the function of a module shadows a built-in name in its module, not in the script that calls it
+                final boolean inModule = at == getEnvironment().getBuiltinScope() && outermost != null && outermost != mainScope;
+                return new ScopedVariable(inModule ? outermost : at, variable);
+            }
+            if (isPlainScope(at)) {
+                outermost = at;
             }
         }
-        // before checking parent scopes, let's have a look at possible closure scopes we need to apply...
-        // this fixes the issues in DispatchTests.java, where it was not possible to access variables from enclosing scopes
-        // is that really right? because we do not iterate from one closure scope to the next... wow, this is complicated.
-        for (int i = closureScopes.size()-1; i >= 0; i--) {
-            Scope currentClosureScope = closureScopes.get(i);
-            variable = currentClosureScope.get(this, id);
-            if (variable != null) {
-                return new ScopedVariable(currentClosureScope, variable);
-            }
-            while (currentClosureScope != null && (variable = find(currentClosureScope, id, closureScopes)) == null) {
-                currentClosureScope = currentClosureScope.getParent();
-            }
-            if (variable != null) {
-                return new ScopedVariable(currentClosureScope, variable);
-            }
-        }
-
-        // Otherwise, iterate through the chain of parent scopes:
-        scope = scope.getParent();
-        while (scope != null && (variable = scope.get(this, id)) == null) {
-            scope = scope.getParent();
-        }
-        if (scope != null) { // if scope != null, variable must be non-null
-            return new ScopedVariable(scope, variable);
-        } else {
-            return null;
-        }
+        return null;
     }
 
     @Override
