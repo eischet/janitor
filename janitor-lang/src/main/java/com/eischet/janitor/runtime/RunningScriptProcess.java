@@ -99,7 +99,7 @@ public class RunningScriptProcess extends AbstractScriptProcess {
 
     private void checkOwnAbort(final @NotNull RunningScriptProcess running) throws JanitorRuntimeException {
         if (evaluationCancellation != null) {
-            if (evaluationCancellation.get() || terminated || cancellation.get()) {
+            if (evaluationCancellation.get() || isCancelled()) {
                 throw new JanitorCancelledException(running);
             }
             return;
@@ -245,8 +245,10 @@ public class RunningScriptProcess extends AbstractScriptProcess {
         final long instructions = instructionCounter;
         final long maxInstructions = maxInstructionCount;
         final boolean wasAborting = aborting;
+        final RunningScriptProcess wasLimitedBy = limitedBy;
         restoreDebugger(null, null);
         startEvaluation(cancelled);
+        limitedBy = null;
         try {
             return guard(expression.evaluate(this).janitorUnpack());
         } finally {
@@ -254,6 +256,7 @@ public class RunningScriptProcess extends AbstractScriptProcess {
             instructionCounter = instructions;
             maxInstructionCount = maxInstructions;
             aborting = wasAborting;
+            limitedBy = wasLimitedBy;
             restoreDebugger(debugger, hooks);
             setScriptResult(result);
             setCurrentLocation(location);

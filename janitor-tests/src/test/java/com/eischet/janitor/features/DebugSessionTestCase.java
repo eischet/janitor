@@ -482,6 +482,19 @@ public class DebugSessionTestCase extends JanitorTest {
         assertEquals("fine", result(run));
     }
 
+    @Test
+    void evaluationsInAModuleDoNotCountTowardsTheLimitsOfTheImportingRun() throws Exception {
+        runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("test", "function work() {\n  for (i from 1 to 10000) { x = i; }\n  return 'worked'; }\na = 1;",
+                module -> module.setDebugger(session))));
+        breakAt(4);
+        final RunnableScript script = runtime.compile("main", "import test; return 'fine';");
+        final Future<JanitorObject> run = executor.submit(() -> script.run(runtime, process -> process.setMaxInstructionCount(100)));
+        final PausedScript paused = pausedAt(4);
+        assertEquals("worked", eval(paused, "work()"));
+        paused.resume();
+        assertEquals("fine", result(run));
+    }
+
     // ---- limits, cancellation, end of the session
 
     private static final String LOOP_AFTER_PAUSE = "a = 1;\nfor (i from 1 to 5000) { a = i; }\nreturn a;";
