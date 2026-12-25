@@ -49,6 +49,8 @@
 - Changed: in lists, maps and sets, and for the keys of maps, values are equal if `==` says so: `[1] == [1.0]` is true, `m[1]` and
   `m[1.0]` are the same entry, which keeps its first key, and `toSet` keeps the first of several equal values. In Java, this is
   what `equals` and `hashCode` of `JInt`, `JFloat`, `JDate` and `JDateTime` do now.
+- Changed: ints and floats are compared exactly, also beyond 2^53. `9007199254740993 == 9007199254740992.0` was true, because the int
+  was rounded to a float first.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
