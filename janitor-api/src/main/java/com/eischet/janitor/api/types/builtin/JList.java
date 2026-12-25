@@ -22,6 +22,8 @@ import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -578,6 +580,80 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
             }
         }
         producer.endArray();
+    }
+
+    /** A comparison of two lists that is running, and the one around it. */
+    private record Comparison(JList left, JList right, Comparison outer) {
+    }
+
+    private static final ThreadLocal<Comparison> COMPARISON = new ThreadLocal<>();
+
+    /**
+     * Two lists are equal if they have equal elements in the same order. Lists are mutable: a list that is changed while it is a key of
+     * a map or an element of a set is not found there anymore, like Java's own lists.
+     *
+     * @param object the other object
+     * @return true if it is a list with equal elements
+     */
+    @Override
+    public boolean equals(final Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof JList other) || list.size() != other.list.size()) {
+            return false;
+        }
+        final Comparison outer = COMPARISON.get();
+        for (Comparison running = outer; running != null; running = running.outer) {
+            if (running.left == this && running.right == other) {
+                return true; // the lists contain themselves: they are equal unless the running comparison finds another difference
+            }
+        }
+        COMPARISON.set(new Comparison(this, other, outer));
+        try {
+            return list.equals(other.list);
+        } finally {
+            if (outer == null) {
+                COMPARISON.remove();
+            } else {
+                COMPARISON.set(outer);
+            }
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return hashCode(this, 3);
+    }
+
+    // Lists, maps and sets nested too deeply only count with their size, because they may contain this list again.
+    private static int hashCode(final JanitorObject element, final int depth) {
+        if (element instanceof JList nested) {
+            int result = nested.list.size();
+            if (depth > 0) {
+                for (final JanitorObject inner : nested.list) {
+                    result = 31 * result + hashCode(inner, depth - 1);
+                }
+            }
+            return result;
+        } else if (element instanceof JMap map) {
+            int result = map.size();
+            if (depth > 0) {
+                for (final Map.Entry<JanitorObject, JanitorObject> entry : map.janitorGetHostValue().entrySet()) {
+                    result += 31 * hashCode(entry.getKey(), depth - 1) ^ hashCode(entry.getValue(), depth - 1); // in any order
+                }
+            }
+            return result;
+        } else if (element instanceof JSet set) {
+            int result = set.size();
+            if (depth > 0) {
+                for (final JanitorObject inner : set.janitorGetHostValue()) {
+                    result += hashCode(inner, depth - 1); // in any order
+                }
+            }
+            return result;
+        }
+        return Objects.hashCode(element);
     }
 
     @Override

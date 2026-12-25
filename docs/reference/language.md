@@ -669,7 +669,7 @@ ababab
 ### Comparison and equality
 
 `==` and `!=` compare values, not identities: lists and maps are equal if their contents are equal, and an
-integer equals a float with the same value. Values of different kinds are not equal: `"1" == 1` is `false`. `~=`
+integer equals a float with the same value. This also holds for lists inside of other lists, maps and sets. Values of different kinds are not equal: `"1" == 1` is `false`. `~=`
 compares strings ignoring case.
 
 `<`, `<=`, `>` and `>=` work for numbers, strings, dates, datetimes and durations. Comparing values that cannot be

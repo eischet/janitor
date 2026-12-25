@@ -32,6 +32,8 @@
   `Janitor.numeric(double)` does the same for doubles that are out of range.
 - Fixed: a loop over a list notices every change that adds, removes or reorders elements, and fails. Before, removing the
   second to last element silently skipped the last one. `remove(x)` without a match is not a change.
+- Fixed: lists inside of lists, maps and sets are equal if their contents are equal: `[[1]] == [[1]]` was false, `count`,
+  `toSet` and map keys treated equal lists as different. In Java, `JList` has `equals` and `hashCode` now.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
