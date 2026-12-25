@@ -311,7 +311,8 @@ public class JListClass {
         if (other != self && other.stream().anyMatch(element -> element == self)) {
             throw new JanitorArgumentException(process, "a list cannot contain itself");
         }
-        for (final JanitorObject jObj : other) {
+        // the host value is a copy, so that a list can be appended to itself
+        for (final JanitorObject jObj : other.janitorGetHostValue()) {
             self.add(jObj);
         }
         return JNull.NULL;
