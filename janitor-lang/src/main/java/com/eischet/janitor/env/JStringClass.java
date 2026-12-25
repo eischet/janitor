@@ -523,7 +523,7 @@ public class JStringClass {
     }
 
     /**
-     * Script method {@code string.removeLeadingZeros()}: removes all zeros at the start of the string.
+     * Script method {@code string.removeLeadingZeros()}: removes the zeros at the start of the string, but keeps one if there is nothing else.
      * @param self the object that the method is called on
      * @param process the running script process
      * @param arguments the call arguments
@@ -533,7 +533,7 @@ public class JStringClass {
     public static JString removeLeadingZeros(final JString self, final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
         arguments.require(0);
         var s = self.janitorGetHostValue();
-        while (s.startsWith("0")) {
+        while (s.length() > 1 && s.startsWith("0")) {
             s = s.substring(1);
         }
         return process.getBuiltins().string(s);
@@ -750,7 +750,7 @@ public class JStringClass {
         stringDispatcher.addMethod("endsWith", JStringClass::endsWith)
                 .setMetaData(Janitor.MetaData.HELP, "endsWith(text): Returns true if the string ends with the text. An empty text never matches.");
         stringDispatcher.addMethod("removeLeadingZeros", JStringClass::removeLeadingZeros)
-                .setMetaData(Janitor.MetaData.HELP, "removeLeadingZeros(): Returns the string without the zeros at its start, e.g. \"007\" becomes \"7\".");
+                .setMetaData(Janitor.MetaData.HELP, "removeLeadingZeros(): Returns the string without the zeros at its start, e.g. \"007\" becomes \"7\"; one zero of \"000\" is kept.");
         stringDispatcher.addMethod("substring", JStringClass::substring)
                 .setMetaData(Janitor.MetaData.HELP, "substring(from, to): Returns the characters from index from (inclusive) to index to (exclusive); without to, up to the end.");
         stringDispatcher.addMethod("replaceAll", JStringClass::replaceAll)

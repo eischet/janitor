@@ -209,7 +209,7 @@ print("1.2.3".replaceAll("\\.", "-"));
 | `length()` | method | Returns the number of characters in the string. |
 | `parseDate(pattern)` | method | Parses the string as a date, using a Java DateTimeFormatter pattern like "dd.MM.yyyy". Leniently: a day that does not exist in the month becomes the last day of the month. Text that does not match the pattern gives null and a warning to the host. |
 | `parseDateTime(pattern)` | method | Parses the string as a datetime, using a Java DateTimeFormatter pattern like "yyyy-MM-dd HH:mm". Leniently, like parseDate; text that does not match the pattern gives null and a warning to the host. |
-| `removeLeadingZeros()` | method | Returns the string without the zeros at its start, e.g. "007" becomes "7". |
+| `removeLeadingZeros()` | method | Returns the string without the zeros at its start, e.g. "007" becomes "7"; one zero of "000" is kept. |
 | `replace(text, replacement)` | method | Replaces every occurrence of the literal text by the replacement. |
 | `replaceAll(regex, replacement)` | method | Replaces every match of the regular expression, given as a string, by the replacement. |
 | `replaceFirst(regex, replacement)` | method | Replaces the first match of the regular expression, given as a string, by the replacement. |
