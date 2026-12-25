@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Reading a mailbox page by page: a page further down the folder is fetched with $skip and carries date, author and attachment
  * flag, and a message that is gone meanwhile shows as status 404.
  */
-class MsGraphClientReadingIT extends JanitorTest {
+class MsGraphClientReadingTestCase extends JanitorTest {
 
     private HttpServer server;
     private final List<String> requests = new ArrayList<>();

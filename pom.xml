@@ -111,10 +111,6 @@
                     <version>3.6.1</version>
                 </plugin>
                 <plugin>
-                    <artifactId>maven-failsafe-plugin</artifactId>
-                    <version>3.6.1</version>
-                </plugin>
-                <plugin>
                     <artifactId>maven-jar-plugin</artifactId>
                     <version>3.5.1</version>
                 </plugin>
@@ -384,7 +380,7 @@
                 <artifactId>mcp-json-jackson2</artifactId>
                 <version>${deps.mcp}</version>
             </dependency>
-            <!-- embedded servlet container for the MCP server in McpModuleIT (tests only) -->
+            <!-- embedded servlet container for the MCP server in McpModuleTestCase (tests only) -->
             <dependency>
                 <groupId>org.eclipse.jetty.ee10</groupId>
                 <artifactId>jetty-ee10-servlet</artifactId>

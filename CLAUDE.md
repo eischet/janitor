@@ -24,10 +24,6 @@ mvn -pl janitor-tests test -Dtest=JStringTestCase#basics
 
 # Build without running tests
 mvn -DskipTests package
-
-# Also run the integration tests (*IT.java, via failsafe); does not install anything
-mvn verify
-mvn -pl janitor-tests -am verify -Dit.test=MsGraphModuleIT
 ```
 
 Coverage of the whole test suite (JaCoCo, report in `janitor-tests/target/site/jacoco-aggregate`) and mutation tests
@@ -38,7 +34,7 @@ mvn -pl janitor-tests -am -Pcoverage verify
 mvn -pl janitor-tests -am -Pmutation test
 ```
 
-`mvn package` is the normal build; it runs the unit tests but not the integration tests. Integration tests run from `verify` on, so before every install and deploy.
+`mvn package` is the normal build; it runs all tests.
 
 No linter or auto-formatter is enforced. Follow 4-space indentation, braces on the same line, packages under `com.eischet.janitor.*`.
 
@@ -51,7 +47,7 @@ Commit messages are written in English, even when the conversation is in another
 | `janitor-api` | Public API interfaces and type system (`JanitorObject`, dispatch) |
 | `janitor-lang` | Core compiler, ANTLR4 grammar, and runtime (`BaseRuntime`, `JanitorScript`) |
 | `janitor-toolbox` | Shared utilities |
-| `janitor-tests` | Main integration test suite |
+| `janitor-tests` | Main test suite |
 | `janitor-demo` | Embedding example — start here to understand host integration |
 | `janitor-jsr223` | JSR 223 `ScriptEngine` adapter |
 | `janitor-repl` | REPL tooling |
@@ -93,7 +89,7 @@ The grammar lives at `janitor-lang/src/main/antlr4/com/eischet/janitor/lang/Jani
 
 ## Testing Infrastructure
 
-Tests extend `JanitorTest` (abstract base in `janitor-tests`) which wires up `OutputCatchingTestRuntime` and `TestEnv`. Test classes use `*TestCase` or `*Test` suffixes. Slow tests, and tests that need more than the JVM (e.g. a local HTTP server, which sandboxes may block), are integration tests named `*IT` and run by failsafe. Use JUnit Jupiter for all new tests except in `janitor-maven-plugin` (JUnit 4).
+Tests extend `JanitorTest` (abstract base in `janitor-tests`) which wires up `OutputCatchingTestRuntime` and `TestEnv`. Test classes use `*TestCase` or `*Test` suffixes. There are no separate integration tests: tests that need a server start one on `127.0.0.1` themselves. Use JUnit Jupiter for all new tests except in `janitor-maven-plugin` (JUnit 4).
 
 `sample-scripts/` contains example Janitor scripts used by tests and documentation.
 

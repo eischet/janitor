@@ -24,11 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Requests of a client with {@code credential(name)} carry the host's credentials: a user name and password as HTTP basic
  * authentication, a token as bearer token.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on: the server needs a loopback connection.
- * </p>
  */
-public class HttpClientCredentialIT extends JanitorTest {
+public class HttpClientCredentialTestCase extends JanitorTest {
 
     record Password(String name, String username, String password) implements UsernamePasswordCredential {
     }

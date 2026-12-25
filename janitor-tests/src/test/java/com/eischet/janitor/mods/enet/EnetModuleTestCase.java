@@ -26,11 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The module "enet" against an imitated server, which checks the login and the session cookie and records the calls.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on: the server needs a loopback connection.
- * </p>
  */
-public class EnetModuleIT extends JanitorTest {
+public class EnetModuleTestCase extends JanitorTest {
 
     private static final String LOCATIONS = """
             {"locations": [{"uid": "h", "name": "Home", "type": 1, "deviceUIDs": [], "childLocations": [

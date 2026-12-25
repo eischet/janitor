@@ -37,11 +37,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * A client with {@code clientCertificate(name)} presents the certificate of the host's credentials to a server that demands one;
  * without it the server refuses the connection.
  * <p>
- * An integration test, run by failsafe from {@code mvn verify} on: the server needs a loopback connection. The server's certificate is
- * self-signed, so the client ignores security issues; the client certificate is presented the same way on the regular path.
+ * The server's certificate is self-signed, so the client ignores security issues; the client certificate is presented the same way on the regular path.
  * </p>
  */
-public class HttpClientCertificateIT extends JanitorTest {
+public class HttpClientCertificateTestCase extends JanitorTest {
 
     private static final char[] PASSWORD = "testtest".toCharArray();
 
@@ -54,7 +53,7 @@ public class HttpClientCertificateIT extends JanitorTest {
 
     private static KeyStore load(final String name) throws Exception {
         final KeyStore store = KeyStore.getInstance("PKCS12");
-        try (InputStream in = HttpClientCertificateIT.class.getResourceAsStream("/tls/" + name)) {
+        try (InputStream in = HttpClientCertificateTestCase.class.getResourceAsStream("/tls/" + name)) {
             store.load(in, PASSWORD);
         }
         return store;

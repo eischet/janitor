@@ -47,12 +47,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Exercises the mcp module against a real MCP server: the stateless server of the MCP Java SDK in an embedded Jetty, with
  * a few tools. Covers connecting, listing and calling tools from scripts, tool errors, headers, timeouts and the
  * automatic close at the end of a script.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on, not by {@code mvn test} or {@code mvn package}: the server
- * needs a loopback connection, which sandboxes do not always allow.
- * </p>
  */
-public class McpModuleIT extends JanitorTest {
+public class McpModuleTestCase extends JanitorTest {
 
     private static final String TOKEN = "Bearer test-token";
     private static final McpJsonMapper JSON = new JacksonMcpJsonMapper(new ObjectMapper());

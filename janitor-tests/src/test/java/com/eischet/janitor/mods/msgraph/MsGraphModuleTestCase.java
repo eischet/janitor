@@ -50,12 +50,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Exercises the msgraph module against a local fake Graph server: paging, retries, error handling, JSON mapping of the
  * Janitor objects and the script interface.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on, not by {@code mvn test} or {@code mvn package}: the fake server
- * needs a loopback connection, which sandboxes do not always allow.
- * </p>
  */
-public class MsGraphModuleIT extends JanitorTest {
+public class MsGraphModuleTestCase extends JanitorTest {
 
     private static final String USER = "someone@example.com";
     private static final String USER_PATH = "/v1.0/users/someone%40example.com";

@@ -25,12 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Checks that every request method of the httpclient module reports failed requests the same way: scripts can read the
  * status code, the response body, the method and the response headers from the caught exception.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on: the server needs a loopback connection, which sandboxes
- * do not always allow.
- * </p>
  */
-public class HttpClientErrorIT extends JanitorTest {
+public class HttpClientErrorTestCase extends JanitorTest {
 
     private HttpServer server;
     private String url;

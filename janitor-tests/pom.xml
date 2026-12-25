@@ -15,7 +15,6 @@
     <description>Unit tests of the Janitor language</description>
 
     <properties>
-        <skipTests>false</skipTests>
         <maven.deploy.skip>true</maven.deploy.skip> <!-- this module contains unit tests only -->
         <maven.install.skip>true</maven.install.skip>
         <jmh.version>1.37</jmh.version>
@@ -106,7 +105,7 @@
             <groupId>com.eischet.janitor.modules</groupId>
             <artifactId>httpclient</artifactId>
         </dependency>
-        <!-- McpModuleIT runs a real MCP server (the server part of mcp-core) in an embedded Jetty -->
+        <!-- McpModuleTestCase runs a real MCP server (the server part of mcp-core) in an embedded Jetty -->
         <dependency>
             <groupId>org.eclipse.jetty.ee10</groupId>
             <artifactId>jetty-ee10-servlet</artifactId>
@@ -220,31 +219,12 @@
                     </execution>
                 </executions>
             </plugin>
-            <!--
-                Integration tests (*IT.java): slow ones, and ones that need more than the JVM, e.g. a local HTTP server. They do not run with
-                "mvn test" or "mvn package", only from "mvn verify" on, so also before every install and deploy.
-            -->
-            <plugin>
-                <artifactId>maven-failsafe-plugin</artifactId>
-                <configuration>
-                    <!-- since version 3.6, the plugin does not look at -DskipTests itself anymore, only at -DskipITs -->
-                    <skipTests>${skipTests}</skipTests>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>integration-test</goal>
-                            <goal>verify</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
         </plugins>
     </build>
 
     <profiles>
         <!--
-            Line and branch coverage of the whole test suite (unit and integration tests), aggregated over all modules
+            Line and branch coverage of the whole test suite, aggregated over all modules
             this one depends on, so it shows how well janitor-lang, janitor-api etc. are tested:
             mvn -pl janitor-tests -am -Pcoverage verify
             Report: janitor-tests/target/site/jacoco-aggregate/index.html
@@ -339,7 +319,12 @@
                                 <param>com.eischet.janitor.*</param>
                             </targetTests>
                             <excludedTestClasses>
-                                <param>*IT</param>
+                                <!-- these start local servers, which is too slow for running them once per mutation -->
+                                <param>com.eischet.janitor.mods.enet.*</param>
+                                <param>com.eischet.janitor.mods.httpclient.*</param>
+                                <param>com.eischet.janitor.mods.hue.*</param>
+                                <param>com.eischet.janitor.mods.mcp.*</param>
+                                <param>com.eischet.janitor.mods.msgraph.*</param>
                                 <param>com.eischet.janitor.benchmarks.*</param>
                             </excludedTestClasses>
                             <timestampedReports>false</timestampedReports>

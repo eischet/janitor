@@ -38,11 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The module "hue" against an imitated bridge, which answers in the documented format and records the commands it gets.
- * <p>
- * An integration test, run by failsafe from {@code mvn verify} on: the bridge needs a loopback connection.
- * </p>
  */
-public class HueModuleIT extends JanitorTest {
+public class HueModuleTestCase extends JanitorTest {
 
     private static final char[] PASSWORD = "testtest".toCharArray();
 
@@ -72,7 +69,7 @@ public class HueModuleIT extends JanitorTest {
     @BeforeEach
     void startBridge() throws Exception {
         final KeyStore store = KeyStore.getInstance("PKCS12");
-        try (InputStream in = HueModuleIT.class.getResourceAsStream("/tls/server.p12")) {
+        try (InputStream in = HueModuleTestCase.class.getResourceAsStream("/tls/server.p12")) {
             store.load(in, PASSWORD);
         }
         certificate = (X509Certificate) store.getCertificate(store.aliases().nextElement());
