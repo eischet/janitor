@@ -1109,11 +1109,8 @@ public class Janitor {
             if ((leftValue instanceof JNumber leftNumber && rightValue instanceof JNumber rightNumber && 0 == leftNumber.compareTo(rightNumber))) {
                 return Janitor.TRUE;
             }
-            if (leftValue instanceof JDate date && rightValue instanceof JDateTime dateTime) {
-                return Janitor.toBool(dateTime.isStartOf(date));
-            }
-            if (leftValue instanceof JDateTime dateTime && rightValue instanceof JDate date) {
-                return Janitor.toBool(dateTime.isStartOf(date));
+            if (leftValue instanceof JDate && rightValue instanceof JDateTime || leftValue instanceof JDateTime && rightValue instanceof JDate) {
+                return Janitor.toBool(leftValue.equals(rightValue));
             }
             @NotNull final JanitorObject extractLeft = leftValue.janitorUnpack();
             @NotNull final JanitorObject extractRight = rightValue.janitorUnpack();

@@ -30,6 +30,21 @@ public class JFloat extends JanitorWrapper<Double> implements JNumber {
         return String.valueOf(wrapped);
     }
 
+    /**
+     * Numbers are equal if {@code ==} says so in scripts, no matter if they are ints or floats.
+     * @param object the other object
+     * @return true if it is an equal number
+     */
+    @Override
+    public boolean equals(final Object object) {
+        return object instanceof JNumber other && compareTo(other) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return JNumber.hash(this);
+    }
+
     @Override
     public boolean janitorIsTrue() {
         return wrapped != 0.0;

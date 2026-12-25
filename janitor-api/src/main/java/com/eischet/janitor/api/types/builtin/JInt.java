@@ -10,7 +10,6 @@ import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 
 /**
  * An integer object, representing a 64-bit signed integer.
@@ -59,9 +58,19 @@ public class JInt extends JanitorWrapper<Long> implements JNumber {
     }
 
 
+    /**
+     * Numbers are equal if {@code ==} says so in scripts, no matter if they are ints or floats.
+     * @param object the other object
+     * @return true if it is an equal number
+     */
+    @Override
+    public boolean equals(final Object object) {
+        return object instanceof JNumber other && compareTo(other) == 0;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(wrapped);
+        return JNumber.hash(this);
     }
 
     /**

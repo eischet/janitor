@@ -53,6 +53,18 @@ public interface JNumber extends JConstant, JsonExportablePrimitive, Comparable<
     }
 
     /**
+     * The hash code of a number. Equal numbers have the same one, no matter if they are ints or floats.
+     * @param number a number
+     * @return the hash code
+     */
+    static int hash(final @NotNull JNumber number) {
+        // an int equals the float that it is rounded to, so large ints need to be rounded here, too
+        final double value = number.toDouble();
+        final long whole = (long) value;
+        return (double) whole == value ? 31 + Long.hashCode(whole) : Double.hashCode(value);
+    }
+
+    /**
      * Compares floating point numbers like the language does: 0.0 and -0.0 are equal, NaN equals itself and is greater than all others.
      * @param left a number
      * @param right another number

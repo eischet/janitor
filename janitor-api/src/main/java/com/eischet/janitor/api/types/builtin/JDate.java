@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import java.util.Objects;
 
 /**
  * A date object, representing a date in the Gregorian calendar.
@@ -121,15 +120,21 @@ public class JDate extends JanitorComposed<JDate> implements JConstant {
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        final JDate csDate = (JDate) o;
-        return date == csDate.date;
+        return o instanceof JDate other && date == other.date || o instanceof JDateTime dateTime && dateTime.isStartOf(this);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(date);
+        return hash(date);
+    }
+
+    /**
+     * The hash code of a date or datetime. A date has the same one as the datetime at its midnight, because they are equal.
+     * @param packed the internal representation, which is the same for both
+     * @return the hash code
+     */
+    static int hash(final long packed) {
+        return 31 + Long.hashCode(packed);
     }
 
     /**

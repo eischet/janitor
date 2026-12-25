@@ -669,7 +669,9 @@ ababab
 ### Comparison and equality
 
 `==` and `!=` compare values, not identities: lists and maps are equal if their contents are equal, and an
-integer equals a float with the same value. This also holds for lists inside of other lists, maps and sets. Values of different kinds are not equal: `"1" == 1` is `false`. `~=`
+integer equals a float with the same value. A date equals the datetime at its midnight. The same rules hold inside of
+lists, maps and sets and for the keys of maps: `[1] == [1.0]` is `true`, and `m[1]` and `m[1.0]` are the same entry, which
+keeps the key that was used first. Values of different kinds are not equal: `"1" == 1` is `false`. `~=`
 compares strings ignoring case.
 
 A list or map cannot contain itself: `items.add(items)` and `map.x = map` are errors. If it contains itself in a roundabout

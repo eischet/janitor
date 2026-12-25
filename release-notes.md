@@ -46,6 +46,9 @@
 - Changed: a date equals the datetime at its midnight: `@2024-03-05 == @2024-03-05-00:00` is true now, as `<=` and `>=` said.
 - Changed: `0.0 == -0.0` is true now, and neither is less than the other. NaN still equals itself and is greater than all numbers.
 - Fixed: `list.count(x)` counts what `==` considers equal, like `contains` and `remove`: `[1, 2].count(1.0)` was 0.
+- Changed: in lists, maps and sets, and for the keys of maps, values are equal if `==` says so: `[1] == [1.0]` is true, `m[1]` and
+  `m[1.0]` are the same entry, which keeps its first key, and `toSet` keeps the first of several equal values. In Java, this is
+  what `equals` and `hashCode` of `JInt`, `JFloat`, `JDate` and `JDateTime` do now.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

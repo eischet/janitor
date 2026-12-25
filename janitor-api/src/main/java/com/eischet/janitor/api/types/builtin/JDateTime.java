@@ -20,7 +20,6 @@ import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.Objects;
 
 /**
  * A datetime object, representing a date and time in the Gregorian calendar.
@@ -189,12 +188,11 @@ public class JDateTime extends JanitorComposed<JDateTime> implements JConstant {
 
     @Override
     public boolean equals(final Object o) {
-        if (!(o instanceof final JDateTime jDateTime)) return false;
-        return dateTime == jDateTime.dateTime;
+        return o instanceof JDateTime other && dateTime == other.dateTime || o instanceof JDate date && isStartOf(date);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(dateTime);
+        return JDate.hash(dateTime);
     }
 }
