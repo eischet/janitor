@@ -925,7 +925,8 @@ null
 
 `for (name in collection) { ... }` runs the block once for each element of a list or set, or once for each key of a map.
 The keys of a map come in no particular order. Strings cannot be iterated; use `text.split("")` to get a list of
-characters. Do not add or remove elements of a list while looping over it; that is an error.
+characters. Do not add, remove or sort elements of a list while looping over it; that is an error. Loop over a copy instead, e.g.
+`for (x in items.toList()) { ... }`.
 
 ```janitor
 prices = {apple: 1.2, pear: 0.8};

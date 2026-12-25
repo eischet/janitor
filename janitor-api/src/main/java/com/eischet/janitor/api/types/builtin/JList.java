@@ -18,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
+import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -34,6 +35,8 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
     private final List<JanitorObject> list;
     private List<Consumer<JList>> updateReceivers;
     private DispatchTable<?> elementDispatchTable;
+    /** Counts the changes that add, remove or reorder elements, so that a loop over the list notices them. */
+    private int changes;
 
     private JList(final Dispatcher<JList> dispatcher, final List<JanitorObject> list) {
         super(dispatcher);
@@ -320,6 +323,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         }
         final List<JanitorObject> replacement = toReplacementList(replacementValue);
         final int removeEnd = Math.max(startIndex, endIndex);
+        ++changes;
         list.subList(startIndex, removeEnd).clear();
         list.addAll(startIndex, replacement);
         notifyUpdateReceivers();
@@ -339,6 +343,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
     public void add(JInt index, JanitorObject value) {
         final int len = list.size();
         final int resolved = clamp(toIndex(index.getAsInt(), len), 0, len);
+        ++changes;
         list.add(resolved, value);
         notifyUpdateReceivers();
     }
@@ -349,6 +354,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param value the value
      */
     public void add(JanitorObject value) {
+        ++changes;
         list.add(value.janitorUnpack());
         notifyUpdateReceivers();
     }
@@ -360,7 +366,12 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      */
     public void remove(JanitorObject value) {
         final JanitorObject removing = value.janitorUnpack();
-        replaceAllElements(stream().filter(e -> !Janitor.Semantics.areEquals(e, removing).janitorIsTrue()).toList());
+        final List<JanitorObject> remaining = stream().filter(e -> !Janitor.Semantics.areEquals(e, removing).janitorIsTrue()).toList();
+        if (remaining.size() == list.size()) {
+            notifyUpdateReceivers();
+        } else {
+            replaceAllElements(remaining);
+        }
     }
 
     /**
@@ -382,6 +393,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      */
     @Contract(mutates = "this")
     public void clear() {
+        ++changes;
         list.clear();
     }
 
@@ -390,6 +402,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param withTheseElements the new elements
      */
     public void replaceAllElements(final List<JanitorObject> withTheseElements) {
+        ++changes;
         list.clear();
         list.addAll(withTheseElements);
         notifyUpdateReceivers();
@@ -411,9 +424,46 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         return !list.isEmpty();
     }
 
+    /**
+     * Iterates over the elements. Adding, removing or reordering elements in the meantime, except with the iterator itself, makes the
+     * iterator fail at its next step. The iterators of Java's own lists do not notice some of these changes and skip elements instead.
+     *
+     * @return an iterator that throws a {@link ConcurrentModificationException} after such a change
+     */
     @Override
     public Iterator<JanitorObject> getIterator() {
-        return list.iterator();
+        return new ElementIterator();
+    }
+
+    private class ElementIterator implements Iterator<JanitorObject> {
+
+        private final Iterator<JanitorObject> elements = list.iterator();
+        private int expectedChanges = changes;
+
+        private void check() {
+            if (changes != expectedChanges) {
+                throw new ConcurrentModificationException("the list was changed while a loop was running over it; loop over a copy instead, e.g. list.toList()");
+            }
+        }
+
+        @Override
+        public boolean hasNext() {
+            check();
+            return elements.hasNext();
+        }
+
+        @Override
+        public JanitorObject next() {
+            check();
+            return elements.next();
+        }
+
+        @Override
+        public void remove() {
+            check();
+            elements.remove();
+            expectedChanges = ++changes;
+        }
     }
 
     /**
@@ -434,6 +484,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         if (list.isEmpty()) {
             return JNull.NULL;
         } else {
+            ++changes;
             final JanitorObject removed = list.remove(0);
             notifyUpdateReceivers();
             return removed;
@@ -450,6 +501,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
     public void set(JInt index, JanitorObject value) {
         final int jindex = index.janitorGetHostValue().intValue();
         while (list.size() <= jindex) {
+            ++changes;
             list.add(Janitor.NULL);
         }
         list.set(jindex, value);

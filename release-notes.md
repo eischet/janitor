@@ -30,6 +30,8 @@
 - Fixed: `parseJson` changed whole numbers beyond 2^53, e.g. long IDs: `9007199254740993` became `9007199254740992`. Whole
   numbers in the range of `int` are exact now, larger ones become floats instead of the largest `int`.
   `Janitor.numeric(double)` does the same for doubles that are out of range.
+- Fixed: a loop over a list notices every change that adds, removes or reorders elements, and fails. Before, removing the
+  second to last element silently skipped the last one. `remove(x)` without a match is not a change.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
