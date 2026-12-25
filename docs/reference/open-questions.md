@@ -44,13 +44,12 @@ the method.
 
 ### `datetime.formatAtTimezone(zone, pattern)`
 
-- Without a pattern, the zoned value is never computed, and the method fails with a `NullPointerException`.
-- With a pattern, it does not convert: it calls `LocalDateTime.atZone(zone)`, which attaches the zone to the same clock
-  time, so `@2024-03-05-14:30.formatAtTimezone("UTC", "HH:mm")` gives `"14:30"` in every host time zone; only patterns
-  that print the zone (`z`, `VV`, `XXX`) show a difference. The name suggests "this time, seen in zone X", i.e. a
-  conversion from the host's time zone to X.
+It does not convert: it calls `LocalDateTime.atZone(zone)`, which attaches the zone to the same clock time, so
+`@2024-03-05-14:30.formatAtTimezone("UTC", "HH:mm")` gives `"14:30"` in every host time zone; only patterns that print the
+zone (`z`, `VV`, `XXX`) show a difference. The name suggests "this time, seen in zone X", i.e. a conversion from the host's
+time zone to X.
 
-Both are planned to be fixed on top of the [configurable time zone](#time-zone), which defines what "the host's time
+This is planned to be fixed on top of the [configurable time zone](#time-zone), which defines what "the host's time
 zone" is. (`JDateTimeClass.__formatAtTimezone`)
 
 <a id="locale"></a>
