@@ -110,6 +110,7 @@ public class JanitorScript implements RunnableScript, JsonExportableObject {
                          final @Nullable String origin,
                          final boolean checking,
                          final boolean verbose) throws JanitorCompilerException {
+        InterpreterClasses.load();
         this.environment = environment;
         this.module = new ScriptSource(moduleName, source, origin);
 

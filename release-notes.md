@@ -85,6 +85,9 @@
 - Reference: the embedding example in `hosting.md` calls `Janitor.setUserProvider`, without which most scripts fail.
 - Fixed: an endless recursion that goes on in its `finally` blocks, as in `function f() { try { f(); } finally { f(); } }`,
   ends with a `JanitorStackOverflowException`; it practically never ended without a limit.
+- Fixed: a script that ran out of stack right when it was the first to use a class of the interpreter broke that class for all
+  scripts until the JVM was restarted; comparisons, for example, failed everywhere. These classes are now loaded before the
+  first script, which takes about 50 ms once.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -35,21 +35,6 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     private static final JanitorLogger log = JanitorLogger.getLogger(AbstractScriptProcess.class);
 
-    static {
-        // Java never tries again to initialize a class after this has failed. If the first script error of all came from a stack
-        // overflow, that would happen to the errors, and no script could report an error anymore until the JVM is restarted.
-        for (final Class<?> error : List.of(JanitorRuntimeException.class, JanitorStackOverflowException.class, JanitorNativeException.class,
-            JanitorArgumentException.class, JanitorNameException.class, JanitorTypeException.class, JanitorNotImplementedException.class,
-            JanitorInternalException.class, JanitorScriptThrownException.class, JanitorCancelledException.class,
-            JanitorTimeLimitExceededException.class, JanitorInstructionLimitExceededException.class)) {
-            try {
-                Class.forName(error.getName(), true, error.getClassLoader());
-            } catch (ClassNotFoundException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-    }
-
     private final JanitorRuntime runtime;
     private final VariableScope mainScope;
     private final @NotNull String processName;
@@ -68,6 +53,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
      * @param mainScope the script scope to start with
      */
     public AbstractScriptProcess(final JanitorRuntime runtime, final VariableScope mainScope, final @NotNull String processName) {
+        InterpreterClasses.load();
         this.runtime = runtime;
         this.mainScope = mainScope;
         this.currentScope = mainScope;
