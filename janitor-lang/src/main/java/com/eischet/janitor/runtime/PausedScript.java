@@ -295,7 +295,7 @@ public class PausedScript {
             read(call.moduleScope, module);
         }
         final Map<String, JanitorObject> globals = new LinkedHashMap<>();
-        for (Scope scope = main; scope != null && scope != builtin; scope = scope.getParent()) {
+        for (Scope scope = main; scope != null && scope != builtin; scope = scope instanceof VariableScope variables ? variables.getEnclosingScope() : scope.getParent()) {
             read(scope, globals);
         }
         put(result, VariableKind.LOCAL, locals);

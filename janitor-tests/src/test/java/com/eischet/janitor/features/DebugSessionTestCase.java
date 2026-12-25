@@ -316,6 +316,18 @@ public class DebugSessionTestCase extends JanitorTest {
     }
 
     @Test
+    void aTemplateShowsTheVariablesAroundItButNotThoseOfTheCaller() throws Exception {
+        session.setPauseOnErrors(true);
+        final var run = start("function f(p) { return '<%= missing %>'.expand({v: 3}); }\nfunction g() { hidden = 1; return f(2); }\nreturn g();");
+        final PausedScript paused = pauses.poll(10, TimeUnit.SECONDS);
+        assertNotNull(paused, "the script did not pause");
+        assertEquals("2", variable(paused, 0, VariableKind.GLOBAL, "p"));
+        assertNull(variable(paused, 0, VariableKind.GLOBAL, "hidden"));
+        session.close();
+        failure(run);
+    }
+
+    @Test
     void pauseOnErrorsOfHostCode() throws Exception {
         session.setPauseOnErrors(true);
         final var run = start("a = 1;\nboom();", process -> process.bindF("boom", (p, args) -> {
