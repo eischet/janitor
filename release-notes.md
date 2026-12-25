@@ -75,6 +75,7 @@
 - Changed: `++` and `--` also count floats: `x = 1.5; x++` was an error, `x += 1` was not.
 - Changed: `++` and `--` also count list elements, map entries and properties: `l[0]++` and `m.a++` were errors, `l[0] += 1` was not.
 - Changed: `"0".removeLeadingZeros()` and `"000".removeLeadingZeros()` are `"0"`; they were empty.
+- Changed: dividing a duration by zero is an error, like `1 / 0`; `@1d / 0` was a duration of 292 billion years.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

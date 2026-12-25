@@ -274,8 +274,12 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @param duration the duration
      * @param number the divisor
      * @return the scaled duration, expressed in seconds
+     * @throws ArithmeticException if the divisor is zero
      */
     public static JDuration divide(JanitorScriptProcess process, JDuration duration, Double number) {
+        if (number == 0) {
+            throw new ArithmeticException("/ by zero");
+        }
         return process.getBuiltins().duration((long) (((double) duration.toSeconds()) / number), JDurationKind.SECONDS);
     }
 
