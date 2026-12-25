@@ -3,6 +3,9 @@
 
 package com.eischet.janitor.compiler.ast.statement.specops;
 
+import com.eischet.janitor.api.types.JAssignable;
+import com.eischet.janitor.compiler.ast.statement.assignment.Assignment;
+import com.eischet.janitor.runtime.JanitorSemantics;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
@@ -49,15 +52,30 @@ public abstract class AnyFixOperator extends Statement implements Expression, Js
             final String id = ((Identifier) expr).getText();
             final ScopedVariable scoped = process.lookupScopedVar(id);
             if (scoped == null) {
-                throw new JanitorArgumentException(process, "variable not bound: '" + id + "'. cannot apply " + simpleClassNameOf(this) + " to it.");
+                throw new JanitorArgumentException(process, "variable not bound: '" + id + "'. cannot apply " + describe() + " to it.");
             }
             final JanitorObject currentValue = scoped.variable().janitorUnpack(); // or this?? final Variable currentValue = expr.evaluate(runningScript);
             final JanitorObject newValue = operate(process, currentValue);
             scoped.scope().assign(process, id, newValue);
             return pick(currentValue, newValue);
-        } else {
-            throw new JanitorArgumentException(process, "cannot apply " + this + " to " + expr);
         }
+        // e.g. list[0]++ or map.key++; the target is evaluated only once, like in list[0] += 1
+        final JanitorObject target = expr.evaluateForAssignment(process);
+        process.countInstruction();
+        if (target instanceof JAssignable assignable) {
+            final JanitorObject currentValue = Assignment.currentValue(process, target).janitorUnpack();
+            final JanitorObject newValue = operate(process, currentValue);
+            JanitorSemantics.assign(process, assignable, newValue);
+            return pick(currentValue, newValue);
+        }
+        throw new JanitorArgumentException(process, "cannot apply " + describe() + " to " + expr);
+    }
+
+    /**
+     * @return the operator, for error messages
+     */
+    protected String describe() {
+        return simpleClassNameOf(this);
     }
 
     /**

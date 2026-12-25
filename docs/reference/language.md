@@ -495,8 +495,8 @@ print(x);
 now a string
 ```
 
-Besides `=`, there are `+=`, `-=`, `*=`, `/=` and `%=`, and `++` and `--` before or after a variable. `x++` returns the
-old value, `++x` the new one. There is no `**`, `??=`, `&&=` or `||=`.
+Besides `=`, there are `+=`, `-=`, `*=`, `/=` and `%=`, and `++` and `--` before or after a variable, a list element
+(`list[0]++`), a map entry or a property (`map.count++`). `x++` returns the old value, `++x` the new one. There is no `**`, `??=`, `&&=` or `||=`.
 
 <a id="block-scope"></a>
 

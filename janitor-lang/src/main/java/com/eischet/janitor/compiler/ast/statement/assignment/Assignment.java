@@ -167,8 +167,12 @@ public abstract class Assignment extends Statement implements JsonExportableObje
 
     /**
      * Reads the current value of an assignment target, reporting a failing getter like a normal property read would.
+     * @param process the running script process
+     * @param target what {@link Expression#evaluateForAssignment} returned
+     * @return the current value
+     * @throws JanitorRuntimeException if it cannot be read
      */
-    private static JanitorObject currentValue(final JanitorScriptProcess process, final JanitorObject target) throws JanitorRuntimeException {
+    public static JanitorObject currentValue(final JanitorScriptProcess process, final JanitorObject target) throws JanitorRuntimeException {
         if (target instanceof TemporaryAssignable assignable) {
             try {
                 return assignable.resolve();
