@@ -26,6 +26,7 @@
 - Changed: a function no longer reads variables of the code that calls it; such a name is an error now, like any other unknown
   name. Functions of modules no longer read the global variables of the script that uses the module, either, including those
   that the host binds for that script; pass them as arguments. Hosts provide names for all modules in the built-in scope.
+- Fixed: the error for `++x` and `--x` on an unknown variable names the variable.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

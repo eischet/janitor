@@ -49,7 +49,7 @@ public abstract class AnyFixOperator extends Statement implements Expression, Js
             final String id = ((Identifier) expr).getText();
             final ScopedVariable scoped = process.lookupScopedVar(id);
             if (scoped == null) {
-                throw new JanitorArgumentException(process, "variable not bound: {}. cannot apply " + this + " to it.");
+                throw new JanitorArgumentException(process, "variable not bound: '" + id + "'. cannot apply " + simpleClassNameOf(this) + " to it.");
             }
             final JanitorObject currentValue = scoped.variable().janitorUnpack(); // or this?? final Variable currentValue = expr.evaluate(runningScript);
             final JanitorObject newValue = operate(process, currentValue);
