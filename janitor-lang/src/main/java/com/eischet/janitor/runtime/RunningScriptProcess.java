@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class RunningScriptProcess extends AbstractScriptProcess {
 
     private static final long ABORT_CHECK_MASK = 1023;
+    private static final int MAX_OVERFLOWED_FINALLY_BLOCKS = 1000;
 
     private final Script script;
     private long instructionCounter = 0;
@@ -53,6 +54,8 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     // for the debugger: the process that this one was started from, and the thread that runs the script
     private @Nullable RunningScriptProcess debugParent = null;
     private @Nullable Thread runThread = null;
+    // finally blocks that ran out of stack, too, after a stack overflow; shared with the processes that take part in this one's limits
+    private int @NotNull [] overflowedFinallyBlocks = {0};
     // the process whose limits also apply to this one
     private @Nullable RunningScriptProcess limitedBy = null;
 
@@ -115,6 +118,27 @@ public class RunningScriptProcess extends AbstractScriptProcess {
         }
     }
 
+    /**
+     * Tells if a finally block may run after a stack overflow. Every level of a recursion runs its own on the way out, and if they
+     * recurse as well, their number doubles with each level, so that the script would practically never end. A few blocks
+     * near the end of the stack always lack the room for what they do, so it takes many of them to stop this.
+     * <p>If this returns true, call {@link #finallyAfterOverflowDone()} when the block has ended without another overflow.</p>
+     * @return false if too many of these blocks have overflowed again
+     */
+    public boolean startFinallyAfterOverflow() {
+        if (overflowedFinallyBlocks[0] >= MAX_OVERFLOWED_FINALLY_BLOCKS) {
+            return false;
+        }
+        // counted before the block runs, because there may be no room left for it afterwards
+        overflowedFinallyBlocks[0]++;
+        return true;
+    }
+
+    /** A finally block that ran after a stack overflow has ended without another one. */
+    public void finallyAfterOverflowDone() {
+        overflowedFinallyBlocks[0]--;
+    }
+
     @Override
     public void setMaxRunTime(final @Nullable Duration maxRunTime) {
         this.maxRunTime = maxRunTime;
@@ -166,6 +190,7 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     public void inheritLimits(final @NotNull JanitorScriptProcess parent) {
         if (parent instanceof RunningScriptProcess running) {
             limitedBy = running;
+            overflowedFinallyBlocks = running.overflowedFinallyBlocks;
             maxInstructionCount = 0;
             maxRunTime = null;
         }

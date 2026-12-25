@@ -258,7 +258,8 @@ another one, e.g. in a module resolver of its own, calls `process.inheritLimits(
 A script cannot escape these limits: `catch` does not see the error, and every further instruction, also in a `finally`
 block, fails again. All three errors extend `JanitorAbortException`, so a host can catch them together. So does
 `JanitorStackOverflowException`, which ends a script that nests its function calls more deeply than the Java stack of its
-thread allows, usually in an endless recursion; the `finally` blocks of the script still run after it. A function that
+thread allows, usually in an endless recursion; the `finally` blocks of the script still run after it, unless they
+keep running out of stack, too. A function that
 the host calls later as a callback runs in a new process, which gets the environment's defaults, not the limits of the
 run that created the function.
 

@@ -83,6 +83,8 @@
 - Fixed: source code that is nested too deeply, e.g. in 5000 parentheses, is a `JanitorCompilerException` instead of a
   `StackOverflowError`.
 - Reference: the embedding example in `hosting.md` calls `Janitor.setUserProvider`, without which most scripts fail.
+- Fixed: an endless recursion that goes on in its `finally` blocks, as in `function f() { try { f(); } finally { f(); } }`,
+  ends with a `JanitorStackOverflowException`; it practically never ended without a limit.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -8,8 +8,10 @@ import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
 import com.eischet.janitor.api.errors.runtime.JanitorAbortException;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.api.errors.runtime.JanitorStackOverflowException;
 import com.eischet.janitor.api.scopes.Location;
 import com.eischet.janitor.compiler.ast.statement.Statement;
+import com.eischet.janitor.runtime.RunningScriptProcess;
 import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.toolbox.json.api.JsonExportableObject;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
@@ -45,6 +47,7 @@ public class TryCatchFinally extends Statement implements JsonExportableObject {
 
     @Override
     public void execute(final JanitorScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
+        boolean overflow = false;
         try {
             if (catchBlock != null) {
                 try {
@@ -74,6 +77,9 @@ public class TryCatchFinally extends Statement implements JsonExportableObject {
                     throw new JanitorNativeException(process, runtimeException.getMessage(), runtimeException);
                 }
             }
+        } catch (StackOverflowError | JanitorStackOverflowException e) {
+            overflow = true;
+            throw e;
         } finally {
             // This must run on every way out of the try/catch above: normal completion, a JanitorRuntimeException
             // (caught above or not, e.g. thrown again from inside the catch block), and also a control flow
@@ -88,7 +94,28 @@ public class TryCatchFinally extends Statement implements JsonExportableObject {
             // was in flight (an exception, or a control-flow signal) keeps propagating afterward automatically,
             // with no explicit rethrow needed -- see FirstParserTestCase#tryFinallyRunsOnControlFlow for tests.
             if (finallyBlock != null) {
-                finallyBlock.execute(process);
+                if (overflow && process instanceof RunningScriptProcess running) {
+                    executeFinallyAfterOverflow(running);
+                } else {
+                    finallyBlock.execute(process);
+                }
+            }
+        }
+    }
+
+    private void executeFinallyAfterOverflow(final RunningScriptProcess process) throws JanitorRuntimeException, JanitorControlFlowException {
+        if (!process.startFinallyAfterOverflow()) {
+            return;
+        }
+        boolean again = false;
+        try {
+            finallyBlock.execute(process);
+        } catch (StackOverflowError | JanitorStackOverflowException e) {
+            again = true;
+            throw e;
+        } finally {
+            if (!again) {
+                process.finallyAfterOverflowDone();
             }
         }
     }
