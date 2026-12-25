@@ -26,6 +26,9 @@ import java.util.StringJoiner;
  */
 public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterable, JsonExportableList {
 
+    /** Counts the changes that add or remove elements, so that a loop over the set notices them. */
+    private int changes;
+
     private JSet(final Dispatcher<JanitorWrapper<Set<JanitorObject>>> dispatcher, final Set<JanitorObject> set) {
         super(dispatcher, set);
     }
@@ -50,9 +53,13 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
         return !wrapped.isEmpty();
     }
 
+    /**
+     * Iterates over the elements. Adding or removing elements in the meantime makes the iterator fail at its next step.
+     * @return the iterator
+     */
     @Override
     public Iterator<JanitorObject> getIterator() {
-        return wrapped.iterator();
+        return new ChangeCheckingIterator(wrapped.iterator(), () -> changes, "the set was changed while a loop was running over it; loop over a copy instead, e.g. set.toList()");
     }
 
     /**
@@ -70,7 +77,7 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
      * @see HashSet#add(Object)
      */
     public boolean add(JanitorObject value) {
-        return wrapped.add(value);
+        return changed(wrapped.add(value));
     }
 
     /**
@@ -80,7 +87,14 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
      * @see HashSet#remove(Object)
      */
     public boolean remove(JanitorObject value) {
-        return wrapped.remove(value);
+        return changed(wrapped.remove(value));
+    }
+
+    private boolean changed(final boolean changed) {
+        if (changed) {
+            ++changes;
+        }
+        return changed;
     }
 
     /**

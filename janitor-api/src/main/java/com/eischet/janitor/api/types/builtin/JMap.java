@@ -32,6 +32,9 @@ import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
  */
 public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> implements JIterable, JsonWriter, JsonExportableObject {
 
+    /** Counts the changes that add or remove entries, so that a loop over the map notices them. */
+    private int changes;
+
     /**
      * Create a new JMap.
      */
@@ -70,9 +73,22 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
         return wrapped.size();
     }
 
+    /**
+     * Iterates over the keys. Adding or removing entries in the meantime makes the iterator fail at its next step.
+     *
+     * @return the iterator
+     */
     @Override
     public Iterator<JanitorObject> getIterator() {
-        return wrapped.keySet().iterator();
+        return new ChangeCheckingIterator(wrapped.keySet().iterator(), () -> changes, "the map was changed while a loop was running over it; loop over a copy instead, e.g. map.keys()");
+    }
+
+    private void store(final JanitorObject key, final JanitorObject value) {
+        final int size = wrapped.size();
+        wrapped.put(key, value);
+        if (wrapped.size() != size) {
+            ++changes;
+        }
     }
 
     /**
@@ -184,7 +200,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
     public void put(final @NotNull JanitorObject key, final @NotNull JanitorObject value) {
         SelfReferenceException.reject(this, key);
         SelfReferenceException.reject(this, value);
-        wrapped.put(key, value);
+        store(key, value);
     }
 
     /**
@@ -196,7 +212,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void put(final @NotNull String key, final @Nullable String value) {
-        wrapped.put(Janitor.string(key),  Janitor.nullableString(value));
+        store(Janitor.string(key), Janitor.nullableString(value));
     }
 
     /**
@@ -208,7 +224,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void put(final @NotNull String key, final boolean value) {
-        wrapped.put(Janitor.string(key), Janitor.toBool(value));
+        store(Janitor.string(key), Janitor.toBool(value));
     }
 
     /**
@@ -220,7 +236,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void put(final @NotNull String key, final int value) {
-        wrapped.put(Janitor.string(key), Janitor.integer(value));
+        store(Janitor.string(key), Janitor.integer(value));
     }
 
     /**
@@ -264,7 +280,12 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public @NotNull JanitorObject remove(final JanitorObject key) {
-        return Janitor.nullableObject(wrapped.remove(key));
+        final int size = wrapped.size();
+        final JanitorObject removed = wrapped.remove(key);
+        if (wrapped.size() != size) {
+            ++changes;
+        }
+        return Janitor.nullableObject(removed);
     }
 
     /**
@@ -343,6 +364,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void clear() {
+        ++changes;
         wrapped.clear();
     }
 

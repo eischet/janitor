@@ -64,6 +64,8 @@
   in the code of a template (`<%= ... %>`) work as before.
 - Fixed: `toJson()` writes sets inside of lists and maps as arrays; it failed.
 - Fixed: `l.addAll(l)` doubles the list; it added one element and failed.
+- Changed: a loop over a map or set notices every change that adds or removes entries, and fails, like a loop over a list. Before,
+  changes in the last round went unnoticed. Storing another value under a key that exists is not a change.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
