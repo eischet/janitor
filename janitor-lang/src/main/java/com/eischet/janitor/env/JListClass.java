@@ -288,7 +288,11 @@ public class JListClass {
         // reading the index, which made this method always throw whenever actually called with the
         // 2 arguments it needs, i.e. list.put(i, x) never worked at all.
         arguments.require(2);
-        self.put(arguments.getInt(0), arguments.get(1));
+        try {
+            self.put(arguments.getInt(0), arguments.get(1));
+        } catch (SelfReferenceException e) {
+            throw new JanitorArgumentException(process, e.getMessage());
+        }
         return JNull.NULL;
     }
 
@@ -302,7 +306,12 @@ public class JListClass {
      */
     public static JNull __addAll(final JList self, final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
         arguments.require(1);
-        for (final JanitorObject jObj : arguments.getRequired(0, JList.class)) {
+        final JList other = arguments.getRequired(0, JList.class);
+        // before anything is added, so that a rejected call does not add some of the elements
+        if (other != self && other.stream().anyMatch(element -> element == self)) {
+            throw new JanitorArgumentException(process, "a list cannot contain itself");
+        }
+        for (final JanitorObject jObj : other) {
             self.add(jObj);
         }
         return JNull.NULL;
@@ -354,10 +363,14 @@ public class JListClass {
      */
     public static JNull __add(final JList self, final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
         arguments.require(1, 2);
-        if (arguments.size() == 1) {
-            self.add(arguments.get(0));
-        } else {
-            self.add(arguments.getInt(0), arguments.get(1));
+        try {
+            if (arguments.size() == 1) {
+                self.add(arguments.get(0));
+            } else {
+                self.add(arguments.getInt(0), arguments.get(1));
+            }
+        } catch (SelfReferenceException e) {
+            throw new JanitorArgumentException(process, e.getMessage());
         }
         return JNull.NULL;
     }

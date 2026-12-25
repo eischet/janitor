@@ -6,12 +6,14 @@ package com.eischet.janitor.env;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorEnvironment;
 import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JMap;
 import com.eischet.janitor.api.types.builtin.JNull;
 import com.eischet.janitor.api.types.builtin.JString;
+import com.eischet.janitor.api.types.builtin.SelfReferenceException;
 import com.eischet.janitor.api.types.functions.JCallArgs;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -102,7 +104,11 @@ public class JMapClass {
      */
     public static JanitorObject __put(JanitorWrapper<Map<JanitorObject, JanitorObject>> mapJanitorWrapper, JanitorScriptProcess process, JCallArgs jCallArgs) throws JanitorRuntimeException {
         jCallArgs.require(2);
-        ((JMap) mapJanitorWrapper).put(jCallArgs.get(0), jCallArgs.get(1));
+        try {
+            ((JMap) mapJanitorWrapper).put(jCallArgs.get(0), jCallArgs.get(1));
+        } catch (SelfReferenceException e) {
+            throw new JanitorArgumentException(process, e.getMessage());
+        }
         return JNull.NULL;
     }
 

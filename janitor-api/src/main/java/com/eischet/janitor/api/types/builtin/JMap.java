@@ -90,10 +90,12 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
     @Override
     public @NotNull String janitorToString() {
         final StringJoiner joiner = new StringJoiner(", ", "{", "}");
-        for (final Map.Entry<JanitorObject, JanitorObject> entry : wrapped.entrySet()) {
-            final JanitorObject key = entry.getKey();
-            final JanitorObject value = entry.getValue();
-            joiner.add((key == null ? "null" : key.janitorToString()) + "=" + (value == null ? "null" : value.janitorToString()));
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.TEXT, this)) {
+            for (final Map.Entry<JanitorObject, JanitorObject> entry : wrapped.entrySet()) {
+                final JanitorObject key = entry.getKey();
+                final JanitorObject value = entry.getValue();
+                joiner.add((key == null ? "null" : key.janitorToString()) + "=" + (value == null ? "null" : value.janitorToString()));
+            }
         }
         return joiner.toString();
     }
@@ -119,7 +121,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
             return TemporaryAssignable.of(name, wrapped.getOrDefault(nameAsString, Janitor.NULL), new RuntimeConsumer<JanitorObject>() {
                 @Override
                 public void accept(JanitorObject object) throws Exception {
-                    wrapped.put(nameAsString, object);
+                    put(nameAsString, object);
                 }
             });
         }
@@ -143,7 +145,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void put(final String key, final @NotNull JanitorObject value) {
-        wrapped.put(Janitor.nullableString(key), value);
+        put(Janitor.nullableString(key), value);
     }
 
     /**
@@ -180,6 +182,8 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void put(final @NotNull JanitorObject key, final @NotNull JanitorObject value) {
+        SelfReferenceException.reject(this, key);
+        SelfReferenceException.reject(this, value);
         wrapped.put(key, value);
     }
 
@@ -274,10 +278,42 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
         return TemporaryAssignable.of(key.janitorToString(), get(key), value -> put(key, value));
     }
 
+    /** The text of this map for logs and error messages of the host. This never fails, not even if the map contains itself. */
     @Override
     @Contract(pure = true)
     public String toString() {
-        return janitorToString();
+        try {
+            return janitorToString();
+        } catch (SelfReferenceException e) {
+            return "{...}";
+        }
+    }
+
+    /**
+     * Two maps are equal if they have equal values for equal keys.
+     *
+     * @param object the other object
+     * @return true if it is a map with equal entries
+     * @throws SelfReferenceException if the maps contain themselves, unless another difference is found first
+     */
+    @Override
+    public boolean equals(final Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof JMap other) || wrapped.size() != other.wrapped.size()) {
+            return false;
+        }
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.COMPARE, this, other)) {
+            return super.equals(other);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.HASH, this)) {
+            return super.hashCode();
+        }
     }
 
     /**
@@ -297,7 +333,9 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
      */
     @Contract(mutates = "this")
     public void putAll(final @NotNull JMap map) {
-        this.wrapped.putAll(map.janitorGetHostValue());
+        if (map != this) {
+            map.janitorGetHostValue().forEach(this::put);
+        }
     }
 
     /**
@@ -405,6 +443,14 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
     @Contract(mutates = "param")
     @Override
     public void writeJson(final JsonOutputStream producer) throws JsonException {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.JSON, this)) {
+            writeEntries(producer);
+        } catch (SelfReferenceException e) {
+            throw new JsonException("cannot write json: " + e.getMessage(), e);
+        }
+    }
+
+    private void writeEntries(final JsonOutputStream producer) throws JsonException {
         producer.beginObject();
 
         for (final Map.Entry<JanitorObject, JanitorObject> pair : wrapped.entrySet()) {

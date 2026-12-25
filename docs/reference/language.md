@@ -672,6 +672,10 @@ ababab
 integer equals a float with the same value. This also holds for lists inside of other lists, maps and sets. Values of different kinds are not equal: `"1" == 1` is `false`. `~=`
 compares strings ignoring case.
 
+A list or map cannot contain itself: `items.add(items)` and `map.x = map` are errors. If it contains itself in a roundabout
+way, e.g. as an element of one of its elements, then comparing it, converting it to text or JSON, and using it as a key of a
+map or in a set are errors.
+
 `<`, `<=`, `>` and `>=` work for numbers, strings, dates, datetimes and durations. Comparing values that cannot be
 compared, like a number and a string, is an error. Comparisons cannot be chained: `1 < x < 3` is an error; write
 `1 < x and x < 3`.

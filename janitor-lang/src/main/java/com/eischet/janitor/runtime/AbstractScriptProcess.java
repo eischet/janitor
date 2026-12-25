@@ -17,6 +17,7 @@ import com.eischet.janitor.api.scopes.ScopedVariable;
 import com.eischet.janitor.api.scopes.VariableScope;
 import com.eischet.janitor.api.types.builtin.JNull;
 import com.eischet.janitor.api.types.builtin.JString;
+import com.eischet.janitor.api.types.builtin.Traversal;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.logging.JanitorLogger;
 import com.eischet.janitor.template.TemplateParser;
@@ -273,6 +274,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
      */
     public static @NotNull JanitorStackOverflowException stackOverflow(final @NotNull JanitorScriptProcess process, final @NotNull Scope scope, final @NotNull StackOverflowError cause) {
         requireStack(500, 0, 0, 0, 0);
+        Traversal.reset();
         if (process instanceof AbstractScriptProcess running && scope instanceof VariableScope variables) {
             running.currentScope = variables;
         }

@@ -22,8 +22,6 @@ import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -204,6 +202,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
                 "[" + index.janitorToString() + "]",
                 get(index),
                 value -> {
+                    SelfReferenceException.reject(this, value);
                     list.set(resolveExistingIndex(index), value);
                     notifyUpdateReceivers();
                 }
@@ -325,6 +324,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         }
         final List<JanitorObject> replacement = toReplacementList(replacementValue);
         final int removeEnd = Math.max(startIndex, endIndex);
+        replacement.forEach(element -> SelfReferenceException.reject(this, element));
         ++changes;
         list.subList(startIndex, removeEnd).clear();
         list.addAll(startIndex, replacement);
@@ -343,6 +343,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param value the value
      */
     public void add(JInt index, JanitorObject value) {
+        SelfReferenceException.reject(this, value);
         final int len = list.size();
         final int resolved = clamp(toIndex(index.getAsInt(), len), 0, len);
         ++changes;
@@ -356,8 +357,10 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param value the value
      */
     public void add(JanitorObject value) {
+        final JanitorObject adding = value.janitorUnpack();
+        SelfReferenceException.reject(this, adding);
         ++changes;
-        list.add(value.janitorUnpack());
+        list.add(adding);
         notifyUpdateReceivers();
     }
 
@@ -386,6 +389,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param value the value
      */
     public void put(JInt index, JanitorObject value) {
+        SelfReferenceException.reject(this, value);
         list.set(resolveExistingIndex(index), value);
         notifyUpdateReceivers();
     }
@@ -501,6 +505,7 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
      * @param value the value
      */
     public void set(JInt index, JanitorObject value) {
+        SelfReferenceException.reject(this, value);
         final int jindex = index.janitorGetHostValue().intValue();
         while (list.size() <= jindex) {
             ++changes;
@@ -569,6 +574,14 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
 
     @Override
     public void writeJson(final JsonOutputStream producer) throws JsonException {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.JSON, this)) {
+            writeElements(producer);
+        } catch (SelfReferenceException e) {
+            throw new JsonException("cannot write json: " + e.getMessage(), e);
+        }
+    }
+
+    private void writeElements(final JsonOutputStream producer) throws JsonException {
         producer.beginArray();
         for (final JanitorObject jObj : list) {
             if (jObj instanceof JsonExportable ex) {
@@ -582,18 +595,13 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         producer.endArray();
     }
 
-    /** A comparison of two lists that is running, and the one around it. */
-    private record Comparison(JList left, JList right, Comparison outer) {
-    }
-
-    private static final ThreadLocal<Comparison> COMPARISON = new ThreadLocal<>();
-
     /**
      * Two lists are equal if they have equal elements in the same order. Lists are mutable: a list that is changed while it is a key of
      * a map or an element of a set is not found there anymore, like Java's own lists.
      *
      * @param object the other object
      * @return true if it is a list with equal elements
+     * @throws SelfReferenceException if the lists contain themselves, unless another difference is found first
      */
     @Override
     public boolean equals(final Object object) {
@@ -603,62 +611,26 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
         if (!(object instanceof JList other) || list.size() != other.list.size()) {
             return false;
         }
-        final Comparison outer = COMPARISON.get();
-        for (Comparison running = outer; running != null; running = running.outer) {
-            if (running.left == this && running.right == other) {
-                return true; // the lists contain themselves: they are equal unless the running comparison finds another difference
-            }
-        }
-        COMPARISON.set(new Comparison(this, other, outer));
-        try {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.COMPARE, this, other)) {
             return list.equals(other.list);
-        } finally {
-            if (outer == null) {
-                COMPARISON.remove();
-            } else {
-                COMPARISON.set(outer);
-            }
         }
     }
 
     @Override
     public int hashCode() {
-        return hashCode(this, 3);
-    }
-
-    // Lists, maps and sets nested too deeply only count with their size, because they may contain this list again.
-    private static int hashCode(final JanitorObject element, final int depth) {
-        if (element instanceof JList nested) {
-            int result = nested.list.size();
-            if (depth > 0) {
-                for (final JanitorObject inner : nested.list) {
-                    result = 31 * result + hashCode(inner, depth - 1);
-                }
-            }
-            return result;
-        } else if (element instanceof JMap map) {
-            int result = map.size();
-            if (depth > 0) {
-                for (final Map.Entry<JanitorObject, JanitorObject> entry : map.janitorGetHostValue().entrySet()) {
-                    result += 31 * hashCode(entry.getKey(), depth - 1) ^ hashCode(entry.getValue(), depth - 1); // in any order
-                }
-            }
-            return result;
-        } else if (element instanceof JSet set) {
-            int result = set.size();
-            if (depth > 0) {
-                for (final JanitorObject inner : set.janitorGetHostValue()) {
-                    result += hashCode(inner, depth - 1); // in any order
-                }
-            }
-            return result;
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.HASH, this)) {
+            return list.hashCode();
         }
-        return Objects.hashCode(element);
     }
 
+    /** The text of this list for logs and error messages of the host. This never fails, not even if the list contains itself. */
     @Override
     public String toString() {
-        return list.toString();
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.HOST_TEXT, this)) {
+            return list.toString();
+        } catch (SelfReferenceException e) {
+            return "[...]";
+        }
     }
 
     /**
@@ -668,8 +640,10 @@ public class JList extends JanitorComposed<JList> implements JIterable, Iterable
     @Override
     public @NotNull String janitorToString() {
         final StringJoiner joiner = new StringJoiner(", ", "[", "]");
-        for (final JanitorObject element : list) {
-            joiner.add(element == null ? "null" : element.janitorToString());
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.TEXT, this)) {
+            for (final JanitorObject element : list) {
+                joiner.add(element == null ? "null" : element.janitorToString());
+            }
         }
         return joiner.toString();
     }

@@ -75,13 +75,4 @@ public class NestedListEqualityTestCase extends JanitorTest {
         assertNotEquals(left, right);
     }
 
-    @Test
-    void listsThatContainThemselves() throws Exception {
-        assertEquals("true", run("a = [1]; a.add(a); b = [1]; b.add(b); return a == b;"));
-        assertEquals("false", run("a = [1]; a.add(a); b = [2]; b.add(b); return a == b;"));
-        assertEquals("true", run("a = []; a.add({x: a}); b = []; b.add({x: b}); return a == b;"));
-        assertEquals("1", run("a = [1]; a.add(a); b = [1]; b.add(b); return [a, b].toSet().size();"));
-        assertEquals("1", run("a = []; a.add({x: a}); b = []; b.add({x: b}); return [a, b].toSet().size();"));
-    }
-
 }
