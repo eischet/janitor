@@ -4,6 +4,7 @@
 package com.eischet.janitor.env;
 
 import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
@@ -11,6 +12,7 @@ import com.eischet.janitor.api.types.builtin.JBool;
 import com.eischet.janitor.api.types.builtin.JInt;
 import com.eischet.janitor.api.types.builtin.JList;
 import com.eischet.janitor.api.types.builtin.JSet;
+import com.eischet.janitor.api.types.builtin.SelfReferenceException;
 import com.eischet.janitor.api.types.functions.JCallArgs;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
@@ -32,7 +34,11 @@ public class JSetClass {
      */
     public static JBool __add(final JanitorWrapper<Set<JanitorObject>> _self, final JanitorScriptProcess process, final JCallArgs arguments) throws JanitorRuntimeException {
         final JSet self = ((JSet) _self);
-        return Janitor.toBool(self.add(arguments.require(1).get(0)));
+        try {
+            return Janitor.toBool(self.add(arguments.require(1).get(0)));
+        } catch (SelfReferenceException e) {
+            throw new JanitorArgumentException(process, e.getMessage());
+        }
     }
 
     /**

@@ -66,6 +66,8 @@
 - Fixed: `l.addAll(l)` doubles the list; it added one element and failed.
 - Changed: a loop over a map or set notices every change that adds or removes entries, and fails, like a loop over a list. Before,
   changes in the last round went unnoticed. Storing another value under a key that exists is not a change.
+- Changed: sets cannot be put into themselves (`s.add(s)`), like lists and maps; using a set that contains itself in a roundabout
+  way is an error that scripts can catch. Before, the script ended with a stack overflow.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

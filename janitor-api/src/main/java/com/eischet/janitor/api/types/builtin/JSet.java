@@ -42,8 +42,10 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
     @Override
     public @NotNull String janitorToString() {
         final StringJoiner joiner = new StringJoiner(", ", "[", "]");
-        for (final JanitorObject element : wrapped) {
-            joiner.add(element == null ? "null" : element.janitorToString());
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.TEXT, this)) {
+            for (final JanitorObject element : wrapped) {
+                joiner.add(element == null ? "null" : element.janitorToString());
+            }
         }
         return joiner.toString();
     }
@@ -74,9 +76,11 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
      * Add an element to the set.
      * @param value the value
      * @return true if the set did not already contain the element
+     * @throws SelfReferenceException if the element is this set itself
      * @see HashSet#add(Object)
      */
     public boolean add(JanitorObject value) {
+        SelfReferenceException.reject(this, value);
         return changed(wrapped.add(value));
     }
 
@@ -107,6 +111,42 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
         return wrapped.contains(value);
     }
 
+    /**
+     * Two sets are equal if they have equal elements.
+     * @param object the other object
+     * @return true if it is a set with equal elements
+     * @throws SelfReferenceException if the sets contain themselves, unless another difference is found first
+     */
+    @Override
+    public boolean equals(final Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof JSet other) || wrapped.size() != other.wrapped.size()) {
+            return false;
+        }
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.COMPARE, this, other)) {
+            return super.equals(other);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.HASH, this)) {
+            return super.hashCode();
+        }
+    }
+
+    /** The text of this set for logs and error messages of the host. This never fails, not even if the set contains itself. */
+    @Override
+    public String toString() {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.HOST_TEXT, this)) {
+            return wrapped.toString();
+        } catch (SelfReferenceException e) {
+            return "[...]";
+        }
+    }
+
     @Override
     public boolean isDefaultOrEmpty() {
         return wrapped.isEmpty();
@@ -115,6 +155,14 @@ public class JSet extends JanitorWrapper<Set<JanitorObject>> implements JIterabl
     /** Writes the elements as a JSON array, in no particular order. */
     @Override
     public void writeJson(final JsonOutputStream producer) throws JsonException {
+        try (Traversal ignored = Traversal.enter(Traversal.Operation.JSON, this)) {
+            writeElements(producer);
+        } catch (SelfReferenceException e) {
+            throw new JsonException("cannot write json: " + e.getMessage(), e);
+        }
+    }
+
+    private void writeElements(final JsonOutputStream producer) throws JsonException {
         producer.beginArray();
         for (final JanitorObject element : wrapped) {
             if (element instanceof JsonExportable exportable) {

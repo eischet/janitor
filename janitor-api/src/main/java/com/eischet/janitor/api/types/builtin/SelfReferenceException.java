@@ -6,7 +6,7 @@ package com.eischet.janitor.api.types.builtin;
 import com.eischet.janitor.api.types.JanitorObject;
 import org.jetbrains.annotations.NotNull;
 
-/** Thrown when a list or map would be put into itself, or when one that contains itself in a roundabout way is used. */
+/** Thrown when a list, map or set would be put into itself, or when one that contains itself in a roundabout way is used. */
 public class SelfReferenceException extends IllegalArgumentException {
     SelfReferenceException(final @NotNull String message) {
         super(message);
@@ -14,7 +14,7 @@ public class SelfReferenceException extends IllegalArgumentException {
 
     /**
      * Rejects putting a container into itself. This does not search the value: roundabout ways are found when the container is used.
-     * @param container the list or map
+     * @param container the list, map or set
      * @param value what is going to be put into it
      */
     static void reject(final @NotNull JanitorObject container, final JanitorObject value) {
