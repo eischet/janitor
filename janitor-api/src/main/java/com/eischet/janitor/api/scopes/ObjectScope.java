@@ -8,6 +8,7 @@ import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JMap;
+import com.eischet.janitor.api.types.builtin.JString;
 import com.eischet.janitor.api.types.dispatch.HasDispatcher;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,10 +29,12 @@ import java.util.List;
 public class ObjectScope implements Scope {
 
     private final @NotNull JanitorObject object;
+    private final @Nullable JMap map;
     private final @Nullable Scope parent;
 
-    private ObjectScope(final @NotNull JanitorObject object, final @Nullable Scope parent) {
+    private ObjectScope(final @NotNull JanitorObject object, final @Nullable JMap map, final @Nullable Scope parent) {
         this.object = object;
+        this.map = map;
         this.parent = parent;
     }
 
@@ -41,7 +44,7 @@ public class ObjectScope implements Scope {
      * @return the scope
      */
     public static @NotNull ObjectScope of(final @NotNull JanitorObject object, final @Nullable Scope parent) {
-        return new ObjectScope(object instanceof JMap map ? map.readonlyView() : object, parent);
+        return object instanceof JMap map ? new ObjectScope(map.readonlyView(), map, parent) : new ObjectScope(object, null, parent);
     }
 
     /**
@@ -88,6 +91,9 @@ public class ObjectScope implements Scope {
 
     @Override
     public @NotNull @Unmodifiable Collection<String> names() {
+        if (map != null) {
+            return map.keySet().stream().filter(JString.class::isInstance).map(JanitorObject::janitorToString).toList();
+        }
         if (object instanceof HasDispatcher<?> hasDispatcher) {
             return hasDispatcher.getDispatcher().streamAttributeNames().distinct().toList();
         }

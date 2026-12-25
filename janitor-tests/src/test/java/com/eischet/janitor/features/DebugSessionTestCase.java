@@ -321,6 +321,7 @@ public class DebugSessionTestCase extends JanitorTest {
         final var run = start("function f(p) { return '<%= missing %>'.expand({v: 3}); }\nfunction g() { hidden = 1; return f(2); }\nreturn g();");
         final PausedScript paused = pauses.poll(10, TimeUnit.SECONDS);
         assertNotNull(paused, "the script did not pause");
+        assertEquals("3", variable(paused, 0, VariableKind.GLOBAL, "v"), "a value of the template");
         assertEquals("2", variable(paused, 0, VariableKind.GLOBAL, "p"));
         assertNull(variable(paused, 0, VariableKind.GLOBAL, "hidden"));
         session.close();
