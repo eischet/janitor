@@ -51,6 +51,7 @@
   what `equals` and `hashCode` of `JInt`, `JFloat`, `JDate` and `JDateTime` do now.
 - Changed: ints and floats are compared exactly, also beyond 2^53. `9007199254740993 == 9007199254740992.0` was true, because the int
   was rounded to a float first.
+- Fixed: `help(module)` shows the documentation of modules that are registered with `ScriptModuleLazy`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -96,7 +96,7 @@ public class ScriptModuleLazy extends JanitorModuleRegistration {
             final RunnableScript script = getCompiled(process);
             final ResultAndScope result = script.runAndKeepGlobals(process.getRuntime(), bindings == null ? g -> {
             } : bindings);
-            return new ScriptModule.ModuleFromScope(result.getScope());
+            return new ScriptModule.ModuleFromScope(result.getScope(), script.getDocumentation());
         }
     }
 

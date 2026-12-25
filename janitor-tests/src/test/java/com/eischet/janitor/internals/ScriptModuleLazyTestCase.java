@@ -164,4 +164,9 @@ public class ScriptModuleLazyTestCase extends JanitorTest {
         assertNotNull(getCachedCompiledScript(module));
     }
 
+    @Test
+    public void theModuleIsDocumented() throws Exception {
+        assertEquals("Doc.\n", run(new ScriptModuleLazy("documented", "/*! Doc. */ x = 1;", null), "import documented; print(help(documented));"));
+    }
+
 }
