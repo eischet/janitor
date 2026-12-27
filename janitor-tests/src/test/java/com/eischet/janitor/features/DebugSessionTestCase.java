@@ -187,6 +187,34 @@ public class DebugSessionTestCase extends JanitorTest {
     }
 
     @Test
+    void breakpointsByOriginTellFilesOfTheSameNameApart() throws Exception {
+        final String source = "a = 1;\nreturn a;";
+        session.setBreakpointsByOrigin("/a/util.janitor", List.of(new Breakpoint(2)));
+        for (final String origin : Arrays.asList("/b/util.janitor", "/a/util.janitor", null)) {
+            final RunnableScript script = runtime.compile("util.janitor", source, origin);
+            final Future<JanitorObject> run = executor.submit(() -> script.run(runtime, process -> process.setDebugger(session)));
+            if ("/a/util.janitor".equals(origin)) {
+                pausedAt(2).resume();
+            }
+            assertEquals("1", result(run));
+            assertTrue(pauses.isEmpty());
+        }
+    }
+
+    @Test
+    void breakpointsByNameAndByOriginAddUp() throws Exception {
+        session.setBreakpoints("util.janitor", List.of(new Breakpoint(1)));
+        session.setBreakpointsByOrigin("/a/util.janitor", List.of(new Breakpoint(2)));
+        final RunnableScript script = runtime.compile("util.janitor", "a = 1;\nb = 2;\nreturn b;", "/a/util.janitor");
+        final Future<JanitorObject> run = executor.submit(() -> script.run(runtime, process -> process.setDebugger(session)));
+        pausedAt(1).resume();
+        final PausedScript paused = pausedAt(2);
+        session.setBreakpointsByOrigin("/a/util.janitor", List.of());
+        paused.resume();
+        assertEquals("2", result(run));
+    }
+
+    @Test
     void breakpointInACallbackThatInheritsTheDebugger() throws Exception {
         breakAt(2);
         final var run = start("callLater(() -> {\n  return 7;\n});\nreturn 1;", process ->

@@ -320,6 +320,8 @@ session.close();                                       // all paused scripts con
 - `script.getStatementLines()` returns the lines on which a breakpoint is possible. One on any other line moves down to the
   next of them. If several statements start on a line, the script pauses before the first one. It pauses at the head of
   a loop once, not on every iteration.
+- `setBreakpoints` takes the name of the script or module. `setBreakpointsByOrigin` takes the origin it was compiled with, e.g.
+  the path of its file, and tells files of the same name in different directories apart. If a module has both, both apply.
 - A condition pauses the script if it is true, and also if it fails; `paused.getError()` then tells why. It is evaluated
   every time the line is reached.
 - `evaluate` takes any expression, including function calls, but no statements. It runs with the rights of the script, and

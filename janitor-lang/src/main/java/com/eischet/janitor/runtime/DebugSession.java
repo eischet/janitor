@@ -95,6 +95,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
 
     private final @NotNull Listener listener;
     private final Map<String, ModuleBreakpoints> breakpoints = new ConcurrentHashMap<>();
+    private final Map<String, ModuleBreakpoints> breakpointsByOrigin = new ConcurrentHashMap<>();
     private final Set<PausedScript> pausedScripts = ConcurrentHashMap.newKeySet();
     private volatile boolean pauseOnErrors = false;
     private final AtomicInteger pauseRequests = new AtomicInteger();
@@ -113,11 +114,39 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
      * @param breakpoints all its breakpoints, empty to remove them
      */
     public void setBreakpoints(final @NotNull String moduleName, final @NotNull Collection<Breakpoint> breakpoints) {
+        replace(this.breakpoints, moduleName, breakpoints);
+    }
+
+    /**
+     * Replaces the breakpoints of the script or module with this origin, e.g. of a file; unlike the name, it tells files of the
+     * same name in different directories apart. A module pauses at the breakpoints of its name and at those of its origin.
+     * @param origin      where the source came from, exactly as the script was compiled with it, see {@link ScriptSource#getOrigin()}
+     * @param breakpoints all its breakpoints, empty to remove them
+     */
+    public void setBreakpointsByOrigin(final @NotNull String origin, final @NotNull Collection<Breakpoint> breakpoints) {
+        replace(breakpointsByOrigin, origin, breakpoints);
+    }
+
+    private static void replace(final Map<String, ModuleBreakpoints> target, final String key, final Collection<Breakpoint> breakpoints) {
         if (breakpoints.isEmpty()) {
-            this.breakpoints.remove(moduleName);
+            target.remove(key);
         } else {
-            this.breakpoints.put(moduleName, new ModuleBreakpoints(List.copyOf(breakpoints), new ConcurrentHashMap<>()));
+            target.put(key, new ModuleBreakpoints(List.copyOf(breakpoints), new ConcurrentHashMap<>()));
         }
+    }
+
+    private List<Breakpoint> breakpointsAt(final Location location) {
+        final ModuleBreakpoints ofName = breakpoints.get(location.getModule().getName());
+        final List<Breakpoint> byName = ofName == null ? List.of() : ofName.at(location);
+        final String origin = location.getModule().getOrigin();
+        final ModuleBreakpoints ofOrigin = origin == null ? null : breakpointsByOrigin.get(origin);
+        final List<Breakpoint> byOrigin = ofOrigin == null ? List.of() : ofOrigin.at(location);
+        if (byName.isEmpty() || byOrigin.isEmpty()) {
+            return byName.isEmpty() ? byOrigin : byName;
+        }
+        final List<Breakpoint> both = new ArrayList<>(byName);
+        both.addAll(byOrigin);
+        return both;
     }
 
     /**
@@ -235,8 +264,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
             if (closed.get() || process.isTerminated()) {
                 return;
             }
-            final ModuleBreakpoints ofModule = breakpoints.get(location.getModule().getName());
-            final List<Breakpoint> here = ofModule == null ? List.of() : ofModule.at(location);
+            final List<Breakpoint> here = breakpointsAt(location);
             final boolean stepped = switch (mode) {
                 case RUN -> false;
                 case INTO -> true;

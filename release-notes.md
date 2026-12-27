@@ -12,7 +12,8 @@
 - API: hosts can debug scripts. A `DebugSession`, set with `process.setDebugger(session)`, pauses scripts at breakpoints
   (with or without a condition), after single steps and at errors; the host sees the call stack and the variables, and
   evaluates expressions in the paused script. `session.pause()` pauses the scripts that are running. The code that a module
-  runs when it is imported is debugged as well; hosts that run modules themselves call `process.inheritDebugger(parent)`.
+  runs when it is imported is debugged as well. `session.setBreakpointsByOrigin(path, ...)` sets the breakpoints of a
+  file, where names are not unique. Hosts that run modules themselves call `process.inheritDebugger(parent)`.
   Scripts without a debugger run as before.
 - Fixed: inside a block (`if`, loop, `try`) of a function, a variable from outside the function hid the parameter, loop or
   catch variable of the same name, for reading and for assignments: `x = 1; function g(x) { if (true) { return x; } }`
