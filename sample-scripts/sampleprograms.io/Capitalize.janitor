@@ -1,5 +1,9 @@
 // https://sampleprograms.io/projects/capitalize/
 
+import janitor
+
+args = janitor.args
+
 word = (args or [""])[0]
 
 if (word) {

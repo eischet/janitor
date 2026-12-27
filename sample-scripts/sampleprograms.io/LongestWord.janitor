@@ -1,5 +1,9 @@
 // https://sampleprograms.io/projects/longest-word/
 
+import janitor
+
+args = janitor.args
+
 if (args and args[0]) {
     words = re/\s/.split(args[0])
     longest = ""

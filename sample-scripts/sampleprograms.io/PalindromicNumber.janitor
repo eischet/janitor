@@ -1,3 +1,7 @@
+import janitor
+
+args = janitor.args
+
 /**
  * Check whether the text is a palindrome.
  */

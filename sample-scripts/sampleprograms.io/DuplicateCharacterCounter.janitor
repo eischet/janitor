@@ -1,5 +1,9 @@
 // https://sampleprograms.io/projects/duplicate-character-counter/
 
+import janitor
+
+args = janitor.args
+
 function countDuplicateCharacters(input) {
     characters = [] // need a list to keep track of the characters' sequence!
     counts = {}

@@ -6,6 +6,7 @@ package com.eischet.janitor;
 import com.eischet.janitor.api.RunnableScript;
 import com.eischet.janitor.api.errors.compiler.JanitorCompilerException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.modules.janitor.JanitorInternalsModule;
 import com.eischet.janitor.runtime.OutputCatchingTestRuntime;
 import org.intellij.lang.annotations.Language;
 import org.junit.jupiter.api.Assertions;
@@ -50,14 +51,19 @@ public class SampleProgramsIOTestCase extends JanitorTest {
     private String runScriptAndReturnOutput(final String scriptFile, final List<String> args)
             throws IOException, JanitorCompilerException, JanitorRuntimeException {
         final Path scriptPath = Path.of(RELATIVE_LOCATION, scriptFile);
+        final String[] previousArgs = JanitorInternalsModule.args;
+        // The scripts read their arguments from janitor.args, exactly as they do in the standalone interpreter.
+        JanitorInternalsModule.args = args.toArray(new String[0]);
         try {
             @Language("Janitor") final String scriptCode = Files.readString(scriptPath, StandardCharsets.UTF_8);
-            final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
+            final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(JanitorInternalsModule.REGISTRATION));
             final RunnableScript script = runtime.compile(scriptPath.getFileName().toString(), scriptCode);
-            script.run(runtime, globals -> globals.bind("args", runtime.getBuiltinTypes().list(args.stream().map(runtime.getBuiltinTypes()::string))));
+            script.run(runtime);
             return trimTrailingNewline(runtime.getAllOutput());
         } catch (NoSuchFileException | FileNotFoundException e) {
             throw new RuntimeException("File not found: " + scriptPath.toAbsolutePath(), e);
+        } finally {
+            JanitorInternalsModule.args = previousArgs;
         }
     }
 

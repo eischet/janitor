@@ -1,5 +1,9 @@
 // https://sampleprograms.io/projects/rot13/
 
+import janitor
+
+args = janitor.args
+
 PLAIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 ROTATED = "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm"
 

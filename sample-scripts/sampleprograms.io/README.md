@@ -2,7 +2,7 @@
 
 This is a collection of sample programs designed to be (possibly) uploaded to https://sampleprograms.io, a fun project comparing different programming languages.
 
-See [SampleProgramsIOTestCase.java](../../janitor-lang/src/test/java/com/eischet/janitor/SampleProgramsIOTestCase.java) for a unit test that runs the
+See [SampleProgramsIOTestCase.java](../../janitor-tests/src/test/java/com/eischet/janitor/SampleProgramsIOTestCase.java) for a unit test that runs the
 finished scripts and checks their output.
 
 Current status:
@@ -42,5 +42,5 @@ Current status:
 - ⭕️ Roman Numeral
 - ✅ Rot13
 - ⭕️ Selection Sort
-- ⭕️ Sleep Sort
 - ⭕️ Transpose Matrix
+- ⭕️ Zeckendorf

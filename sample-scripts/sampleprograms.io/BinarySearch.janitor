@@ -1,5 +1,9 @@
 // https://sampleprograms.io/projects/binary-search/
 
+import janitor
+
+args = janitor.args
+
 function contains(list, search) {
     left = 0
     right = list.size() - 1

@@ -1,6 +1,10 @@
 // https://sampleprograms.io/projects/fibonacci/
 // This is a straight port of the JavaScript implementation at https://sampleprograms.io/projects/fibonacci/javascript/
 
+import janitor
+
+args = janitor.args
+
 function fibonacci(num) {
     n = num
     first = 0
