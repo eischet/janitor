@@ -495,16 +495,23 @@ public class JanitorSemantics {
     }
 
     /**
-     * The text an operand contributes to a string concatenation. A list, set or map contributes the text it has for
-     * scripts, so that its elements look the same as when it is printed.
+     * The text an operand contributes to a string concatenation.
      * @param value the operand
      * @return its text
      */
     private static String concatenationText(final JanitorObject value) {
-        if (value instanceof JList || value instanceof JSet || value instanceof JMap) {
-            return value.janitorToString();
-        }
-        return String.valueOf(value.janitorGetHostValue());
+        return hasScriptText(value) ? value.janitorToString() : String.valueOf(value.janitorGetHostValue());
+    }
+
+    /**
+     * Tells how a value becomes a part of a string, e.g. with + or in a format. Strings, numbers, dates and so on use their value for the
+     * host. Lists, sets and maps use their text for scripts, so that their elements look the same as when they are printed, and so do
+     * functions, whose values for the host only have the names of Java classes.
+     * @param value the value
+     * @return true if the text for scripts must be used, false for the value for the host
+     */
+    public static boolean hasScriptText(final @NotNull JanitorObject value) {
+        return value instanceof JList || value instanceof JSet || value instanceof JMap || value instanceof JCallable;
     }
 
     private static final BinOp<Long, Long, Long> longSum = BinOp.adapt(Long::sum);

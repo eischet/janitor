@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.env;
 
+import com.eischet.janitor.runtime.JanitorSemantics;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
@@ -96,16 +97,15 @@ public class JStringClass {
         }
     }
 
-    /** Lists, maps and sets are formatted with their text for scripts, everything else with the value for the host. */
     private static Object getFormatValue(final JanitorObject argument) {
-        return argument instanceof JList || argument instanceof JMap || argument instanceof JSet ? new ContainerText(argument) : argument.janitorGetHostValue();
+        return JanitorSemantics.hasScriptText(argument) ? new ScriptText(argument) : argument.janitorGetHostValue();
     }
 
-    /** Only %s asks for the text, which is an error if the container contains itself. */
-    private record ContainerText(JanitorObject container) {
+    /** Only %s asks for the text, which is an error if a container contains itself. */
+    private record ScriptText(JanitorObject object) {
         @Override
         public @NotNull String toString() {
-            return container.janitorToString();
+            return object.janitorToString();
         }
     }
 

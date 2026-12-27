@@ -155,12 +155,23 @@ public class SelfReferenceTestCase extends JanitorTest {
         fails(JanitorNativeException.class, values + "return '%d %.2s'.format(1, b);", "contains itself");
     }
 
-    /** Lists, maps and sets have the same text in a format as anywhere else in a script. */
+    /** Containers, functions and other objects have the same text in a format as anywhere else in a script. */
     @ParameterizedTest
-    @ValueSource(strings = {"[1, 2.5, 'a', null, true]", "[[1], {a: [2]}]", "{a: 1, b: [@2024-03-05, @1mo]}", "[7].toSet()", "[x -> x, print]"})
-    void formatOfOtherContainers(final String value) throws Exception {
-        assertEquals(run("x = '' + " + value + "; return '%s|%12s|%.3s|%S'.format(x, x, x, x);"),
+    @ValueSource(strings = {"[1, 2.5, 'a', null, true]", "[[1], {a: [2]}]", "{a: 1, b: [@2024-03-05, @1mo]}", "[7].toSet()", "[x -> x, print]",
+        "x -> x", "print", "'a'.trim", "@1mo", "@1mo + @1h", "re/a.*/", "null"})
+    void formatOfOtherValues(final String value) throws Exception {
+        assertEquals(run("x = '' + (" + value + "); return '%s|%12s|%.3s|%S'.format(x, x, x, x);"),
             run("x = " + value + "; return '%s|%12s|%.3s|%S'.format(x, x, x, x);"));
+    }
+
+    /** The host value of a function is an object of some Java class, whose name is of no use to scripts. */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {"x -> x; function lambda(x)", "print; [function print]", "f; function f(a, b)"})
+    void textOfFunctions(final String function, final String text) throws Exception {
+        final String definition = "function f(a, b) { } x = " + function + "; ";
+        assertEquals(text, run(definition + "return '' + x;"));
+        assertEquals(text, run(definition + "return '%s'.format(x);"));
+        assertEquals(text, run(definition + "x = '' + [x]; return x[1:-1];"));
     }
 
 }
