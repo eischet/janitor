@@ -1,0 +1,47 @@
+// https://sampleprograms.io/projects/merge-sort/
+// In real life, you would simply call list.sort().
+
+import janitor
+
+/**
+ * Merge two sorted lists into a new sorted list.
+ */
+function merge(left, right) {
+    merged = []
+    i = 0
+    j = 0
+    while (i < left.size() and j < right.size()) {
+        if (left[i] <= right[j]) {
+            merged.add(left[i])
+            i += 1
+        } else {
+            merged.add(right[j])
+            j += 1
+        }
+    }
+    // One of the lists is used up; the rest of the other one is already sorted.
+    merged.addAll(left[i:])
+    merged.addAll(right[j:])
+    return merged
+}
+
+/**
+ * Return a sorted copy of the list: sort both halves, then merge them.
+ */
+function mergeSort(list) {
+    if (list.size() < 2) {
+        return list
+    }
+    middle = list.size() / 2
+    return merge(mergeSort(list[:middle]), mergeSort(list[middle:]))
+}
+
+input = (janitor.args or [""])[0]
+
+// The whole input must match: at least two integers, separated by commas
+if (input ~ re/\s*-?\d+(\s*,\s*-?\d+)+\s*/) {
+    numbers = input.split(",").map(number -> number.toInt())
+    print(mergeSort(numbers).join(", "))
+} else {
+    print('Usage: please provide a list of at least two integers to sort in the format "1, 2, 3, 4, 5"')
+}

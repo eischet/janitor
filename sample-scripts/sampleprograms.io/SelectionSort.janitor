@@ -1,0 +1,33 @@
+// https://sampleprograms.io/projects/selection-sort/
+// In real life, you would simply call list.sort().
+
+import janitor
+
+/**
+ * Sort the list in place: pick the smallest of the remaining numbers and put it in front of them.
+ */
+function selectionSort(list) {
+    last = list.size() - 1
+    for (i from 0 to last - 1) {
+        smallest = i
+        for (j from i + 1 to last) {
+            if (list[j] < list[smallest]) {
+                smallest = j
+            }
+        }
+        number = list[i]
+        list[i] = list[smallest]
+        list[smallest] = number
+    }
+}
+
+input = (janitor.args or [""])[0]
+
+// The whole input must match: at least two integers, separated by commas
+if (input ~ re/\s*-?\d+(\s*,\s*-?\d+)+\s*/) {
+    numbers = input.split(",").map(number -> number.toInt())
+    selectionSort(numbers)
+    print(numbers.join(", "))
+} else {
+    print('Usage: please provide a list of at least two integers to sort in the format "1, 2, 3, 4, 5"')
+}

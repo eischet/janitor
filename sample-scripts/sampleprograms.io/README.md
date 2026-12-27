@@ -9,7 +9,7 @@ Current status:
 
 - ✅️ Baklava
 - ✅️ Binary Search
-- ⭕️ Bubble Sort
+- ✅ Bubble Sort
 - ✅️ Capitalize
 - ⭕️ Convex Hull
 - ⭕️ Depth First Search
@@ -22,25 +22,25 @@ Current status:
 - ✅️ Fizz Buzz
 - ⭕️ Fraction Math
 - ✅ Hello World
-- ⭕️ Insertion Sort
+- ✅ Insertion Sort
 - ⭕️ Job Sequencing
 - ⭕️ Josephus Problem
-- ⭕️ Linear Search
+- ✅ Linear Search
 - ⭕️ Longest Common Subsequence
 - ⭕️ Longest Palindromic Substring
 - ✅ Longest Word
 - ⭕️ Maximum Array Rotation
 - ⭕️ Maximum Subarray
-- ⭕️ Merge Sort
+- ✅ Merge Sort
 - ⭕️ Minimum Spanning Tree
 - ✅ Palindromic Number
 - ⭕️ Prime Number
-- ⭕️ Quick Sort
+- ✅ Quick Sort
 - ✅️ Quine (with cheating)
 - ✅ Remove All Whitespace
 - ✅ Reverse String
 - ⭕️ Roman Numeral
 - ✅ Rot13
-- ⭕️ Selection Sort
+- ✅ Selection Sort
 - ⭕️ Transpose Matrix
 - ⭕️ Zeckendorf

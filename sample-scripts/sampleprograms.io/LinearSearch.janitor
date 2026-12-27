@@ -1,0 +1,26 @@
+// https://sampleprograms.io/projects/linear-search/
+// In real life, you would simply write: key in list
+
+import janitor
+
+/**
+ * Look at one element after the other, until the key is found.
+ */
+function linearSearch(list, key) {
+    for (element in list) {
+        if (element == key) {
+            return true
+        }
+    }
+    return false
+}
+
+args = janitor.args
+
+// The first argument must be a list of at least one integer, the second one a single integer
+if (args.size() == 2 and args[0] ~ re/\s*-?\d+(\s*,\s*-?\d+)*\s*/ and args[1] ~ re/\s*-?\d+\s*/) {
+    numbers = args[0].split(",").map(number -> number.toInt())
+    print(linearSearch(numbers, args[1].toInt()))
+} else {
+    print('Usage: please provide a list of integers ("1, 4, 5, 11, 12") and the integer to find ("11")')
+}

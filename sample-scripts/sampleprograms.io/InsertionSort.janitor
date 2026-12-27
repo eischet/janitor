@@ -1,0 +1,30 @@
+// https://sampleprograms.io/projects/insertion-sort/
+// In real life, you would simply call list.sort().
+
+import janitor
+
+/**
+ * Sort the list in place: move each number to the left, until it meets one that is not larger.
+ */
+function insertionSort(list) {
+    for (i from 1 to list.size() - 1) {
+        current = list[i]
+        position = i
+        while (position > 0 and list[position - 1] > current) {
+            list[position] = list[position - 1]
+            position -= 1
+        }
+        list[position] = current
+    }
+}
+
+input = (janitor.args or [""])[0]
+
+// The whole input must match: at least two integers, separated by commas
+if (input ~ re/\s*-?\d+(\s*,\s*-?\d+)+\s*/) {
+    numbers = input.split(",").map(number -> number.toInt())
+    insertionSort(numbers)
+    print(numbers.join(", "))
+} else {
+    print('Usage: please provide a list of at least two integers to sort in the format "1, 2, 3, 4, 5"')
+}

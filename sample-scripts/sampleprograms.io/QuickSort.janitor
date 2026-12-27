@@ -1,0 +1,28 @@
+// https://sampleprograms.io/projects/quick-sort/
+// In real life, you would simply call list.sort().
+
+import janitor
+
+/**
+ * Return a sorted copy of the list: sort the numbers below and above a pivot separately.
+ */
+function quickSort(list) {
+    if (list.size() < 2) {
+        return list
+    }
+    pivot = list[list.size() / 2]
+    sorted = quickSort(list.filter(x -> x < pivot))
+    sorted.addAll(list.filter(x -> x == pivot))
+    sorted.addAll(quickSort(list.filter(x -> x > pivot)))
+    return sorted
+}
+
+input = (janitor.args or [""])[0]
+
+// The whole input must match: at least two integers, separated by commas
+if (input ~ re/\s*-?\d+(\s*,\s*-?\d+)+\s*/) {
+    numbers = input.split(",").map(number -> number.toInt())
+    print(quickSort(numbers).join(", "))
+} else {
+    print('Usage: please provide a list of at least two integers to sort in the format "1, 2, 3, 4, 5"')
+}

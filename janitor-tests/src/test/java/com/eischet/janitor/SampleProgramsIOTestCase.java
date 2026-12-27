@@ -400,4 +400,94 @@ public class SampleProgramsIOTestCase extends JanitorTest {
 
     }
 
+    /**
+     * All sorting projects on the website have the same tests, plus one of our own for negative numbers.
+     */
+    private void checkSort(final String file) throws Exception {
+        final String bad = "Usage: please provide a list of at least two integers to sort in the format \"1, 2, 3, 4, 5\"";
+        // Valid Tests
+        Assertions.assertEquals("1, 2, 3, 4, 5", runScriptAndReturnOutput(file, List.of("4, 5, 3, 1, 2")), "Sample Input");
+        Assertions.assertEquals("1, 2, 3, 4, 4, 5", runScriptAndReturnOutput(file, List.of("4, 5, 3, 1, 4, 2")), "Sample Input: With Duplicate");
+        Assertions.assertEquals("1, 2, 3, 4, 5", runScriptAndReturnOutput(file, List.of("1, 2, 3, 4, 5")), "Sample Input: Already Sorted");
+        Assertions.assertEquals("1, 2, 3, 4, 5, 6, 7, 8, 9", runScriptAndReturnOutput(file, List.of("9, 8, 7, 6, 5, 4, 3, 2, 1")), "Sample Input: Reverse Sorted");
+        Assertions.assertEquals("-10, -2, 0, 3", runScriptAndReturnOutput(file, List.of("3, -2, 0, -10")), "Negative Numbers");
+        // Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1")), "Invalid Input: Not A List");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("4 5 3")), "Invalid Input: Wrong Format");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/bubble-sort/">Bubble Sort</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void bubbleSort() throws Exception {
+        checkSort("BubbleSort.janitor");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/insertion-sort/">Insertion Sort</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void insertionSort() throws Exception {
+        checkSort("InsertionSort.janitor");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/selection-sort/">Selection Sort</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void selectionSort() throws Exception {
+        checkSort("SelectionSort.janitor");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/merge-sort/">Merge Sort</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void mergeSort() throws Exception {
+        checkSort("MergeSort.janitor");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/quick-sort/">Quick Sort</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void quickSort() throws Exception {
+        checkSort("QuickSort.janitor");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/linear-search/">Linear Search</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void linearSearch() throws Exception {
+        final String file = "LinearSearch.janitor";
+        final String bad = "Usage: please provide a list of integers (\"1, 4, 5, 11, 12\") and the integer to find (\"11\")";
+        // Linear Search Valid Tests
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of("1, 3, 5, 7", "1")), "Sample Input: First True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of("1, 3, 5, 7", "7")), "Sample Input: Last True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of("1, 3, 5, 7", "5")), "Sample Input: Middle True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of("5", "5")), "Sample Input: One True");
+        Assertions.assertEquals("false", runScriptAndReturnOutput(file, List.of("5", "7")), "Sample Input: One False");
+        Assertions.assertEquals("false", runScriptAndReturnOutput(file, List.of("1, 3, 5, 6", "7")), "Sample Input: Many False");
+        // Linear Search Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1, 2, 3, 4")), "Missing Input: Target");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("", "5")), "Missing Input: List");
+    }
+
 }
