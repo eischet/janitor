@@ -115,6 +115,7 @@
 - Integers have methods for their 64 bits: `bitAnd`, `bitOr`, `bitXor`, `bitNot`, `shiftLeft`, `shiftRight` and `shiftRightUnsigned`.
   Shifting by less than 0 or more than 63 positions is an error.
 - `dir()` without a value lists the names of the variables in the current scope, like in Python. This was an error.
+- `help()` without a value returns the HELP texts of the built-in functions, including those of the host. This was an error.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

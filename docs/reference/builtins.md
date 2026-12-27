@@ -78,6 +78,9 @@ print(help("text".toUpperCase));
 toUpperCase(): Returns the string in upper case.
 ```
 
+Without a value, `help()` returns the help texts of all built-in functions, including those that the host adds for all
+scripts, one line for each function.
+
 <a id="global-dir"></a>
 
 ### `dir(value)`

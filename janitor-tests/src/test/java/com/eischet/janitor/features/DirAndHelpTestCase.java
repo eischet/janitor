@@ -10,6 +10,8 @@ import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.runtime.OutputCatchingTestRuntime;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -88,4 +90,21 @@ public class DirAndHelpTestCase extends JanitorTest {
     void helpForMethodsOfWrappedValues() throws Exception {
         assertEquals("size(): Returns the number of entries.", run("return help({}.size);"));
     }
+
+    /** One line for each function that every script can use, including those of the host. */
+    @Test
+    void helpWithoutArgumentListsTheBuiltinFunctions() throws Exception {
+        final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
+        runtime.getEnvironment().getBuiltinScope()
+                .bindF("greet", "greet(name): Says hello.", (process, arguments) -> process.getBuiltins().emptyString())
+                .bindF("undocumented", (process, arguments) -> process.getBuiltins().emptyString())
+                .bind("answer", 42);
+        final List<String> lines = runtime.compileAndRun("test", "function mine() {} help()").janitorToString().lines().toList();
+        assertEquals(List.of("assert", "dir", "greet", "help", "print", "undocumented"), lines.stream().map(line -> line.replaceAll("\\(.*", "")).toList());
+        assertTrue(lines.contains("greet(name): Says hello."), lines.toString());
+        for (final String function : List.of("assert", "dir", "help", "print")) {
+            assertTrue(lines.contains(run("help(" + function + ")")), function);
+        }
+    }
+
 }

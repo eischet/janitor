@@ -13,6 +13,7 @@ import com.eischet.janitor.api.metadata.MetaDataMap;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.modules.DiscoverableModules;
 import com.eischet.janitor.api.types.dispatch.HasDispatcher;
+import com.eischet.janitor.api.types.functions.JCallable;
 import com.eischet.janitor.api.types.functions.JCallArgs;
 import com.eischet.janitor.api.errors.compiler.JanitorCompilerException;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
@@ -89,7 +90,10 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
         // That's because we're using "unpack()" all over the place to get to the innermost value, which is
         // what we want in most cases, but maybe not here. I'm not sure if it's worth making things more complicated
         // just for this feature, though.
-        builtinScope.bindF("help", "help(value): Returns the documentation of a name from its doc comment, or else the HELP text of the value, e.g. of a function or method; null if there is none.", (rs, args) -> {
+        builtinScope.bindF("help", "help(value): Returns the documentation of a name from its doc comment, or else the HELP text of the value, e.g. of a function or method; null if there is none. Without a value, lists the built-in functions.", (rs, args) -> {
+            if (args.size() == 0) {
+                return getBuiltinTypes().string(describeBuiltinFunctions());
+            }
             final JanitorObject subject = args.get(0);
             if (subject instanceof HasMetaData hasMetaData) {
                 return getBuiltinTypes().nullableString(hasMetaData.getMetaData(Janitor.MetaData.HELP));
@@ -110,6 +114,22 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
             return getBuiltinTypes().list(0);
         });
         builtinScope.seal();
+    }
+
+    /**
+     * Describes the functions of the built-in scope for {@code help()}, including those of the host.
+     * @return one line for each function, with its HELP text or, if it has none, just its name
+     */
+    private String describeBuiltinFunctions() {
+        final StringJoiner lines = new StringJoiner("\n");
+        for (final String name : new TreeSet<>(builtinScope.names())) {
+            final JanitorObject value = builtinScope.getVariable(name);
+            if (value instanceof JCallable) {
+                final String help = value instanceof HasMetaData hasMetaData ? hasMetaData.getMetaData(Janitor.MetaData.HELP) : null;
+                lines.add(help == null ? name : help);
+            }
+        }
+        return lines.toString();
     }
 
     /**
