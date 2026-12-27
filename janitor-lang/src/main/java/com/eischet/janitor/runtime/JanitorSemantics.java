@@ -348,7 +348,7 @@ public class JanitorSemantics {
     }
 
     /**
-     * Perform an inverse wildcard match operation on a string.
+     * Perform an inverse wildcard match operation on a string, always the negation of {@link #matches}.
      *
      * @param process    the running script
      * @param leftValue  the left value
@@ -357,16 +357,7 @@ public class JanitorSemantics {
      * @throws JanitorRuntimeException on errors
      */
     public static @NotNull JanitorObject matchesNot(JanitorScriptProcess process, final JanitorObject leftValue, final JanitorObject rightValue) throws JanitorRuntimeException {
-        if (leftValue == Janitor.NULL || rightValue == Janitor.NULL) {
-            return Janitor.FALSE;
-        }
-        if (leftValue instanceof JString text && rightValue instanceof JString pattern) {
-            return Janitor.toBool(!wildCardMatcher(pattern).matches(text.janitorGetHostValue()));
-        }
-        if (leftValue instanceof JString str && rightValue instanceof JRegex regex) {
-            return Janitor.toBool(!regex.janitorGetHostValue().matcher(str.janitorGetHostValue()).matches());
-        }
-        throw new JanitorTypeException(process, "matches not (!~): invalid left " + leftValue + " / right " + rightValue + ", both should be strings");
+        return matches(process, leftValue, rightValue) == JBool.TRUE ? JBool.FALSE : JBool.TRUE;
     }
 
     /**

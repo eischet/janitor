@@ -93,6 +93,9 @@
   Durations are still compared by their average length.
 - Changed: a date can be subtracted from a datetime and the other way round; the date counts as its midnight. This was an error.
 - Changed: `x -> {}` has an empty block and returns `null`; it returned an empty map. For that, write `x -> ({})`.
+- Changed: `!~` is always the negation of `~`, also for `null`: `null !~ "a"` is true; both were false. **Filters with `!~` now also let
+  through values that are `null`**; to keep them out, add `x != null and`. Lambdas that become SQL queries still follow the
+  rules of SQL, where a column without a value is not found by `!~`, nor by `!=`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

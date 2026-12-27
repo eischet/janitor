@@ -798,6 +798,7 @@ true
 `text ~ pattern` matches a string against a wildcard pattern, as known from file names: `*` stands for any number of
 characters (also none), `?` for exactly one character, and every other character stands for itself, also `.`, `(` or
 `[`. The pattern must match the whole string, and upper and lower case are not distinguished. `!~` is the negation.
+`null` matches no pattern, so `null ~ "a*"` is false and `null !~ "a*"` is true.
 `"*"` matches every string, `""` only the empty string.
 
 With a regular expression literal on the right, the whole string must match the regular expression, case-sensitively.
@@ -810,6 +811,7 @@ print("abc" ~ "a.c");
 print("abc" ~ "*b*");
 print("a1" ~ re/[a-z]\d/);
 print("abc" !~ "x*");
+print(null !~ "x*");
 ```
 
 ```output
@@ -817,6 +819,7 @@ true
 true
 true
 false
+true
 true
 true
 true
