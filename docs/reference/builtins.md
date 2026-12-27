@@ -517,8 +517,10 @@ true
 ## duration
 
 A length of time, written as a literal like `@3d` (see [language.md](language.md#date-literals)). Durations can be
-compared and added. For this, a month counts as 2629746 seconds and a year as 31556952 seconds, i.e. 365.2425 days, the
-average length in the calendar; twelve months are equal to a year. `days` rounds down, so `@1y.days` is 365.
+compared, added, subtracted, and multiplied or divided by a number. Months and years stay what they are in this, so
+`@1mo * 2` is the same as `@2mo` when it is added to a date. To compare durations and to convert them to other units, a month
+counts as 2629746 seconds and a year as 31556952 seconds, i.e. 365.2425 days, the average length in the calendar; twelve months
+are equal to a year. So does a part of a month, e.g. in `@1mo / 2`. `days` rounds down, so `@1y.days` is 365.
 
 ```janitor
 print(@2h.minutes);
@@ -526,6 +528,8 @@ print(@1w.days);
 print(@1d == @24h);
 print(@12mo == @1y);
 print(@1y.days);
+print(@1y / 2);
+print(@1mo + @1h);
 ```
 
 ```output
@@ -534,6 +538,8 @@ print(@1y.days);
 true
 true
 365
+@6mo
+@1mo + @3600s
 ```
 
 <!-- generated:begin builtins/duration -->

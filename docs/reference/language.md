@@ -420,12 +420,14 @@ Durations are written as `@` followed by a whole number and a unit:
 | `@1y` | years |
 
 Dates and datetimes can be compared, and durations can be added to or subtracted from them; the difference of two dates
-is a duration.
+is a duration. Months and years follow the calendar, also if the duration was calculated: `@1mo * 2` is two months, and
+`@1mo + @1h` is one month and one hour. If the resulting month is too short, its last day is used.
 
 ```janitor
 start = @2024-01-31;
 print(start + @1d);
 print(start + @1mo);
+print(start + @1mo * 2);
 print(@2024-03-05 - @2024-03-01);
 print(@2024-01-01-10:00 + @90mi);
 print(@2024-03-05 < @2024-03-06);
@@ -435,6 +437,7 @@ print(@2024-03-05.format("dd.MM.yyyy"));
 ```output
 @2024-02-01
 @2024-02-29
+@2024-03-31
 @4d
 @2024-01-01-11:30:00
 true

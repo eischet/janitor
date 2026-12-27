@@ -88,6 +88,9 @@
 - Fixed: a script that ran out of stack right when it was the first to use a class of the interpreter broke that class for all
   scripts until the JVM was restarted; comparisons, for example, failed everywhere. These classes are now loaded before the
   first script, which takes about 50 ms once.
+- Changed: months and years stay months and years when durations are added, subtracted, multiplied or divided: `@1mo * 2` is `@2mo`, and
+  `@2024-01-31 + @1mo * 2` is `@2024-03-31`; it was 20:58:12 on that day, because a month became its average length in seconds.
+  Durations are still compared by their average length.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

@@ -15,12 +15,21 @@ import java.time.temporal.TemporalUnit;
 
 /**
  * A duration object, representing a time span.
+ * Months and seconds are kept apart, because months have different lengths: added to a date, @1mo * 2 is two calendar months. Where only
+ * the length counts, e.g. for comparisons, a month has its average length, i.e. a year has 365.2425 days.
  * This is one of the built-in types that Janitor provides automatically.
  */
 public class JDuration extends JanitorComposed<JDuration> implements JConstant, Comparable<JDuration> {
 
+    /** The average length of a month, as in {@link ChronoUnit#MONTHS}. */
+    private static final long SECONDS_PER_MONTH = 2_629_746;
+    /** Beyond this, a product counts as a mere length; no calendar has that many months. */
+    private static final double MAX_MONTHS = 1e11;
+
     private final long amount;
     private final JDurationKind unit;
+    private final long months;
+    private final long seconds;
 
     /**
      * Create a new JDuration.
@@ -31,14 +40,48 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
         super(dispatcher);
         this.amount = amount;
         this.unit = unit;
+        this.months = switch (unit) {
+            case YEARS -> 12 * amount;
+            case MONTHS -> amount;
+            default -> 0;
+        };
+        this.seconds = months != 0 ? 0 : unit.unit.getDuration().toSeconds() * amount;
     }
 
     /**
-     * Get the duration in seconds.
+     * Creates a duration of months and seconds, which no single unit can express.
+     */
+    private JDuration(final Dispatcher<JDuration> dispatcher, final long months, final long seconds) {
+        super(dispatcher);
+        this.months = months;
+        this.seconds = seconds;
+        this.amount = toSeconds();
+        this.unit = JDurationKind.SECONDS;
+    }
+
+    private static JDuration of(final JanitorScriptProcess process, final Dispatcher<JDuration> dispatcher, final long months, final long seconds) {
+        if (months == 0) {
+            return process.getBuiltins().duration(seconds, JDurationKind.SECONDS);
+        }
+        if (seconds == 0) {
+            return process.getBuiltins().duration(months, JDurationKind.MONTHS);
+        }
+        return new JDuration(dispatcher, months, seconds);
+    }
+
+    /**
+     * @return true if this duration has both months and seconds, e.g. @1mo + @1h
+     */
+    private boolean isMixed() {
+        return months != 0 && seconds != 0;
+    }
+
+    /**
+     * Get the duration in seconds. A month counts with its average length.
      * @return the duration in seconds
      */
     public long toSeconds() {
-        return unit.unit.getDuration().toSeconds() * amount;
+        return months * SECONDS_PER_MONTH + seconds;
     }
 
     /**
@@ -96,16 +139,22 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      */
     @Override
     public boolean janitorIsTrue() {
-        return amount != 0;
+        return toSeconds() != 0;
     }
 
     @Override
     public String toString() {
-        return "@" + amount + unit.tag;
+        if (!isMixed()) {
+            return "@" + amount + unit.tag;
+        }
+        if (months < 0 && seconds > 0) {
+            return "@" + seconds + "s - @" + -months + "mo";
+        }
+        return "@" + months + (seconds < 0 ? "mo - @" : "mo + @") + Math.abs(seconds) + "s";
     }
 
     /**
-     * Get the amount of the duration.
+     * Get the amount of the duration. For a duration that has both months and seconds, this is its average length in seconds.
      * @return the amount
      */
     public long getAmount() {
@@ -144,6 +193,9 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @return the new date or datetime
      */
     public static JanitorObject add(final JanitorScriptProcess process, final JDate date, final JDuration duration) {
+        if (duration.isMixed()) {
+            return process.getBuiltins().dateTime(date.janitorGetHostValue().atStartOfDay().plusMonths(duration.months).plusSeconds(duration.seconds));
+        }
         if (duration.getUnit() == null || duration.getAmount() == 0) {
             return date;
         }
@@ -165,6 +217,9 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @return the new datetime
      */
     public static JanitorObject add(final JanitorScriptProcess process, final JDateTime dateTime, final JDuration duration) {
+        if (duration.isMixed()) {
+            return process.getBuiltins().dateTime(dateTime.janitorGetHostValue().plusMonths(duration.months).plusSeconds(duration.seconds));
+        }
         if (duration.getUnit() == null || duration.getAmount() == 0) {
             return dateTime;
         }
@@ -188,6 +243,9 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @return the new date or datetime
      */
     public static JanitorObject subtract(final JanitorScriptProcess process, final JDate date, final JDuration duration) {
+        if (duration.isMixed()) {
+            return process.getBuiltins().dateTime(date.janitorGetHostValue().atStartOfDay().minusMonths(duration.months).minusSeconds(duration.seconds));
+        }
         if (duration.getUnit() == null || duration.getAmount() == 0) {
             return date;
         }
@@ -207,10 +265,10 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @param process the running script process
      * @param left the first duration
      * @param right the second duration
-     * @return the sum, expressed in seconds
+     * @return the sum, in months and seconds
      */
     public static JDuration add(final JanitorScriptProcess process, final JDuration left, final JDuration right) {
-        return process.getBuiltins().duration(left.toSeconds() + right.toSeconds(), JDurationKind.SECONDS);
+        return of(process, left.dispatcher, left.months + right.months, left.seconds + right.seconds);
     }
 
     /**
@@ -218,10 +276,10 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @param process the running script process
      * @param left the duration to subtract from
      * @param right the duration to subtract
-     * @return the difference, expressed in seconds
+     * @return the difference, in months and seconds
      */
     public static JDuration subtract(final JanitorScriptProcess process, final JDuration left, final JDuration right) {
-        return process.getBuiltins().duration(left.toSeconds() - right.toSeconds(), JDurationKind.SECONDS);
+        return of(process, left.dispatcher, left.months - right.months, left.seconds - right.seconds);
     }
 
     /**
@@ -231,6 +289,9 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @return the new datetime
      */
     public static JanitorObject subtract(final JanitorScriptProcess process, final JDateTime dateTime, final JDuration duration) {
+        if (duration.isMixed()) {
+            return process.getBuiltins().dateTime(dateTime.janitorGetHostValue().minusMonths(duration.months).minusSeconds(duration.seconds));
+        }
         if (duration.getUnit() == null || duration.getAmount() == 0) {
             return dateTime;
         }
@@ -262,10 +323,10 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @param process the running script process
      * @param duration the duration
      * @param number the factor
-     * @return the scaled duration, expressed in seconds
+     * @return the scaled duration; a part of a month counts with its average length in seconds
      */
     public static JDuration multiply(JanitorScriptProcess process, JDuration duration, Double number) {
-        return process.getBuiltins().duration((long) (((double) duration.toSeconds()) * number), JDurationKind.SECONDS);
+        return scaled(process, duration, duration.months * number, duration.seconds * number, duration.toSeconds() * number);
     }
 
     /**
@@ -273,14 +334,27 @@ public class JDuration extends JanitorComposed<JDuration> implements JConstant, 
      * @param process the running script process
      * @param duration the duration
      * @param number the divisor
-     * @return the scaled duration, expressed in seconds
+     * @return the scaled duration; a part of a month counts with its average length in seconds
      * @throws ArithmeticException if the divisor is zero
      */
     public static JDuration divide(JanitorScriptProcess process, JDuration duration, Double number) {
         if (number == 0) {
             throw new ArithmeticException("/ by zero");
         }
-        return process.getBuiltins().duration((long) (((double) duration.toSeconds()) / number), JDurationKind.SECONDS);
+        return scaled(process, duration, duration.months / number, duration.seconds / number, duration.toSeconds() / number);
+    }
+
+    private static JDuration scaled(final JanitorScriptProcess process, final JDuration duration, final double months, final double seconds, final double length) {
+        if (duration.months == 0 || !(Math.abs(months) <= MAX_MONTHS)) {
+            return process.getBuiltins().duration((long) length, JDurationKind.SECONDS);
+        }
+        // 100 * 0.29 is a little less than 29, but means 29 months
+        final long nearest = Math.round(months);
+        if (Math.abs(months - nearest) < 1e-9 * Math.max(1, Math.abs(months))) {
+            return of(process, duration.dispatcher, nearest, (long) seconds);
+        }
+        final long wholeMonths = (long) months;
+        return of(process, duration.dispatcher, wholeMonths, (long) ((months - wholeMonths) * SECONDS_PER_MONTH + seconds));
     }
 
     /**
