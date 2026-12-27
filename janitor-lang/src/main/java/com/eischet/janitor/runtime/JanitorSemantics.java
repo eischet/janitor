@@ -272,6 +272,12 @@ public class JanitorSemantics {
      * @throws JanitorRuntimeException on errors
      */
     public static @NotNull JanitorObject subtract(JanitorScriptProcess process, final JanitorObject leftValue, final JanitorObject rightValue) throws JanitorRuntimeException {
+        // a date counts as its midnight, as in comparisons
+        if (leftValue instanceof JDateTime left && rightValue instanceof JDate right) {
+            return durationBetween(left, Janitor.dateTime(right.janitorGetHostValue().atStartOfDay()));
+        } else if (leftValue instanceof JDate left && rightValue instanceof JDateTime right) {
+            return durationBetween(Janitor.dateTime(left.janitorGetHostValue().atStartOfDay()), right);
+        }
         return numericOperation(process,
                 "subtract",
                 leftValue,

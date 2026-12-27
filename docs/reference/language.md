@@ -420,7 +420,7 @@ Durations are written as `@` followed by a whole number and a unit:
 | `@1y` | years |
 
 Dates and datetimes can be compared, and durations can be added to or subtracted from them; the difference of two dates
-is a duration. Months and years follow the calendar, also if the duration was calculated: `@1mo * 2` is two months, and
+or datetimes is a duration, where a date counts as its midnight. Months and years follow the calendar, also if the duration was calculated: `@1mo * 2` is two months, and
 `@1mo + @1h` is one month and one hour. If the resulting month is too short, its last day is used.
 
 ```janitor
