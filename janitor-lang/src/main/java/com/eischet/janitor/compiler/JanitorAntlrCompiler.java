@@ -1100,6 +1100,10 @@ public class JanitorAntlrCompiler extends JanitorBaseVisitor<Ast> implements Jan
 
         final Location loc = location(ctx.start, ctx.stop);
 
+        if (lambdaExpressionContext instanceof JanitorParser.MapExpressionContext map && map.propertyAssignment().isEmpty()) {
+            // the grammar reads {} as an empty map, but as the body of a lambda, it is an empty block
+            return new ScriptFunction(loc, "lambda", lambdaParameters, new Block(loc, List.of()));
+        }
         if (lambdaExpressionContext != null) {
             if (verbose) log.info("it's an expression lambda");
 

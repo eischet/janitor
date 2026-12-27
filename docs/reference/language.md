@@ -1191,7 +1191,8 @@ print(describe(first = 1, sep = "-"));
 
 A lambda is an anonymous function, written with `->`. One parameter can be written without parentheses. The body is an
 expression, or a block with `return`. JavaScript's `=>` and Python's `lambda` do not exist, and neither does
-`function (...) { ... }` as an expression.
+`function (...) { ... }` as an expression. `x -> {}` has an empty block and returns `null`; to return an empty map, write
+`x -> ({})`.
 
 ```janitor
 double = x -> x * 2;

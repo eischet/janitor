@@ -92,6 +92,7 @@
   `@2024-01-31 + @1mo * 2` is `@2024-03-31`; it was 20:58:12 on that day, because a month became its average length in seconds.
   Durations are still compared by their average length.
 - Changed: a date can be subtracted from a datetime and the other way round; the date counts as its midnight. This was an error.
+- Changed: `x -> {}` has an empty block and returns `null`; it returned an empty map. For that, write `x -> ({})`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

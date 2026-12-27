@@ -64,6 +64,7 @@ outside variable. There is no `global` or `nonlocal`. ([language.md](language.md
   map methods (`size`, `keys`, `values`, `get`, `put`, `remove`, ...) or `class`, because methods take precedence.
 - A map does not keep the order of its keys.
 - A lone `{}` or `{ ... }` at the start of a statement is a block, not a map. `return {};` and `x = {};` are maps.
+  The body of `x -> {}` is a block, too; a lambda that returns an empty map is `x -> ({})`.
 
 ([language.md](language.md#maps))
 
