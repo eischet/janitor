@@ -85,7 +85,7 @@ public class JStringClass {
      * @throws JanitorRuntimeException if the call arguments are invalid or the operation fails
      */
     public static @NotNull JString format(final @NotNull JString self, final @NotNull JanitorScriptProcess process, final @NotNull JCallArgs arguments) throws JanitorRuntimeException {
-        final Object[] values = arguments.requireArgListOnly().stream().map(JanitorObject::janitorGetHostValue).toArray();
+        final Object[] values = arguments.requireArgListOnly().stream().map(JStringClass::getFormatValue).toArray();
         try {
             return process.getBuiltins().string(formatWithWholeNumbers(process.getEnvironment().getLocale(), self.janitorGetHostValue(), values));
         } catch (IllegalFormatConversionException e) {
@@ -93,6 +93,19 @@ public class JStringClass {
             final Class<?> type = e.getArgumentClass();
             throw new JanitorArgumentException(process, "format: %%%s cannot format %s".formatted(e.getConversion(),
                     type == String.class ? "a string" : type == Long.class ? "an int" : type == Double.class ? "a float" : type == Boolean.class ? "a bool" : "this value"));
+        }
+    }
+
+    /** Lists, maps and sets are formatted with their text for scripts, everything else with the value for the host. */
+    private static Object getFormatValue(final JanitorObject argument) {
+        return argument instanceof JList || argument instanceof JMap || argument instanceof JSet ? new ContainerText(argument) : argument.janitorGetHostValue();
+    }
+
+    /** Only %s asks for the text, which is an error if the container contains itself. */
+    private record ContainerText(JanitorObject container) {
+        @Override
+        public @NotNull String toString() {
+            return container.janitorToString();
         }
     }
 

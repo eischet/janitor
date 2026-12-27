@@ -5,6 +5,7 @@ package com.eischet.janitor.features;
 
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.errors.compiler.JanitorCompilerException;
+import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.runtime.OutputCatchingTestRuntime;
@@ -84,6 +85,14 @@ public class DirAndHelpTestCase extends JanitorTest {
         final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
         final JanitorObject result = runtime.compile("test", "x = 1; dir()").run(runtime, globals -> globals.bind("customer", "ACME"));
         assertEquals("[customer, x]", result.janitorToString());
+    }
+
+    @Test
+    void moreThanOneArgumentIsAnError() {
+        for (final String call : List.of("dir(1, 2)", "help(1, 2)", "help(print, dir)")) {
+            final JanitorArgumentException e = assertThrows(JanitorArgumentException.class, () -> run(call), call);
+            assertTrue(e.getMessage().contains("requires between 0 and 1 arguments"), e.getMessage());
+        }
     }
 
     @Test

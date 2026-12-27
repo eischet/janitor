@@ -91,7 +91,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
         // what we want in most cases, but maybe not here. I'm not sure if it's worth making things more complicated
         // just for this feature, though.
         builtinScope.bindF("help", "help(value): Returns the documentation of a name from its doc comment, or else the HELP text of the value, e.g. of a function or method; null if there is none. Without a value, lists the built-in functions.", (rs, args) -> {
-            if (args.size() == 0) {
+            if (args.require(0, 1).size() == 0) {
                 return getBuiltinTypes().string(describeBuiltinFunctions());
             }
             final JanitorObject subject = args.get(0);
@@ -104,7 +104,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
             return JNull.NULL;
         });
         builtinScope.bindF("dir", "dir(value): Returns the sorted names of the value's properties and methods as a list of strings; without a value, the names of the variables in the current scope.", (rs, args) -> {
-            if (args.size() == 0) {
+            if (args.require(0, 1).size() == 0) {
                 return deduplicatedListOfStrings(currentNames(rs).stream());
             }
             final JanitorObject subject = args.get(0);

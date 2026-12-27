@@ -7,6 +7,7 @@ import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.errors.runtime.JanitorAbortException;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.runtime.JanitorAssignmentException;
+import com.eischet.janitor.api.errors.runtime.JanitorNativeException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.runtime.OutputCatchingTestRuntime;
 import com.eischet.janitor.api.Janitor;
@@ -144,6 +145,22 @@ public class SelfReferenceTestCase extends JanitorTest {
         final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
         assertEquals("[1, [[...]]]", runtime.compile("test", LIST + "return a;").run(runtime).toString());
         assertEquals("{...}", runtime.compile("test", MAP + "return a;").run(runtime).toString());
+    }
+
+    /** The same as with +, instead of the shortened text that the host sees in its logs. */
+    @ParameterizedTest
+    @ValueSource(strings = {LIST, MAP, MIXED, SET})
+    void format(final String values) {
+        fails(JanitorNativeException.class, values + "return '%s'.format(a);", "contains itself");
+        fails(JanitorNativeException.class, values + "return '%d %.2s'.format(1, b);", "contains itself");
+    }
+
+    /** Lists, maps and sets have the same text in a format as anywhere else in a script. */
+    @ParameterizedTest
+    @ValueSource(strings = {"[1, 2.5, 'a', null, true]", "[[1], {a: [2]}]", "{a: 1, b: [@2024-03-05, @1mo]}", "[7].toSet()", "[x -> x, print]"})
+    void formatOfOtherContainers(final String value) throws Exception {
+        assertEquals(run("x = '' + " + value + "; return '%s|%12s|%.3s|%S'.format(x, x, x, x);"),
+            run("x = " + value + "; return '%s|%12s|%.3s|%S'.format(x, x, x, x);"));
     }
 
 }
