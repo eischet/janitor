@@ -1,0 +1,35 @@
+// https://sampleprograms.io/projects/depth-first-search/
+
+import janitor
+
+/**
+ * Search the tree for a value, starting at a vertex, and follow each branch to its end before trying the next one.
+ */
+function depthFirstSearch(matrix, values, target, vertex, visited) {
+    if (values[vertex] == target) {
+        return true
+    }
+    visited.add(vertex)
+    for (neighbour from 0 to values.size() - 1) {
+        connected = matrix[vertex * values.size() + neighbour] != 0
+        if (connected and neighbour not in visited and depthFirstSearch(matrix, values, target, neighbour, visited)) {
+            return true
+        }
+    }
+    return false
+}
+
+LIST = re/\s*-?\d+(\s*,\s*-?\d+)*\s*/ // at least one integer, separated by commas
+
+args = janitor.args
+found = null
+
+if (args.size() == 3 and args[0] ~ LIST and args[1] ~ LIST and args[2] ~ re/\s*-?\d+\s*/) {
+    tree = args[0].split(",").map(number -> number.toInt())
+    vertices = args[1].split(",").map(number -> number.toInt())
+    if (tree.size() == vertices.size() * vertices.size()) {
+        found = depthFirstSearch(tree, vertices, args[2].toInt(), 0, [])
+    }
+}
+
+print(if found == null then 'Usage: please provide a tree in an adjacency matrix form ("0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0") together with a list of vertex values ("1, 3, 5, 2, 4") and the integer to find ("4")' else found)

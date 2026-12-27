@@ -1,0 +1,15 @@
+// https://sampleprograms.io/projects/file-input-output/
+// Scripts have no access to files, unless the host application provides the module "files".
+
+import files
+
+FILE_NAME = "output.txt"
+
+try {
+    files.write(FILE_NAME, "Hello from Janitor!\nThis is the second line.\n") // also closes the file
+    for (line in files.read(FILE_NAME).splitLines()) {
+        print(line)
+    }
+} catch (e) {
+    print("Error: cannot write or read the file:", e.message)
+}

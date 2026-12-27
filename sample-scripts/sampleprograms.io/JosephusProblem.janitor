@@ -1,0 +1,24 @@
+// https://sampleprograms.io/projects/josephus-problem/
+
+import janitor
+
+/**
+ * Return the position of the survivor, counted from 1.
+ * With one person, the survivor is at index 0. Each additional person moves the survivor by the skipped number of people.
+ */
+function josephus(people, skip) {
+    survivor = 0
+    for (size from 2 to people) {
+        survivor = (survivor + skip) % size
+    }
+    return survivor + 1
+}
+
+args = janitor.args
+
+// Both arguments must be positive integers
+if (args.size() == 2 and args.filter(arg -> arg.isNumeric() and arg.toInt() > 0).size() == 2) {
+    print(josephus(args[0].toInt(), args[1].toInt()))
+} else {
+    print("Usage: please input the total number of people and number of people to skip.")
+}

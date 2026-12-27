@@ -1,0 +1,34 @@
+// https://sampleprograms.io/projects/maximum-array-rotation/
+
+import janitor
+
+/**
+ * Return the largest sum of index * number over all rotations of the list.
+ */
+function maximumRotation(list) {
+    total = 0
+    current = 0
+    for (i from 0 to list.size() - 1) {
+        total += list[i]
+        current += i * list[i]
+    }
+    best = current
+    for (first in list) {
+        // Move the first number to the end: it gains all positions, and all others lose one.
+        current += list.size() * first - total
+        if (current > best) {
+            best = current
+        }
+    }
+    return best
+}
+
+input = (janitor.args or [""])[0]
+
+// The whole input must match: at least one integer, separated by commas
+if (input ~ re/\s*-?\d+(\s*,\s*-?\d+)*\s*/) {
+    numbers = input.split(",").map(number -> number.toInt())
+    print(maximumRotation(numbers))
+} else {
+    print('Usage: please provide a list of integers (e.g. "8, 3, 1, 2")')
+}

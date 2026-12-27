@@ -6,6 +6,7 @@ package com.eischet.janitor;
 import com.eischet.janitor.api.RunnableScript;
 import com.eischet.janitor.api.errors.compiler.JanitorCompilerException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.modules.files.FilesModule;
 import com.eischet.janitor.modules.janitor.JanitorInternalsModule;
 import com.eischet.janitor.runtime.OutputCatchingTestRuntime;
 import org.intellij.lang.annotations.Language;
@@ -32,6 +33,9 @@ import java.util.List;
 public class SampleProgramsIOTestCase extends JanitorTest {
 
     private static final String RELATIVE_LOCATION = "../sample-scripts/sampleprograms.io"; // where the scripts are located
+    private static final Path OUTPUT_FILE = Path.of("output.txt"); // written by FileInputOutput.janitor
+    private static final String WEIGHTS = "0, 2, 0, 6, 0, 2, 0, 3, 8, 5, 0, 3, 0, 0, 7, 6, 8, 0, 0, 9, 0, 5, 7, 9, 0"; // graph used by several projects
+    private static final String TREE = "0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0";
 
     /**
      * Strip off the trailing newline to make assertEquals more readable for the usual one-liners.
@@ -56,7 +60,10 @@ public class SampleProgramsIOTestCase extends JanitorTest {
         JanitorInternalsModule.args = args.toArray(new String[0]);
         try {
             @Language("Janitor") final String scriptCode = Files.readString(scriptPath, StandardCharsets.UTF_8);
-            final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(JanitorInternalsModule.REGISTRATION));
+            final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(env -> {
+                env.addModule(JanitorInternalsModule.REGISTRATION);
+                env.addModule(FilesModule.REGISTRATION);
+            });
             final RunnableScript script = runtime.compile(scriptPath.getFileName().toString(), scriptCode);
             script.run(runtime);
             return trimTrailingNewline(runtime.getAllOutput());
@@ -488,6 +495,377 @@ public class SampleProgramsIOTestCase extends JanitorTest {
         Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
         Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1, 2, 3, 4")), "Missing Input: Target");
         Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("", "5")), "Missing Input: List");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/base64-encode-decode/">Base64 Encode Decode</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void base64EncodeDecode() throws Exception {
+        final String file = "Base64EncodeDecode.janitor";
+        final String bad = "Usage: please provide a mode and a string to encode/decode";
+        // Base64 Encode Decode Valid Tests
+        Assertions.assertEquals("aGVsbG8gd29ybGQ=", runScriptAndReturnOutput(file, List.of("encode", "hello world")), "Encode: Lowercase String");
+        Assertions.assertEquals("VGhleSBzd2FtIGFsb25nIHRoZSBib2F0IGF0IGluY3JlZGlibGUgc3BlZWRzLg==", runScriptAndReturnOutput(file, List.of("encode", "They swam along the boat at incredible speeds.")), "Encode: Long String");
+        Assertions.assertEquals("MTIzNDU2Nzg5MA==", runScriptAndReturnOutput(file, List.of("encode", "1234567890")), "Encode: Numbers");
+        Assertions.assertEquals("eHl6ISMkJSYoKSorLC0uLzo7PD0+P0BbXF1eX2B7fH1+", runScriptAndReturnOutput(file, List.of("encode", "xyz!#$%&()*+,-./:;<=>?@[\\]^_`{|}~")), "Encode: Symbols");
+        Assertions.assertEquals("ISAgfWdnZ0lJVDU1O3FxcyEhR2pqYj8/PX5+MiQkKzs7aTo6eC4uNGtrLHBwbm9v", runScriptAndReturnOutput(file, List.of("encode", "!  }gggIIT55;qqs!!Gjjb??=~~2$$+;;i::x..4kk,ppnoo")), "Encode: All Base64 Characters");
+        Assertions.assertEquals("hello world", runScriptAndReturnOutput(file, List.of("decode", "aGVsbG8gd29ybGQ=")), "Decode: Lowercase String");
+        Assertions.assertEquals("They swam along the boat at incredible speeds.", runScriptAndReturnOutput(file, List.of("decode", "VGhleSBzd2FtIGFsb25nIHRoZSBib2F0IGF0IGluY3JlZGlibGUgc3BlZWRzLg==")), "Decode: Long String");
+        Assertions.assertEquals("1234567890", runScriptAndReturnOutput(file, List.of("decode", "MTIzNDU2Nzg5MA==")), "Decode: Numbers");
+        Assertions.assertEquals("xyz!#$%&()*+,-./:;<=>?@[\\]^_`{|}~", runScriptAndReturnOutput(file, List.of("decode", "eHl6ISMkJSYoKSorLC0uLzo7PD0+P0BbXF1eX2B7fH1+")), "Decode: Symbols");
+        Assertions.assertEquals("!  }gggIIT55;qqs!!Gjjb??=~~2$$+;;i::x..4kk,ppnoo", runScriptAndReturnOutput(file, List.of("decode", "ISAgfWdnZ0lJVDU1O3FxcyEhR2pqYj8/PX5+MiQkKzs7aTo6eC4uNGtrLHBwbm9v")), "Decode: All Base64 Characters");
+        // Base64 Encode Decode Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("blue", "Oh look a Pascal triangle")), "Invalid Mode");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("encode")), "Encode: Missing String");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("encode", "")), "Encode: Empty String");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode")), "Decode: Missing String");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode", "")), "Decode: Empty String");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode", "hello+world")), "Decode: Length Not Multiple Of 4");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode", "hello world=")), "Decode: Invalid Characters");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode", "MTIzNDU2Nzg5M===")), "Decode: Too Many Pad Characters At End");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("decode", "MTIzNDU2=Nzg5M==")), "Decode: Pad Characters In Middle");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/convex-hull/">Convex Hull</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void convexHull() throws Exception {
+        final String file = "ConvexHull.janitor";
+        final String bad = "Usage: please provide at least 3 x and y coordinates as separate lists (e.g. \"100, 440, 210\")";
+        // Convex Hull Valid Tests
+        Assertions.assertEquals("(100, 220)\n(240, 20)\n(180, 120)", runScriptAndReturnOutput(file, List.of("100, 180, 240", "220, 120, 20")), "Sample Input: Triangle");
+        Assertions.assertEquals("(100, 240)\n(140, 60)\n(320, 40)\n(480, 200)\n(280, 300)", runScriptAndReturnOutput(file, List.of("100, 140, 320, 480, 280", "240, 60, 40, 200, 300")), "Sample Input: Pentagon");
+        Assertions.assertEquals("(20, 200)\n(240, 0)\n(600, 160)\n(360, 320)", runScriptAndReturnOutput(file, List.of("260, 280, 300, 320, 600, 360, 20, 240", "160, 100, 180, 140, 160, 320, 200, 0")), "Sample Input: Cluster");
+        Assertions.assertEquals("(0, 0)\n(2, 0)\n(2, 2)\n(0, 2)", runScriptAndReturnOutput(file, List.of("0, 1, 2, 2, 2, 0, 0, 0", "0, 0, 0, 1, 2, 2, 1, 0")), "Points On The Edges And Duplicates"); // not on the website
+        // Convex Hull Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("100, 180, 240")), "Missing Y");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("100, 180", "240, 300")), "Invalid Shape");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("100, 180, 240", "240, 60, 40, 200, 300")), "Different Cardinality");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("100, 1A0, 240", "220, 120, 20")), "Invalid Integers");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/depth-first-search/">Depth First Search</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void depthFirstSearch() throws Exception {
+        final String file = "DepthFirstSearch.janitor";
+        final String bad = "Usage: please provide a tree in an adjacency matrix form (\"" + TREE + "\") together with a list of vertex values (\"1, 3, 5, 2, 4\") and the integer to find (\"4\")";
+        // Depth First Search Valid Tests
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of(TREE, "1, 3, 5, 2, 4", "1")), "Sample Input: First True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of(TREE, "1, 3, 5, 2, 4", "4")), "Sample Input: Last True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of(TREE, "1, 3, 5, 2, 4", "5")), "Sample Input: Middle True");
+        Assertions.assertEquals("true", runScriptAndReturnOutput(file, List.of("0", "1", "1")), "Sample Input: One True");
+        Assertions.assertEquals("false", runScriptAndReturnOutput(file, List.of("0", "1", "6")), "Sample Input: One False");
+        Assertions.assertEquals("false", runScriptAndReturnOutput(file, List.of(TREE, "1, 3, 5, 2, 4", "7")), "Sample Input: Many False");
+        // Depth First Search Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("", "1, 3, 5, 2, 4", "4")), "Missing Input: Tree");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(TREE, "", "1")), "Missing Input: Vertex Values");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(TREE, "1, 3, 5, 2, 4", "")), "Missing Input: Target");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/dijkstra/">Dijkstra</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void dijkstra() throws Exception {
+        final String file = "Dijkstra.janitor";
+        final String bad = "Usage: please provide three inputs: a serialized matrix, a source node and a destination node";
+        // Dijkstra Valid Tests
+        Assertions.assertEquals("2", runScriptAndReturnOutput(file, List.of(WEIGHTS, "0", "1")), "Sample Input: Routine");
+        Assertions.assertEquals("7", runScriptAndReturnOutput(file, List.of(WEIGHTS, "0", "4")), "Way With Several Steps"); // not on the website
+        // Dijkstra Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("", "", "")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1, 0, 3, 0, 5, 1", "1", "2")), "Non-Square Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(WEIGHTS, "0", "")), "No Destination");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(WEIGHTS, "", "")), "No Source Or Destination");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(WEIGHTS, "-1", "2")), "Source Or Destination < 0");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("0, 2, 0, -6, 0, 2, 0, 3, 8, 5, 0, 3, 0, 0, 7, -6, 8, 0, 0, 9, 0, 5, 7, 9, 0", "1", "2")), "Weight < 0");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("0, 2, 0, -6, 0, 2, 0, 3, 8, 5, 0, 3, 0, 0, 7, -6, 8, 0, 0, 9, 0, 5, 7, 9, 0", "1", "10")), "Source Or Destination > Number Of Vertices");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of(WEIGHTS, "1", "10")), "Destination > Number Of Vertices, Valid Weights"); // not on the website
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("0, 0, 0, 0", "0", "1")), "No Way");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/fraction-math/">Fraction Math</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void fractionMath() throws Exception {
+        final String file = "FractionMath.janitor";
+        final String bad = "Usage: ./fraction-math operand1 operator operand2";
+        // Fraction Math Valid Tests
+        Assertions.assertEquals("22/15", runScriptAndReturnOutput(file, List.of("2/3", "+", "4/5")), "Sample Input: Addition");
+        Assertions.assertEquals("8/15", runScriptAndReturnOutput(file, List.of("2/3", "*", "4/5")), "Sample Input: Multiplication");
+        Assertions.assertEquals("-2/15", runScriptAndReturnOutput(file, List.of("2/3", "-", "4/5")), "Sample Input: Subtraction");
+        Assertions.assertEquals("5/6", runScriptAndReturnOutput(file, List.of("2/3", "/", "4/5")), "Sample Input: Division");
+        Assertions.assertEquals("0", runScriptAndReturnOutput(file, List.of("2/3", "==", "4/5")), "Sample Input: Equals");
+        Assertions.assertEquals("0", runScriptAndReturnOutput(file, List.of("2/3", ">", "4/5")), "Sample Input: Greater Than");
+        Assertions.assertEquals("1", runScriptAndReturnOutput(file, List.of("2/3", "<", "4/5")), "Sample Input: Less Than");
+        Assertions.assertEquals("0", runScriptAndReturnOutput(file, List.of("2/3", ">=", "4/5")), "Sample Input: Greater Than Equals");
+        Assertions.assertEquals("1", runScriptAndReturnOutput(file, List.of("2/3", "<=", "4/5")), "Sample Input: Less Than Equals");
+        Assertions.assertEquals("1", runScriptAndReturnOutput(file, List.of("2/3", "!=", "4/5")), "Sample Input: Not Equals");
+        Assertions.assertEquals("13/4", runScriptAndReturnOutput(file, List.of("6/2", "+", "1/4")), "Example From The Requirements"); // not on the website
+        Assertions.assertEquals("-2/3", runScriptAndReturnOutput(file, List.of("1/2", "/", "-3/4")), "Division By A Negative Number"); // not on the website
+        // Fraction Math Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1/2", "%", "1/3")), "Unknown Operator"); // not on the website
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1/0", "+", "1/3")), "Denominator 0"); // not on the website
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1/2", "/", "0/3")), "Division By Zero"); // not on the website
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/job-sequencing/">Job Sequencing</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void jobSequencing() throws Exception {
+        final String file = "JobSequencing.janitor";
+        final String bad = "Usage: please provide a list of profits and a list of deadlines";
+        // Job Sequencing Valid Tests
+        Assertions.assertEquals("50", runScriptAndReturnOutput(file, List.of("25, 15, 10, 5", "3, 1, 2, 2")), "Sample Input One");
+        Assertions.assertEquals("40", runScriptAndReturnOutput(file, List.of("20, 15, 10, 5, 1", "2, 2, 1, 3, 3")), "Sample Input Two");
+        // Job Sequencing Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("25, 15, 10, 5")), "Missing Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1, 2, 3, 4", "1, 2, 3, 4, 5")), "Lists Different Lengths");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/josephus-problem/">Josephus Problem</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void josephusProblem() throws Exception {
+        final String file = "JosephusProblem.janitor";
+        final String bad = "Usage: please input the total number of people and number of people to skip.";
+        // Josephus Problem Valid Tests
+        Assertions.assertEquals("3", runScriptAndReturnOutput(file, List.of("5", "2")), "Sample Input 5, 2");
+        Assertions.assertEquals("4", runScriptAndReturnOutput(file, List.of("7", "3")), "Sample Input 7, 3");
+        Assertions.assertEquals("11", runScriptAndReturnOutput(file, List.of("41", "4")), "Sample Input 41, 4");
+        // Josephus Problem Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("a")), "Invalid Input: Not A Number");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1")), "Invalid Input: No K");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/longest-common-subsequence/">Longest Common Subsequence</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void longestCommonSubsequence() throws Exception {
+        final String file = "LongestCommonSubsequence.janitor";
+        final String bad = "Usage: please provide two lists in the format \"1, 2, 3, 4, 5\"";
+        // Longest Common Subsequence Valid Tests
+        Assertions.assertEquals("1, 4, 5, 6", runScriptAndReturnOutput(file, List.of("1, 4, 5, 3, 15, 6", "1, 7, 4, 5, 11, 6")), "Sample Input Same Length");
+        Assertions.assertEquals("1, 4, 8, 11, 6", runScriptAndReturnOutput(file, List.of("1, 4, 8, 6, 9, 3, 15, 11, 6", "1, 7, 4, 5, 8, 11, 6")), "Sample Input Different Length");
+        // Longest Common Subsequence Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("25 15 10 5")), "Missing Input");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/longest-palindromic-substring/">Longest Palindromic Substring</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void longestPalindromicSubstring() throws Exception {
+        final String file = "LongestPalindromicSubstring.janitor";
+        final String bad = "Usage: please provide a string that contains at least one palindrome";
+        // Longest Palindromic Substring Valid Tests
+        Assertions.assertEquals("racecar", runScriptAndReturnOutput(file, List.of("racecar")), "Sample Input: One Palindrome");
+        Assertions.assertEquals("kayak", runScriptAndReturnOutput(file, List.of("kayak mom")), "Sample Input: Two Palindrome");
+        Assertions.assertEquals("step on no pets", runScriptAndReturnOutput(file, List.of("step on no pets")), "Sample Input: Complex Palindrome");
+        // Longest Palindromic Substring Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("polip")), "Invalid Input: No Palindromes");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/maximum-array-rotation/">Maximum Array Rotation</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void maximumArrayRotation() throws Exception {
+        final String file = "MaximumArrayRotation.janitor";
+        final String bad = "Usage: please provide a list of integers (e.g. \"8, 3, 1, 2\")";
+        // Maximum Array Rotation Valid Tests
+        Assertions.assertEquals("29", runScriptAndReturnOutput(file, List.of("3, 1, 2, 8")), "Sample Input No Rotation");
+        Assertions.assertEquals("29", runScriptAndReturnOutput(file, List.of("1, 2, 8, 3")), "Sample Input One Rotation");
+        Assertions.assertEquals("29", runScriptAndReturnOutput(file, List.of("8, 3, 1, 2")), "Sample Input Many Rotations");
+        // Maximum Array Rotation Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/maximum-subarray/">Maximum Subarray</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void maximumSubarray() throws Exception {
+        final String file = "MaximumSubarray.janitor";
+        final String bad = "Usage: Please provide a list of integers in the format: \"1, 2, 3, 4, 5\"";
+        // Maximum Subarray Valid Tests
+        Assertions.assertEquals("1", runScriptAndReturnOutput(file, List.of("1")), "Sample Input: One Element");
+        Assertions.assertEquals("6", runScriptAndReturnOutput(file, List.of("1, 2, 3")), "Sample Input: Many Positive Values");
+        Assertions.assertEquals("-1", runScriptAndReturnOutput(file, List.of("-1, -2, -3")), "Sample Input: Many Negative Values");
+        Assertions.assertEquals("12", runScriptAndReturnOutput(file, List.of("-2, -1, 3, 4, 5")), "Sample Input: Many Negative Followed By Positive Values");
+        Assertions.assertEquals("9", runScriptAndReturnOutput(file, List.of("-1, -4, 2, 3, -3, -4, 9")), "Sample Input: Many Alternating Positive And Negative Values");
+        // Maximum Subarray Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/minimum-spanning-tree/">Minimum Spanning Tree</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void minimumSpanningTree() throws Exception {
+        final String file = "MinimumSpanningTree.janitor";
+        final String bad = "Usage: please provide a comma-separated list of integers";
+        // Minimum Spanning Tree Valid Tests
+        Assertions.assertEquals("16", runScriptAndReturnOutput(file, List.of(WEIGHTS)), "Sample Input: Routine");
+        // Minimum Spanning Tree Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("1, 0, 3, 0, 5, 1")), "Non-Square Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("0, 0, 0, 0")), "Vertices Without Connection"); // not on the website
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/prime-number/">Prime Number</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void primeNumber() throws Exception {
+        final String file = "PrimeNumber.janitor";
+        final String bad = "Usage: please input a non-negative integer";
+        // Prime Number Valid Tests
+        Assertions.assertEquals("composite", runScriptAndReturnOutput(file, List.of("0")), "Sample Input 0");
+        Assertions.assertEquals("composite", runScriptAndReturnOutput(file, List.of("1")), "Sample Input 1");
+        Assertions.assertEquals("prime", runScriptAndReturnOutput(file, List.of("2")), "Sample Input 2");
+        Assertions.assertEquals("composite", runScriptAndReturnOutput(file, List.of("4")), "Sample Input Small Composite");
+        Assertions.assertEquals("prime", runScriptAndReturnOutput(file, List.of("7")), "Sample Input Small Prime");
+        Assertions.assertEquals("composite", runScriptAndReturnOutput(file, List.of("4011")), "Sample Input Large Composite");
+        Assertions.assertEquals("prime", runScriptAndReturnOutput(file, List.of("3727")), "Sample Input Large Prime");
+        // Prime Number Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("a")), "Invalid Input: Not A Number");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("6.7")), "Invalid Input: Not An Integer");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("-7")), "Invalid Input: Negative");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/roman-numeral/">Roman Numeral</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void romanNumeral() throws Exception {
+        final String file = "RomanNumeral.janitor";
+        final String bad = "Usage: please provide a string of roman numerals";
+        // Roman Numeral Valid Tests
+        Assertions.assertEquals("0", runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals("1", runScriptAndReturnOutput(file, List.of("I")), "Single I");
+        Assertions.assertEquals("5", runScriptAndReturnOutput(file, List.of("V")), "Single V");
+        Assertions.assertEquals("10", runScriptAndReturnOutput(file, List.of("X")), "Single X");
+        Assertions.assertEquals("50", runScriptAndReturnOutput(file, List.of("L")), "Single L");
+        Assertions.assertEquals("100", runScriptAndReturnOutput(file, List.of("C")), "Single C");
+        Assertions.assertEquals("500", runScriptAndReturnOutput(file, List.of("D")), "Single D");
+        Assertions.assertEquals("1000", runScriptAndReturnOutput(file, List.of("M")), "Single M");
+        Assertions.assertEquals("25", runScriptAndReturnOutput(file, List.of("XXV")), "Addition");
+        Assertions.assertEquals("14", runScriptAndReturnOutput(file, List.of("XIV")), "Subtraction");
+        Assertions.assertEquals("Error: invalid string of roman numerals", runScriptAndReturnOutput(file, List.of("XT")), "Invalid Input");
+        // Roman Numeral Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/transpose-matrix/">Transpose Matrix</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void transposeMatrix() throws Exception {
+        final String file = "TransposeMatrix.janitor";
+        final String bad = "Usage: please enter the dimension of the matrix and the serialized matrix";
+        // Transpose Matrix Valid Tests
+        Assertions.assertEquals("1, 4, 2, 5, 3, 6", runScriptAndReturnOutput(file, List.of("3", "2", "1, 2, 3, 4, 5, 6")), "Sample Input: Routine");
+        // Transpose Matrix Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("", "", "1, 2, 3, 4, 5, 6")), "Missing Input: No Columns Or Rows");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("3", "3", "")), "Missing Input: No Matrix");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/zeckendorf/">Zeckendorf</a>.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void zeckendorf() throws Exception {
+        final String file = "Zeckendorf.janitor";
+        final String bad = "Usage: please input a non-negative integer";
+        // Zeckendorf Valid Tests
+        Assertions.assertEquals("", runScriptAndReturnOutput(file, List.of("0")), "Zero");
+        Assertions.assertEquals("55", runScriptAndReturnOutput(file, List.of("55")), "Small Fibonacci Value");
+        Assertions.assertEquals("55, 8, 3, 1", runScriptAndReturnOutput(file, List.of("67")), "Small Non-Fibonacci Value");
+        Assertions.assertEquals("10946", runScriptAndReturnOutput(file, List.of("10946")), "Large Fibonacci Value");
+        Assertions.assertEquals("10946, 4181, 987, 233, 34, 2", runScriptAndReturnOutput(file, List.of("16383")), "Large Non-Fibonacci Value");
+        // Zeckendorf Invalid Tests
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, Collections.emptyList()), "No Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("")), "Empty Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("-2")), "Negative Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("2.6")), "Floating Point Input");
+        Assertions.assertEquals(bad, runScriptAndReturnOutput(file, List.of("bad")), "Non-Numeric Input");
+    }
+
+    /**
+     * <a href="https://sampleprograms.io/projects/file-input-output/">File Input Output</a>.
+     * The script writes to the working directory, so the test cleans up behind it.
+     *
+     * @throws Exception on errors
+     */
+    @Test
+    public void fileInputOutput() throws Exception {
+        try {
+            Assertions.assertEquals("Hello from Janitor!\nThis is the second line.", runScriptAndReturnOutput("FileInputOutput.janitor"));
+            Assertions.assertEquals("Hello from Janitor!\nThis is the second line.\n", Files.readString(OUTPUT_FILE, StandardCharsets.UTF_8));
+        } finally {
+            Files.deleteIfExists(OUTPUT_FILE);
+        }
     }
 
 }

@@ -1,0 +1,53 @@
+// https://sampleprograms.io/projects/longest-common-subsequence/
+
+import janitor
+
+/**
+ * Return the longest list of elements that both lists contain in the same order, not necessarily side by side.
+ */
+function longestCommonSubsequence(first, second) {
+    // lengths[i][j] is the length of the result for the first i and the first j elements of the lists.
+    lengths = [[0]]
+    for (element in second) {
+        lengths[0].add(0)
+    }
+    for (i from 1 to first.size()) {
+        row = [0]
+        for (j from 1 to second.size()) {
+            if (first[i - 1] == second[j - 1]) {
+                row.add(lengths[i - 1][j - 1] + 1)
+            } else {
+                row.add(if lengths[i - 1][j] > row[j - 1] then lengths[i - 1][j] else row[j - 1])
+            }
+        }
+        lengths.add(row)
+    }
+
+    // Walk back from the end to collect the elements.
+    common = []
+    i = first.size()
+    j = second.size()
+    while (i > 0 and j > 0) {
+        if (first[i - 1] == second[j - 1]) {
+            common.add(first[i - 1])
+            i -= 1
+            j -= 1
+        } else if (lengths[i - 1][j] > lengths[i][j - 1]) {
+            i -= 1
+        } else {
+            j -= 1
+        }
+    }
+    return common[::-1]
+}
+
+LIST = re/\s*-?\d+(\s*,\s*-?\d+)*\s*/ // at least one integer, separated by commas
+
+args = janitor.args
+
+if (args.size() == 2 and args[0] ~ LIST and args[1] ~ LIST) {
+    lists = args.map(arg -> arg.split(",").map(number -> number.toInt()))
+    print(longestCommonSubsequence(lists[0], lists[1]).join(", "))
+} else {
+    print('Usage: please provide two lists in the format "1, 2, 3, 4, 5"')
+}

@@ -8,39 +8,40 @@ finished scripts and checks their output.
 Current status:
 
 - ✅️ Baklava
+- ✅ Base64 Encode Decode
 - ✅️ Binary Search
 - ✅ Bubble Sort
 - ✅️ Capitalize
-- ⭕️ Convex Hull
-- ⭕️ Depth First Search
-- ⭕️ Dijkstra
+- ✅ Convex Hull
+- ✅ Depth First Search
+- ✅ Dijkstra
 - ✅️ Duplicate Character Counter
 - ✅️ Even Odd
 - ✅️ Factorial
 - ✅️ Fibonacci
-- ⭕️ File Input Output
+- ✅ File Input Output
 - ✅️ Fizz Buzz
-- ⭕️ Fraction Math
+- ✅ Fraction Math
 - ✅ Hello World
 - ✅ Insertion Sort
-- ⭕️ Job Sequencing
-- ⭕️ Josephus Problem
+- ✅ Job Sequencing
+- ✅ Josephus Problem
 - ✅ Linear Search
-- ⭕️ Longest Common Subsequence
-- ⭕️ Longest Palindromic Substring
+- ✅ Longest Common Subsequence
+- ✅ Longest Palindromic Substring
 - ✅ Longest Word
-- ⭕️ Maximum Array Rotation
-- ⭕️ Maximum Subarray
+- ✅ Maximum Array Rotation
+- ✅ Maximum Subarray
 - ✅ Merge Sort
-- ⭕️ Minimum Spanning Tree
+- ✅ Minimum Spanning Tree
 - ✅ Palindromic Number
-- ⭕️ Prime Number
+- ✅ Prime Number
 - ✅ Quick Sort
 - ✅️ Quine (with cheating)
 - ✅ Remove All Whitespace
 - ✅ Reverse String
-- ⭕️ Roman Numeral
+- ✅ Roman Numeral
 - ✅ Rot13
 - ✅ Selection Sort
-- ⭕️ Transpose Matrix
-- ⭕️ Zeckendorf
+- ✅ Transpose Matrix
+- ✅ Zeckendorf

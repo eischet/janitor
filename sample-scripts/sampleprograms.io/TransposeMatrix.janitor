@@ -1,0 +1,31 @@
+// https://sampleprograms.io/projects/transpose-matrix/
+
+import janitor
+
+/**
+ * Swap rows and columns of a matrix that is stored row by row in a list.
+ */
+function transpose(matrix, columns, rows) {
+    transposed = []
+    for (column from 0 to columns - 1) {
+        for (row from 0 to rows - 1) {
+            transposed.add(matrix[row * columns + column])
+        }
+    }
+    return transposed
+}
+
+args = janitor.args
+result = null
+
+// Two numbers, followed by a list of integers, separated by commas
+if (args.size() == 3 and args[0].isNumeric() and args[1].isNumeric() and args[2] ~ re/\s*-?\d+(\s*,\s*-?\d+)*\s*/) {
+    width = args[0].toInt()
+    height = args[1].toInt()
+    numbers = args[2].split(",").map(number -> number.toInt())
+    if (numbers.size() == width * height) {
+        result = transpose(numbers, width, height)
+    }
+}
+
+print(if result == null then "Usage: please enter the dimension of the matrix and the serialized matrix" else result.join(", "))

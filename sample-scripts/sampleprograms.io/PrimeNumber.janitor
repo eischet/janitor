@@ -1,0 +1,28 @@
+// https://sampleprograms.io/projects/prime-number/
+
+import janitor
+
+/**
+ * Try all divisors up to the square root of the number.
+ */
+function isPrime(number) {
+    if (number < 2) {
+        return false
+    }
+    divisor = 2
+    while (divisor <= number / divisor) {
+        if (number % divisor == 0) {
+            return false
+        }
+        divisor += 1
+    }
+    return true
+}
+
+input = (janitor.args or [""])[0]
+
+if (input.isNumeric()) {
+    print(if isPrime(input.toInt()) then "prime" else "composite")
+} else {
+    print("Usage: please input a non-negative integer")
+}

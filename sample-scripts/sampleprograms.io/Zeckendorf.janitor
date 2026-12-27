@@ -1,0 +1,29 @@
+// https://sampleprograms.io/projects/zeckendorf/
+
+import janitor
+
+/**
+ * Split the number into Fibonacci numbers that are not neighbours: always take the largest one that still fits.
+ */
+function zeckendorf(number) {
+    fibonacci = [1, 2]
+    while (fibonacci[-2] <= number - fibonacci[-1]) {
+        fibonacci.add(fibonacci[-2] + fibonacci[-1])
+    }
+    terms = []
+    for (candidate in fibonacci[::-1]) {
+        if (candidate <= number) {
+            terms.add(candidate)
+            number -= candidate
+        }
+    }
+    return terms
+}
+
+input = (janitor.args or [""])[0]
+
+if (input.isNumeric()) {
+    print(zeckendorf(input.toInt()).join(", "))
+} else {
+    print("Usage: please input a non-negative integer")
+}

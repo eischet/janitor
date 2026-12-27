@@ -1,0 +1,31 @@
+// https://sampleprograms.io/projects/longest-palindromic-substring/
+
+import janitor
+
+/**
+ * Return the longest palindrome in the text; the first one if there are several.
+ * Single characters do not count, so the result may be empty.
+ */
+function longestPalindrome(text) {
+    longest = ""
+    for (center from 0 to text.length() - 1) {
+        // The center of a palindrome is either a single character or the gap between two characters.
+        for (gap from 0 to 1) {
+            left = center
+            right = center + gap
+            while (left >= 0 and right < text.length() and text[left] == text[right]) {
+                left -= 1
+                right += 1
+            }
+            palindrome = text[left + 1:right]
+            if (palindrome.length() > 1 and palindrome.length() > longest.length()) {
+                longest = palindrome
+            }
+        }
+    }
+    return longest
+}
+
+input = (janitor.args or [""])[0]
+
+print(longestPalindrome(input) or "Usage: please provide a string that contains at least one palindrome")

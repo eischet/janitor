@@ -1,0 +1,68 @@
+// https://sampleprograms.io/projects/fraction-math/
+// Janitor has no classes, so a fraction is a map, and the operators are functions in another map.
+// A host application could provide a real fraction type with overloaded operators instead.
+
+import janitor
+
+/**
+ * Convert text like "2/3" to a fraction.
+ * Returns null if the text is something else, or if the denominator is 0.
+ */
+function parseFraction(text) {
+    if (text !~ re/\s*-?\d+\s*\/\s*\d+\s*/) {
+        return null
+    }
+    parts = text.split("/").map(part -> part.toInt())
+    return if parts[1] != 0 then {numerator: parts[0], denominator: parts[1]}
+}
+
+greatestCommonDivisor = (a, b) -> if b == 0 then a else greatestCommonDivisor(b, a % b)
+
+/**
+ * Format a fraction in lowest terms, with the sign in front.
+ * Returns null if the denominator is 0, i.e. after a division by zero.
+ */
+function formatFraction(numerator, denominator) {
+    if (denominator == 0) {
+        return null
+    }
+    divisor = greatestCommonDivisor(numerator, denominator)
+    if (denominator / divisor < 0) {
+        divisor = -divisor
+    }
+    return numerator / divisor + "/" + denominator / divisor
+}
+
+/**
+ * Return a number below, equal to or above 0, if a is less than, equal to or greater than b.
+ */
+function compare(a, b) {
+    return a.numerator * b.denominator - b.numerator * a.denominator
+}
+
+OPERATORS = {
+    "+": (a, b) -> formatFraction(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator),
+    "-": (a, b) -> formatFraction(a.numerator * b.denominator - b.numerator * a.denominator, a.denominator * b.denominator),
+    "*": (a, b) -> formatFraction(a.numerator * b.numerator, a.denominator * b.denominator),
+    "/": (a, b) -> formatFraction(a.numerator * b.denominator, a.denominator * b.numerator),
+    "==": (a, b) -> if compare(a, b) == 0 then 1 else 0,
+    "!=": (a, b) -> if compare(a, b) != 0 then 1 else 0,
+    "<": (a, b) -> if compare(a, b) < 0 then 1 else 0,
+    "<=": (a, b) -> if compare(a, b) <= 0 then 1 else 0,
+    ">": (a, b) -> if compare(a, b) > 0 then 1 else 0,
+    ">=": (a, b) -> if compare(a, b) >= 0 then 1 else 0
+}
+
+args = janitor.args
+result = null
+
+if (args.size() == 3) {
+    left = parseFraction(args[0])
+    operator = OPERATORS[args[1]]
+    right = parseFraction(args[2])
+    if (left != null and operator != null and right != null) {
+        result = operator(left, right)
+    }
+}
+
+print(if result == null then "Usage: ./fraction-math operand1 operator operand2" else result)

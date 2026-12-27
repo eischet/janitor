@@ -1,0 +1,35 @@
+// https://sampleprograms.io/projects/roman-numeral/
+
+import janitor
+
+VALUES = {I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000}
+
+/**
+ * Convert a roman numeral to a number.
+ * Returns null if it contains anything else than roman digits.
+ */
+function parseRoman(text) {
+    total = 0
+    previous = 0
+    for (i from 0 to text.length() - 1) {
+        value = VALUES[text[i]]
+        if (value == null) {
+            return null
+        }
+        total += value
+        if (previous < value) {
+            total -= 2 * previous // it was added before, but should have been subtracted, like the I in IV
+        }
+        previous = value
+    }
+    return total
+}
+
+args = janitor.args
+
+if (args.size() == 1) {
+    number = parseRoman(args[0])
+    print(if number == null then "Error: invalid string of roman numerals" else number)
+} else {
+    print("Usage: please provide a string of roman numerals")
+}

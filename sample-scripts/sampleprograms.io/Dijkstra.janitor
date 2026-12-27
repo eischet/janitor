@@ -1,0 +1,60 @@
+// https://sampleprograms.io/projects/dijkstra/
+
+import janitor
+
+/**
+ * Return the cost of the cheapest way from the source to the destination, or null if there is none.
+ * The matrix contains the cost of each direct connection, row by row; 0 means that there is no connection.
+ */
+function dijkstra(matrix, size, source, destination) {
+    costs = {}
+    costs[source] = 0
+    visited = []
+    while (destination not in visited) {
+        nearest = null
+        for (vertex in costs.keys()) {
+            if (vertex not in visited and (nearest == null or costs[vertex] < costs[nearest])) {
+                nearest = vertex
+            }
+        }
+        if (nearest == null) {
+            return null
+        }
+        visited.add(nearest)
+        for (neighbour from 0 to size - 1) {
+            weight = matrix[nearest * size + neighbour]
+            cost = costs[nearest] + weight
+            if (weight > 0 and (neighbour not in costs or cost < costs[neighbour])) {
+                costs[neighbour] = cost
+            }
+        }
+    }
+    return costs[destination]
+}
+
+/**
+ * Return the number of rows of a square matrix, or null if the matrix is not square.
+ */
+function countRows(matrix) {
+    rows = 1
+    while (rows * rows < matrix.size()) {
+        rows += 1
+    }
+    return if rows * rows == matrix.size() then rows
+}
+
+args = janitor.args
+result = null
+
+// A list of non-negative integers, separated by commas, followed by two numbers
+if (args.size() == 3 and args[0] ~ re/\s*\d+(\s*,\s*\d+)*\s*/ and args[1].isNumeric() and args[2].isNumeric()) {
+    weights = args[0].split(",").map(number -> number.toInt())
+    vertices = countRows(weights)
+    start = args[1].toInt()
+    end = args[2].toInt()
+    if (vertices != null and start < vertices and end < vertices) {
+        result = dijkstra(weights, vertices, start, end)
+    }
+}
+
+print(if result == null then "Usage: please provide three inputs: a serialized matrix, a source node and a destination node" else result)

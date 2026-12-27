@@ -1,0 +1,43 @@
+// https://sampleprograms.io/projects/job-sequencing/
+
+import janitor
+
+/**
+ * Return the highest possible profit, if each job takes one day and must be done by its deadline.
+ * Going backwards from the last day, always pick the most profitable job that may still be done on that day.
+ */
+function maximumProfit(jobs) {
+    total = 0
+    day = jobs.size() // there is never a reason to work longer than that
+    while (day > 0) {
+        best = null
+        for (job in jobs) {
+            if (not job.done and job.deadline >= day and (best == null or job.profit > best.profit)) {
+                best = job
+            }
+        }
+        if (best != null) {
+            best.done = true
+            total += best.profit
+        }
+        day -= 1
+    }
+    return total
+}
+
+LIST = re/\s*\d+(\s*,\s*\d+)*\s*/ // at least one non-negative integer, separated by commas
+
+args = janitor.args
+schedule = []
+
+if (args.size() == 2 and args[0] ~ LIST and args[1] ~ LIST) {
+    profits = args[0].split(",").map(number -> number.toInt())
+    deadlines = args[1].split(",").map(number -> number.toInt())
+    if (profits.size() == deadlines.size()) {
+        for (i from 0 to profits.size() - 1) {
+            schedule.add({profit: profits[i], deadline: deadlines[i], done: false})
+        }
+    }
+}
+
+print(if schedule then maximumProfit(schedule) else "Usage: please provide a list of profits and a list of deadlines")

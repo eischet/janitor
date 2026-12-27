@@ -1,0 +1,57 @@
+// https://sampleprograms.io/projects/minimum-spanning-tree/
+
+import janitor
+
+/**
+ * Return the total weight of the minimum spanning tree, or null if some vertices cannot be reached, using Prim's algorithm:
+ * starting with a single vertex, always add the one with the cheapest connection to the tree.
+ * The matrix contains the weight of each connection, row by row; 0 means that there is no connection.
+ */
+function minimumSpanningTree(matrix, size) {
+    total = 0
+    tree = [0]
+    while (tree.size() < size) {
+        cheapest = null
+        nearest = null
+        for (vertex in tree) {
+            for (neighbour from 0 to size - 1) {
+                weight = matrix[vertex * size + neighbour]
+                if (weight > 0 and neighbour not in tree and (cheapest == null or weight < cheapest)) {
+                    cheapest = weight
+                    nearest = neighbour
+                }
+            }
+        }
+        if (nearest == null) {
+            return null
+        }
+        tree.add(nearest)
+        total += cheapest
+    }
+    return total
+}
+
+/**
+ * Return the number of rows of a square matrix, or null if the matrix is not square.
+ */
+function countRows(matrix) {
+    rows = 1
+    while (rows * rows < matrix.size()) {
+        rows += 1
+    }
+    return if rows * rows == matrix.size() then rows
+}
+
+input = (janitor.args or [""])[0]
+result = null
+
+// The whole input must match: non-negative integers, separated by commas
+if (input ~ re/\s*\d+(\s*,\s*\d+)*\s*/) {
+    weights = input.split(",").map(number -> number.toInt())
+    vertices = countRows(weights)
+    if (vertices != null) {
+        result = minimumSpanningTree(weights, vertices)
+    }
+}
+
+print(if result == null then "Usage: please provide a comma-separated list of integers" else result)

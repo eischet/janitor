@@ -1,0 +1,67 @@
+// https://sampleprograms.io/projects/convex-hull/
+
+import janitor
+
+/**
+ * Tell where c lies, looking from a to b: above 0 is on the left, below 0 on the right, and 0 on the line.
+ */
+function side(a, b, c) {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+}
+
+/**
+ * Return the square of the distance between two points, which is good enough for comparisons.
+ */
+function distance(a, b) {
+    return (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)
+}
+
+/**
+ * Return the corners of the convex hull, using the gift wrapping algorithm:
+ * start at the leftmost point, and always go on to the point that has no other points on its right side.
+ */
+function convexHull(points) {
+    start = points[0]
+    for (point in points) {
+        if (point.x < start.x or point.x == start.x and point.y < start.y) {
+            start = point
+        }
+    }
+    hull = []
+    current = start
+    do {
+        hull.add(current)
+        next = current
+        for (point in points) {
+            turn = side(current, next, point)
+            if (turn < 0 or turn == 0 and distance(current, point) > distance(current, next)) {
+                next = point
+            }
+        }
+        current = next
+    } while (current.x != start.x or current.y != start.y)
+    return hull
+}
+
+LIST = re/\s*-?\d+(\s*,\s*-?\d+){2,}\s*/ // at least three integers, separated by commas
+
+args = janitor.args
+coordinates = []
+
+if (args.size() == 2 and args[0] ~ LIST and args[1] ~ LIST) {
+    xs = args[0].split(",").map(number -> number.toInt())
+    ys = args[1].split(",").map(number -> number.toInt())
+    if (xs.size() == ys.size()) {
+        for (i from 0 to xs.size() - 1) {
+            coordinates.add({x: xs[i], y: ys[i]})
+        }
+    }
+}
+
+if (coordinates) {
+    for (corner in convexHull(coordinates)) {
+        print("(" + corner.x + ", " + corner.y + ")")
+    }
+} else {
+    print('Usage: please provide at least 3 x and y coordinates as separate lists (e.g. "100, 440, 210")')
+}
