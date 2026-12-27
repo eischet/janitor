@@ -310,7 +310,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
         }
 
         private void pause(final PausedScript.Reason reason, final @Nullable Throwable error) throws JanitorRuntimeException {
-            final PausedScript paused = new PausedScript(process, List.copyOf(calls), reason, error);
+            final PausedScript paused = new PausedScript(process, List.copyOf(calls), reason, error, pauseRequests);
             pausedScripts.add(paused);
             try {
                 if (closed.get()) { // it may not have seen this script any more
@@ -324,7 +324,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 }
                 mode = paused.waitForHost();
                 stepDepth = calls.size();
-                seenPauseRequests = pauseRequests.get();
+                seenPauseRequests = paused.getSeenPauseRequests();
                 // after a step, the next statement may be in the script that waits for this one to end
                 for (final Watcher waiting : waitingWatchers()) {
                     waiting.mode = mode == Mode.RUN ? Mode.RUN : Mode.OVER;

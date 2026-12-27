@@ -439,6 +439,30 @@ public class DebugSessionTestCase extends JanitorTest {
     }
 
     @Test
+    void aRequestToPauseRightAfterTheScriptIsContinuedIsNotLost() throws Exception {
+        // the listener runs on the script's thread, so the script certainly has not gone on yet when the request comes
+        final AtomicReference<DebugSession> impatientSession = new AtomicReference<>();
+        final AtomicBoolean first = new AtomicBoolean(true);
+        try (DebugSession impatient = new DebugSession(paused -> {
+            pauses.add(paused);
+            if (first.getAndSet(false)) {
+                paused.resume();
+                impatientSession.get().pause();
+            }
+        })) {
+            impatientSession.set(impatient);
+            impatient.setBreakpoints("test", List.of(new Breakpoint(1)));
+            final var run = start("a = 1;\nb = 2;\nc = 3;\nreturn c;", process -> process.setDebugger(impatient));
+            assertEquals(Reason.BREAKPOINT, pausedAt(1).getReason());
+            final PausedScript paused = pausedAt(2);
+            assertEquals(Reason.REQUEST, paused.getReason());
+            paused.resume();
+            assertEquals("3", result(run));
+            assertTrue(pauses.isEmpty(), "one request pauses a script once");
+        }
+    }
+
+    @Test
     void aRequestToPauseReachesAModuleThatIsBeingImported() throws Exception {
         runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("tools", "a = 1;\nb = 2;", null)));
         // requested while the importing script is in the import statement: the module's code is what runs next

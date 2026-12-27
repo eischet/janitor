@@ -42,6 +42,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A script that a {@link DebugSession} has paused. The host looks into it, and then continues it with one of
@@ -99,13 +100,16 @@ public class PausedScript {
     private final Object lock = new Object();
     private final BlockingQueue<FutureTask<?>> tasks = new LinkedBlockingQueue<>();
     private final List<Evaluation> evaluations = new ArrayList<>(); // not finished; guarded by the lock
+    private final AtomicInteger pauseRequests; // of the session
+    private int seenPauseRequests; // written before the continuation
     private volatile @Nullable DebugSession.Mode continuation = null; // written under the lock
 
-    PausedScript(final RunningScriptProcess process, final List<DebugSession.Call> calls, final Reason reason, final @Nullable Throwable error) {
+    PausedScript(final RunningScriptProcess process, final List<DebugSession.Call> calls, final Reason reason, final @Nullable Throwable error, final AtomicInteger pauseRequests) {
         this.process = process;
         this.calls = calls;
         this.reason = reason;
         this.error = error;
+        this.pauseRequests = pauseRequests;
         final List<Frame> frames = new ArrayList<>();
         for (int i = calls.size() - 1; i >= 0; i--) {
             final DebugSession.Call call = calls.get(i);
@@ -190,6 +194,7 @@ public class PausedScript {
     private void proceed(final DebugSession.Mode mode) {
         synchronized (lock) {
             if (continuation == null) {
+                seenPauseRequests = pauseRequests.get();
                 continuation = mode;
                 evaluations.forEach(Evaluation::cancel);
                 tasks.add(new FutureTask<>(() -> null)); // wakes up the script
@@ -223,6 +228,14 @@ public class PausedScript {
             process.terminate();
         }
         return continuation;
+    }
+
+    /**
+     * @return the number of requests to pause when the script was continued; later ones are meant for it, even if its thread
+     * has not gone on yet
+     */
+    int getSeenPauseRequests() {
+        return seenPauseRequests;
     }
 
     private <T> FutureTask<T> submit(final Callable<T> work) {
