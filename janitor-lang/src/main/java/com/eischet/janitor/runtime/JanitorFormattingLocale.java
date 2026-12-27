@@ -34,9 +34,9 @@ public class JanitorFormattingLocale implements JanitorFormatting {
         // Date only:
         dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale);
 
-        noSeconds = DateTimeFormatter.ofPattern(fullDateFormatWithoutSeconds);
-        hoursAndMinutes = DateTimeFormatter.ofPattern("HH:mm");
-        dateTimeFormatter = DateTimeFormatter.ofPattern(fullDateFormat);
+        noSeconds = DateTimeFormatter.ofPattern(fullDateFormatWithoutSeconds, locale);
+        hoursAndMinutes = DateTimeFormatter.ofPattern("HH:mm", locale);
+        dateTimeFormatter = DateTimeFormatter.ofPattern(fullDateFormat, locale);
     }
 
 

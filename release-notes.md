@@ -111,6 +111,7 @@
   instead of `[JInt]` and `[JString]`, `cannot apply ++ to this expression` instead of `PrefixIncrement to StringLiteral@Module`, and
   `a map cannot contain itself` without the Java class of the exception. The kinds of errors are the same. Hosts that look for the old
   texts have to be changed.
+- Fixed: `JanitorFormattingLocale` uses the names of months of the given locale; they were in the language of the Java VM in dates with a time.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
