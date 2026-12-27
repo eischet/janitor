@@ -200,7 +200,7 @@ print("1.2.3".replaceAll("\\.", "-"));
 | `endsWith(text)` | method | Returns true if the string ends with the text. An empty text never matches. |
 | `endsWithIgnoreCase(text)` | method | Returns true if the string ends with the text, ignoring upper and lower case. An empty text never matches. |
 | `expand(map)` | method | Replaces placeholders like ${name} or ${a.b} by values from the map. |
-| `format(args...)` | method | Uses the string as a Java format string (%s, %d, %.2f, ...) and fills in the arguments. |
+| `format(args...)` | method | Uses the string as a Java format string (%s, %d, %.2f, ...) and fills in the arguments. Whole numbers are accepted for %f, too. |
 | `get(index)` | method | Same as string[index]; get(from, to) and get(from, to, step) are the same as string[from:to] and string[from:to:step]. |
 | `indexOf(text)` | method | Returns the index of the first occurrence of the text, or -1. There is no start index: indexOf(text, from) is an error. |
 | `int()` | method | Same as toInt(). |

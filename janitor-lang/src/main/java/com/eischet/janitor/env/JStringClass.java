@@ -18,13 +18,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -81,7 +84,53 @@ public class JStringClass {
      * @throws JanitorRuntimeException if the call arguments are invalid or the operation fails
      */
     public static @NotNull JString format(final @NotNull JString self, final @NotNull JanitorScriptProcess process, final @NotNull JCallArgs arguments) throws JanitorRuntimeException {
-        return process.getBuiltins().string(self.janitorGetHostValue().formatted(arguments.requireArgListOnly().stream().map(JanitorObject::janitorGetHostValue).toArray()));
+        final Object[] values = arguments.requireArgListOnly().stream().map(JanitorObject::janitorGetHostValue).toArray();
+        return process.getBuiltins().string(formatWithWholeNumbers(self.janitorGetHostValue(), values));
+    }
+
+    /** A format specifier of {@link java.util.Formatter}: argument index, flags, width and precision, conversion. */
+    private static final Pattern FORMAT_SPECIFIER = Pattern.compile("%(\\d+\\$)?([-#+ 0,(<]*)(\\d*(?:\\.\\d+)?)([tT]?[a-zA-Z%])");
+    private static final String FLOAT_CONVERSIONS = "eEfgGaA";
+
+    /**
+     * Formats values like {@link String#format}, but also accepts whole numbers for floating point conversions such as %f.
+     * An argument can be used more than once, e.g. as %1$d and as %1$f, so each use of a whole number as a float gets a converted copy of it.
+     */
+    private static String formatWithWholeNumbers(final String format, final Object[] values) {
+        if (Arrays.stream(values).noneMatch(Long.class::isInstance)) {
+            return format.formatted(values);
+        }
+        final List<Object> arguments = new ArrayList<>(Arrays.asList(values));
+        final Matcher specifiers = FORMAT_SPECIFIER.matcher(format);
+        final StringBuilder converted = new StringBuilder();
+        int ordinary = 0;
+        int current = 0;
+        while (specifiers.find()) {
+            final String conversion = specifiers.group(4);
+            if (conversion.equals("n") || conversion.equals("%")) {
+                continue; // these two have no argument
+            }
+            final String flags = specifiers.group(2);
+            if (flags.contains("<")) {
+                // the same argument as before
+            } else if (specifiers.group(1) != null) {
+                final String index = specifiers.group(1);
+                current = index.length() > 9 ? Integer.MAX_VALUE : Integer.parseInt(index.substring(0, index.length() - 1));
+            } else {
+                current = ++ordinary;
+            }
+            if (current < 1 || current > values.length) {
+                return format.formatted(values); // this fails, and names the specifier
+            }
+            int index = current;
+            if (FLOAT_CONVERSIONS.contains(conversion) && values[current - 1] instanceof Long number) {
+                arguments.add(conversion.equalsIgnoreCase("a") ? (Object) number.doubleValue() : BigDecimal.valueOf(number));
+                index = arguments.size();
+            }
+            specifiers.appendReplacement(converted, Matcher.quoteReplacement("%" + index + "$" + flags.replace("<", "") + specifiers.group(3) + conversion));
+        }
+        specifiers.appendTail(converted);
+        return converted.toString().formatted(arguments.toArray());
     }
 
     /**
@@ -766,7 +815,7 @@ public class JStringClass {
         stringDispatcher.addMethod("count", JStringClass::count)
                 .setMetaData(Janitor.MetaData.HELP, "count(text): Returns how often the text occurs in the string, without overlaps.");
         stringDispatcher.addMethod("format", JStringClass::format)
-                .setMetaData(Janitor.MetaData.HELP, "format(args...): Uses the string as a Java format string (%s, %d, %.2f, ...) and fills in the arguments.");
+                .setMetaData(Janitor.MetaData.HELP, "format(args...): Uses the string as a Java format string (%s, %d, %.2f, ...) and fills in the arguments. Whole numbers are accepted for %f, too.");
         stringDispatcher.addMethod("expand", JStringClass::expand)
                 .setMetaData(Janitor.MetaData.HELP, "expand(map): Replaces placeholders like ${name} or ${a.b} by values from the map.");
         stringDispatcher.addMethod("toBinaryUtf8", JStringClass::toBinaryUtf8)
