@@ -36,36 +36,6 @@ that types that want it can define their own rules for operators. Open design po
 methods, how related operators (`!=`, `<=`, ...) follow from them, and what happens if only one of the two values has
 the method.
 
-<a id="builtins"></a>
-
-## Built-in functions and types
-
-<a id="locale"></a>
-
-### Locale of `format` and date patterns
-
-Scripts get two kinds of formatting, depending on the method:
-
-- `string.format(...)` uses Java's `String.formatted(...)`, i.e. the JVM's default locale: `"%.2f".format(0.5)` is
-  `0,50` on one server and `0.50` on another.
-- Date patterns (`date.format("...")`, `datetime.string("...")`, `formatAtTimezone`) and `parseDate`/`parseDateTime` use
-  `DateTimeFormatter.ofPattern(...)` without a locale, i.e. also the JVM's default locale, for month and weekday names
-  (`MMMM`, `EEEE`) in output and input.
-- Without a pattern (`date.format()`, `datetime.time()`), the environment's `JanitorFormatting` formats, e.g.
-  `JanitorFormattingLocale(locale)` or `JanitorFormattingGerman`.
-- The interface `JanitorFormatting` does not expose a locale; only `JanitorFormattingLocale` has one internally.
-
-So the same script can produce different text on different servers, and a host with German formatting on a server with
-an English default locale gets a mixture.
-
-The proposal (not decided yet): **one locale per environment.** `JanitorFormatting` gets a method `getLocale()`, as a
-default method that returns the JVM's default locale, so that existing implementations keep compiling and working;
-`JanitorFormattingLocale` returns its locale, `JanitorFormattingGerman` returns German. `format`, all date patterns and
-`parseDate`/`parseDateTime` then use that locale. Later, a process could get its own locale, like the
-[time zone](#time-zone), e.g. for users with their own language. Hosts with their own `JanitorFormatting`
-implementation should be checked: the default method would not break them, but would return the JVM's locale
-instead of the one they format with.
-
 <a id="modules"></a>
 
 ## Modules

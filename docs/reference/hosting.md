@@ -43,7 +43,9 @@ host can keep compiled scripts as long as it likes, e.g. in a cache, and run the
 as one that logs into the log of the current job. Inside a running script, `process.getRuntime()` is the runtime to use.
 
 The `JanitorFormatting` passed to the environment decides how dates and numbers are formatted where a script does not
-give a pattern, e.g. `date.format()`.
+give a pattern, e.g. `date.format()`. Where it does, as in `"%.2f".format(x)`, `date.format("MMMM")` or `parseDate`, the locale of the
+environment decides about decimal separators and the names of months and weekdays. It is that of the Java VM unless the host
+calls `env.setLocale(locale)`.
 
 <a id="registering-modules"></a>
 

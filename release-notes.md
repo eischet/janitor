@@ -102,6 +102,9 @@
 - Changed: `toInt()` ignores whitespace around the number, as `toFloat()` does: `" 42".toInt()` is 42. This was an error.
 - Changed: `datetime.formatAtTimezone(zone, pattern)` converts from the host's time zone to the given one, as the name says. It only attached
   the zone to the same clock time, so the result was wrong for every zone but the host's.
+- API: an environment has a locale for the numbers and dates that scripts format or parse with a pattern, e.g. for the decimal separator of
+  `"%.2f".format(x)` and the names of months: `JanitorDefaultEnvironment.setLocale(locale)`. By default, it is still that of the
+  Java VM.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

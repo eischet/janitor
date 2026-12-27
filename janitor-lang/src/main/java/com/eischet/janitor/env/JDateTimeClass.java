@@ -90,7 +90,7 @@ public class JDateTimeClass {
         if (fmt == null) {
             return Janitor.string(janitorScriptProcess.getFormatting().formatDateTime(csDateTime.janitorGetHostValue()));
         } else {
-            return Janitor.string(DateTimeFormatter.ofPattern(fmt).format(csDateTime.janitorGetHostValue()));
+            return Janitor.string(DateTimeFormatter.ofPattern(fmt, janitorScriptProcess.getEnvironment().getLocale()).format(csDateTime.janitorGetHostValue()));
         }
     }
 
@@ -112,7 +112,7 @@ public class JDateTimeClass {
         if (fmt == null) {
             return Janitor.string(janitorScriptProcess.getFormatting().formatDateTime(zoned));
         } else {
-            return Janitor.string(DateTimeFormatter.ofPattern(fmt).format(zoned));
+            return Janitor.string(DateTimeFormatter.ofPattern(fmt, janitorScriptProcess.getEnvironment().getLocale()).format(zoned));
         }
     }
 

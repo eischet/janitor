@@ -469,7 +469,7 @@ public class DefaultBuiltinTypes implements BuiltinTypes {
     @Override
     public @NotNull JanitorObject parseNullableDate(final JanitorScriptProcess process, final String string, final String format) {
         try {
-            final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format, process.getEnvironment().getLocale());
             final LocalDate d = LocalDate.parse(string, formatter);
             return date(d);
         } catch (DateTimeParseException e) {

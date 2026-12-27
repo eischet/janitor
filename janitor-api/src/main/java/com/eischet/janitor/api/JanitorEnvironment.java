@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -51,6 +52,15 @@ public interface JanitorEnvironment extends JsonOutputSupport {
      * @return the formatting object
      */
     @NotNull JanitorFormatting getFormatting();
+
+    /**
+     * Gets the locale for texts whose format the script chooses: numbers, e.g. "%.2f".format(x), and the names of months and
+     * weekdays in date patterns, for writing and for parsing. Without a pattern, {@link #getFormatting()} decides.
+     * @return the locale; by default, that of the Java VM
+     */
+    default @NotNull Locale getLocale() {
+        return Locale.getDefault(Locale.Category.FORMAT);
+    }
 
     /**
      * Gets host-defined meta-data of this environment. Scripts cannot access it.

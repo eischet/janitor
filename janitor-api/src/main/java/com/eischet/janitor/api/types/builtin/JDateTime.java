@@ -144,7 +144,7 @@ public class JDateTime extends JanitorComposed<JDateTime> implements JConstant {
      */
     public static JanitorObject parse(final JanitorScriptProcess process, final String string, final String format) {
         try {
-            final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format, process.getEnvironment().getLocale());
             final LocalDateTime d = LocalDateTime.parse(string, formatter);
             return process.getBuiltins().dateTime(d);
         } catch (DateTimeParseException e) {

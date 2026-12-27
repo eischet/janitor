@@ -30,7 +30,7 @@ public class JDateClass {
         if (fmt == null) {
             return Janitor.string(janitorScriptProcess.getFormatting().formatDate(date.janitorGetHostValue()));
         } else {
-            return Janitor.string(DateTimeFormatter.ofPattern(fmt).format(date.janitorGetHostValue()));
+            return Janitor.string(DateTimeFormatter.ofPattern(fmt, janitorScriptProcess.getEnvironment().getLocale()).format(date.janitorGetHostValue()));
         }
     }
 

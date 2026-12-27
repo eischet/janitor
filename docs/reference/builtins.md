@@ -265,7 +265,7 @@ print(2.0 / 4);
 0.5
 ```
 
-`"%.2f".format(x)` rounds to two decimals, but uses the default locale of the Java VM, so the decimal separator may be a
+`"%.2f".format(x)` rounds to two decimals, but uses the locale of the host, so the decimal separator may be a
 comma (`0,67`) or a point (`0.67`).
 
 <!-- generated:begin builtins/float -->
@@ -574,7 +574,7 @@ print(@today.class);
 date
 ```
 
-Patterns with names of months or weekdays (`MMMM`, `EEEE`) use the default locale of the Java VM.
+Patterns with names of months or weekdays (`MMMM`, `EEEE`) use the locale of the host.
 
 <!-- generated:begin builtins/date -->
 | Member | Kind | Description |

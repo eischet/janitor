@@ -85,7 +85,7 @@ public class JStringClass {
      */
     public static @NotNull JString format(final @NotNull JString self, final @NotNull JanitorScriptProcess process, final @NotNull JCallArgs arguments) throws JanitorRuntimeException {
         final Object[] values = arguments.requireArgListOnly().stream().map(JanitorObject::janitorGetHostValue).toArray();
-        return process.getBuiltins().string(formatWithWholeNumbers(self.janitorGetHostValue(), values));
+        return process.getBuiltins().string(formatWithWholeNumbers(process.getEnvironment().getLocale(), self.janitorGetHostValue(), values));
     }
 
     /** A format specifier of {@link java.util.Formatter}: argument index, flags, width and precision, conversion. */
@@ -96,9 +96,9 @@ public class JStringClass {
      * Formats values like {@link String#format}, but also accepts whole numbers for floating point conversions such as %f.
      * An argument can be used more than once, e.g. as %1$d and as %1$f, so each use of a whole number as a float gets a converted copy of it.
      */
-    private static String formatWithWholeNumbers(final String format, final Object[] values) {
+    private static String formatWithWholeNumbers(final Locale locale, final String format, final Object[] values) {
         if (Arrays.stream(values).noneMatch(Long.class::isInstance)) {
-            return format.formatted(values);
+            return String.format(locale, format, values);
         }
         final List<Object> arguments = new ArrayList<>(Arrays.asList(values));
         final Matcher specifiers = FORMAT_SPECIFIER.matcher(format);
@@ -120,7 +120,7 @@ public class JStringClass {
                 current = ++ordinary;
             }
             if (current < 1 || current > values.length) {
-                return format.formatted(values); // this fails, and names the specifier
+                return String.format(locale, format, values); // this fails, and names the specifier
             }
             int index = current;
             if (FLOAT_CONVERSIONS.contains(conversion) && values[current - 1] instanceof Long number) {
@@ -130,7 +130,7 @@ public class JStringClass {
             specifiers.appendReplacement(converted, Matcher.quoteReplacement("%" + index + "$" + flags.replace("<", "") + specifiers.group(3) + conversion));
         }
         specifiers.appendTail(converted);
-        return converted.toString().formatted(arguments.toArray());
+        return String.format(locale, converted.toString(), arguments.toArray());
     }
 
     /**

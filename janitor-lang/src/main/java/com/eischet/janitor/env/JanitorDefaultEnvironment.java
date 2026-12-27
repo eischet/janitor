@@ -63,6 +63,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
     public static final FilterPredicate NUMB = x -> true;
     protected final DefaultBuiltinTypes builtins;
     private final JanitorFormatting formatting;
+    private volatile @Nullable Locale locale = null;
     private volatile long maxInstructionCount = 0;
     private volatile @Nullable Duration maxRunTime = null;
     private volatile @NotNull JsonWriteOptions jsonWriteOptions = JsonWriteOptions.COMPACT;
@@ -259,6 +260,20 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
     @Override
     public @NotNull JanitorFormatting getFormatting() {
         return formatting;
+    }
+
+    @Override
+    public @NotNull Locale getLocale() {
+        final Locale own = locale;
+        return own == null ? JanitorEnvironment.super.getLocale() : own;
+    }
+
+    /**
+     * Sets the locale of numbers and of the names of months and weekdays in scripts.
+     * @param locale the locale, or null for that of the Java VM, which is the default
+     */
+    public void setLocale(final @Nullable Locale locale) {
+        this.locale = locale;
     }
 
 
