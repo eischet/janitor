@@ -4,6 +4,7 @@
 package com.eischet.janitor.features;
 
 import com.eischet.janitor.JanitorTest;
+import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.RunnableScript;
 import com.eischet.janitor.api.errors.compiler.JanitorCompilerException;
@@ -11,6 +12,7 @@ import com.eischet.janitor.api.errors.runtime.JanitorCancelledException;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.errors.runtime.JanitorTimeLimitExceededException;
 import com.eischet.janitor.api.modules.ScriptModule;
+import com.eischet.janitor.api.modules.ScriptModuleLazy;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.functions.JCallable;
 import com.eischet.janitor.runtime.DebugSession;
@@ -28,6 +30,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -385,6 +388,203 @@ public class DebugSessionTestCase extends JanitorTest {
         assertEquals("1", result(run));
         assertThrows(IllegalStateException.class, () -> paused.getContents(a));
         assertThrows(IllegalStateException.class, () -> paused.evaluate("1"));
+    }
+
+    @Test
+    void contentsOfASet() throws Exception {
+        breakAt(2);
+        final var run = start("a = ['x', 'y', 'x'].toSet();\nreturn 1;");
+        final PausedScript paused = pausedAt(2);
+        final var contents = paused.getContents(paused.getVariables(paused.getStack().getFirst()).get(VariableKind.GLOBAL).get("a"));
+        assertEquals(List.of("0", "1"), List.copyOf(contents.keySet()));
+        assertEquals(List.of("x", "y"), contents.values().stream().map(JanitorObject::janitorToString).sorted().toList());
+        paused.resume();
+        assertEquals("1", result(run));
+    }
+
+    // ---- pausing on request
+
+    @Test
+    void pauseOnRequestStopsAnEndlessLoop() throws Exception {
+        final CountDownLatch looping = new CountDownLatch(1);
+        final var run = start("i = 0;\nwhile (i >= 0) {\n  i = (i + 1) % 1000; working();\n}", process ->
+                process.bindF("working", (p, args) -> {
+                    looping.countDown();
+                    return Janitor.NULL;
+                }));
+        assertTrue(looping.await(10, TimeUnit.SECONDS));
+        assertTrue(pauses.isEmpty());
+        session.pause();
+        final PausedScript paused = pausedAt(3);
+        assertEquals(Reason.REQUEST, paused.getReason());
+        assertNotNull(variable(paused, 0, VariableKind.GLOBAL, "i"));
+        paused.resume();
+        assertNull(pauses.poll(200, TimeUnit.MILLISECONDS), "one request pauses a script once");
+        session.pause();
+        pausedAt(3).terminate();
+        assertInstanceOf(JanitorCancelledException.class, failure(run));
+    }
+
+    @Test
+    void aRequestToPauseDoesNotAffectLaterOrPausedScripts() throws Exception {
+        session.pause();
+        assertEquals("1", result(start("a = 1;\nreturn a;")));
+        breakAt(1);
+        final var run = start("a = 1;\nb = 2;\nreturn b;");
+        final PausedScript paused = pausedAt(1);
+        session.pause();
+        paused.resume();
+        assertEquals("2", result(run));
+        assertTrue(pauses.isEmpty());
+    }
+
+    @Test
+    void aRequestToPauseReachesAModuleThatIsBeingImported() throws Exception {
+        runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("tools", "a = 1;\nb = 2;", null)));
+        // requested while the importing script is in the import statement: the module's code is what runs next
+        final var run = start("load();\nreturn 5;", process -> process.bindF("load", (p, args) -> {
+            session.pause();
+            p.getEnvironment().getModuleByQualifier(p, "tools");
+            return Janitor.NULL;
+        }));
+        final PausedScript paused = pausedAt(1);
+        assertEquals("tools", paused.getProcessName());
+        assertEquals(Reason.REQUEST, paused.getReason());
+        paused.resume();
+        assertEquals("5", result(run));
+        assertTrue(pauses.isEmpty(), "one request pauses a script once");
+    }
+
+    // ---- templates
+
+    @Test
+    void anErrorInATemplateIsReportedOnce() throws Exception {
+        session.setPauseOnErrors(true);
+        final var run = start("a = 1;\nreturn '<%= missing %>'.expand({});");
+        final PausedScript paused = pauses.poll(10, TimeUnit.SECONDS);
+        assertNotNull(paused, "the script did not pause");
+        paused.resume();
+        failure(run);
+        assertTrue(pauses.isEmpty(), "an error is reported once");
+    }
+
+    // ---- the top level of modules
+
+    private static final String MODULE = "factor = 10;\nfactor = factor + 1;\nfunction times(n) {\n  return n * factor;\n}\nstart = times(1);";
+
+    private void withModule(final @Language("Janitor") String source) {
+        runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("tools", source, null)));
+    }
+
+    @Test
+    void breakpointAtTheTopLevelOfAnImportedModule() throws Exception {
+        withModule(MODULE);
+        session.setBreakpoints("tools", List.of(new Breakpoint(2)));
+        final var run = start("import tools;\nreturn tools.factor;");
+        final PausedScript paused = pausedAt(2);
+        assertEquals("tools", paused.getProcessName());
+        assertEquals("10", variable(paused, 0, VariableKind.GLOBAL, "factor"));
+        paused.resume();
+        assertEquals("11", result(run));
+        assertTrue(pauses.isEmpty());
+    }
+
+    @Test
+    void breakpointAtTheTopLevelOfAModuleThatAModuleImports() throws Exception {
+        runtime = OutputCatchingTestRuntime.fresh(env -> {
+            env.addModule(new ScriptModule("inner", "a = 1;\nb = 2;", null));
+            env.addModule(new ScriptModuleLazy("outer", "import inner;\nc = inner.b;", null));
+        });
+        session.setBreakpoints("inner", List.of(new Breakpoint(2)));
+        final var run = start("import outer;\nreturn outer.c;");
+        pausedAt(2).resume();
+        assertEquals("2", result(run));
+    }
+
+    @Test
+    void steppingEntersAModuleAndReturnsToTheImportingScript() throws Exception {
+        withModule(MODULE);
+        breakAt(1);
+        final var run = start("import tools;\na = tools.factor;\nreturn a;");
+        pausedAt(1).stepInto();
+        final PausedScript first = pausedAt(1);
+        assertEquals("tools", first.getProcessName());
+        first.stepOver();
+        pausedAt(2).stepOver();
+        pausedAt(3).stepOver(); // the declaration of the function
+        pausedAt(6).stepOver();
+        final PausedScript back = pausedAt(2);
+        assertEquals("test", back.getProcessName());
+        back.stepOver();
+        pausedAt(3).resume();
+        assertEquals("11", result(run));
+    }
+
+    @Test
+    void stepOutOfAModuleReturnsToTheImportingScript() throws Exception {
+        withModule(MODULE);
+        session.setBreakpoints("tools", List.of(new Breakpoint(1)));
+        final var run = start("import tools;\na = tools.factor;\nreturn a;");
+        pausedAt(1).stepOut();
+        final PausedScript back = pausedAt(2);
+        assertEquals("test", back.getProcessName());
+        back.resume();
+        assertEquals("11", result(run));
+    }
+
+    @Test
+    void stepOverAnImportDoesNotEnterTheModule() throws Exception {
+        withModule(MODULE);
+        breakAt(1);
+        final var run = start("import tools;\nreturn tools.factor;");
+        pausedAt(1).stepOver();
+        final PausedScript next = pausedAt(2);
+        assertEquals("test", next.getProcessName());
+        next.resume();
+        assertEquals("11", result(run));
+    }
+
+    @Test
+    void resumingInAModuleEndsTheStepOfTheImportingScript() throws Exception {
+        withModule(MODULE);
+        breakAt(1);
+        final var run = start("import tools;\na = tools.factor;\nreturn a;");
+        pausedAt(1).stepInto();
+        pausedAt(1).resume();
+        assertEquals("11", result(run));
+        assertTrue(pauses.isEmpty());
+    }
+
+    @Test
+    void anErrorAtTheTopLevelOfAModuleIsReportedOnce() throws Exception {
+        withModule("a = 1;\nb = a.nope.nope;");
+        session.setPauseOnErrors(true);
+        final var run = start("import tools;\nreturn 1;");
+        final PausedScript paused = pausedAt(2);
+        assertEquals("tools", paused.getProcessName());
+        assertEquals("1", eval(paused, "a"));
+        paused.resume();
+        assertInstanceOf(JanitorRuntimeException.class, failure(run));
+        assertTrue(pauses.isEmpty(), "an error is reported once");
+    }
+
+    @Test
+    void terminatingInAModuleEndsTheImportingScript() throws Exception {
+        withModule(MODULE);
+        session.setBreakpoints("tools", List.of(new Breakpoint(2)));
+        final var run = start("try {\n  x = load();\n} catch (e) {\n}\nreturn 1;", process ->
+                process.bindF("load", (p, args) -> p.getEnvironment().getModuleByQualifier(p, "tools").janitorGetAttribute(p, "factor", true)));
+        pausedAt(2).terminate();
+        assertInstanceOf(JanitorCancelledException.class, failure(run));
+    }
+
+    @Test
+    void aModuleDoesNotInheritTheMetaDataOfTheImportingScript() throws Exception {
+        final AtomicBoolean guarded = new AtomicBoolean();
+        runtime = OutputCatchingTestRuntime.fresh(env -> env.addModule(new ScriptModule("tools", MODULE, module -> guarded.set(module.getValueGuard() != null))));
+        final var run = start("import tools;\nreturn tools.factor;", process -> process.setValueGuard((p, value) -> value));
+        assertEquals("11", result(run));
+        assertFalse(guarded.get());
     }
 
     // ---- evaluation

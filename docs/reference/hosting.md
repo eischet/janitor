@@ -313,6 +313,7 @@ paused.getStack();                                     // the functions, the cur
 paused.getVariables(paused.getStack().getFirst());     // its LOCAL, CLOSURE, MODULE and GLOBAL variables
 paused.evaluate("order.total * 2").getResult();
 paused.stepOver();                                     // or stepInto, stepOut, resume, terminate
+session.pause();                                       // pauses the scripts that are running, wherever they are
 session.close();                                       // all paused scripts continue
 ```
 
@@ -326,9 +327,14 @@ session.close();                                       // all paused scripts con
 - The thread of the script waits while it is paused, and keeps its transactions and locks. The time does not count
   towards its run time limit, and evaluations do not count towards any limit. Cancelling the script still works.
 - Whoever uses the session can see and change everything the script can. A value guard applies to the debugger as well.
-- A process started on behalf of a script is only debugged if the host calls `process.inheritMetaData(parent)`, as for the
-  value guard; template expansion does this. `stepInto` does not follow the script into another process, but breakpoints
-  there work. The top-level code of an imported module is not debugged, its functions are.
+- `session.pause()` pauses every running script of the session before its next statement, e.g. to see what an endless loop
+  is doing. A script that waits for native code pauses when that returns. A loop with an empty body has no statement to
+  pause at; cancel the script instead.
+- The top-level code of an imported module is debugged, too: `stepInto` on the import enters it, and stepping past its end
+  returns to the importing script. It runs in a process of its own, so the call stack does not show the importing script.
+- Another process started on behalf of a script is only debugged if the host calls `process.inheritMetaData(parent)`, as for
+  the value guard, or just `process.inheritDebugger(parent)`. Template expansion does this. `stepInto` follows the script there
+  if it runs on the same thread. Module suppliers of the host that run scripts call `inheritDebugger` as well.
 
 ## Credentials
 

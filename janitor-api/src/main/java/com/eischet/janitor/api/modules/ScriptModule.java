@@ -64,7 +64,7 @@ public class ScriptModule extends JanitorModuleRegistration {
     }
 
     /**
-     * Prepares the process that runs the top level of a module: the limits of the importing run apply to it.
+     * Prepares the process that runs the top level of a module: the limits and the debugger of the importing run apply to it.
      * @param importing the process that imports the module
      * @param bindings the host's own setup of the module, or null
      * @return the callback for the run method
@@ -72,6 +72,7 @@ public class ScriptModule extends JanitorModuleRegistration {
     static @NotNull Consumer<JanitorScriptProcess> setup(final @NotNull JanitorScriptProcess importing, final @Nullable Consumer<JanitorScriptProcess> bindings) {
         return module -> {
             module.inheritLimits(importing);
+            module.inheritDebugger(importing);
             if (bindings != null) {
                 bindings.accept(module);
             }

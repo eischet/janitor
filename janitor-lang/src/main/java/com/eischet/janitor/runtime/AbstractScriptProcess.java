@@ -128,9 +128,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
         if (parentGuard != null) {
             valueGuard = parentGuard;
         }
-        if (parent.getDebugger() != null) {
-            setDebugger(parent.getDebugger());
-        }
+        inheritDebugger(parent);
     }
 
     @Override

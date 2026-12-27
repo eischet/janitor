@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Debugs scripts: pauses them at breakpoints, after single steps and at errors, and lets the host look into them.
@@ -96,6 +97,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
     private final Map<String, ModuleBreakpoints> breakpoints = new ConcurrentHashMap<>();
     private final Set<PausedScript> pausedScripts = ConcurrentHashMap.newKeySet();
     private volatile boolean pauseOnErrors = false;
+    private final AtomicInteger pauseRequests = new AtomicInteger();
     private final AtomicBoolean closed = new AtomicBoolean();
 
     /**
@@ -124,6 +126,15 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
      */
     public void setPauseOnErrors(final boolean pauseOnErrors) {
         this.pauseOnErrors = pauseOnErrors;
+    }
+
+    /**
+     * Pauses all scripts of this session that are running right now, each before its next statement, e.g. to see what a script
+     * is doing that does not end. A script that waits for native code pauses when that returns; a loop with an empty body
+     * has no statement to pause at. Scripts that are already paused are not affected.
+     */
+    public void pause() {
+        pauseRequests.incrementAndGet();
     }
 
     /**
@@ -174,10 +185,34 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
         private Mode mode = Mode.RUN;
         private int stepDepth = 0;
         private @Nullable Throwable reportedError;
+        private int seenPauseRequests;
 
         Watcher(final RunningScriptProcess process) {
             this.process = process;
+            this.seenPauseRequests = pauseRequests.get();
+            // a step into a module, template or callback, and a request to pause, go on in the process that was started
+            final List<Watcher> waiting = waitingWatchers();
+            if (!waiting.isEmpty()) {
+                final Watcher parent = waiting.getFirst();
+                this.mode = parent.mode == Mode.INTO ? Mode.INTO : Mode.RUN;
+                this.seenPauseRequests = parent.seenPauseRequests;
+            }
             calls.add(new Call(process.getProcessName(), process.getMainScope(), null, null, null));
+        }
+
+        // those of the processes that wait for this one on the same thread, beginning with the one that started it
+        private List<Watcher> waitingWatchers() {
+            final List<Watcher> result = new ArrayList<>();
+            for (final RunningScriptProcess waiting : process.waitingChain()) {
+                if (waiting != process && waiting.getDebugHooks() instanceof Watcher watcher && watcher.session() == session()) {
+                    result.add(watcher);
+                }
+            }
+            return result;
+        }
+
+        private DebugSession session() {
+            return DebugSession.this;
         }
 
         @Override
@@ -208,7 +243,8 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 case OVER -> calls.size() <= stepDepth;
                 case OUT -> calls.size() < stepDepth;
             };
-            if (here.isEmpty() && !stepped) {
+            final boolean requested = seenPauseRequests != pauseRequests.get();
+            if (here.isEmpty() && !stepped && !requested) {
                 return;
             }
             final long start = System.nanoTime();
@@ -229,6 +265,8 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 }
                 if (hit) {
                     pause(PausedScript.Reason.BREAKPOINT, conditionError);
+                } else if (requested) {
+                    pause(PausedScript.Reason.REQUEST, null);
                 } else if (stepped) {
                     pause(PausedScript.Reason.STEP, null);
                 }
@@ -252,6 +290,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 return;
             }
             reportedError = error;
+            waitingWatchers().forEach(watcher -> watcher.reportedError = error); // it may pass them, too
             final long start = System.nanoTime();
             try {
                 pause(PausedScript.Reason.ERROR, error);
@@ -285,6 +324,13 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 }
                 mode = paused.waitForHost();
                 stepDepth = calls.size();
+                seenPauseRequests = pauseRequests.get();
+                // after a step, the next statement may be in the script that waits for this one to end
+                for (final Watcher waiting : waitingWatchers()) {
+                    waiting.mode = mode == Mode.RUN ? Mode.RUN : Mode.OVER;
+                    waiting.stepDepth = waiting.calls.size();
+                    waiting.seenPauseRequests = seenPauseRequests;
+                }
             } finally {
                 pausedScripts.remove(paused);
             }

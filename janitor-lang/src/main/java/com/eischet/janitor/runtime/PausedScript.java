@@ -14,6 +14,7 @@ import com.eischet.janitor.api.scopes.VariableScope;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JList;
 import com.eischet.janitor.api.types.builtin.JMap;
+import com.eischet.janitor.api.types.builtin.JSet;
 import com.eischet.janitor.api.types.dispatch.HasDispatcher;
 import com.eischet.janitor.api.types.functions.JCallable;
 import com.eischet.janitor.compiler.CompilerError;
@@ -60,7 +61,9 @@ public class PausedScript {
         /** It completed a step. */
         STEP,
         /** An error occurred. */
-        ERROR
+        ERROR,
+        /** The host asked for it with {@link DebugSession#pause()}. */
+        REQUEST
     }
 
     /** Where a variable comes from. */
@@ -158,7 +161,7 @@ public class PausedScript {
         proceed(DebugSession.Mode.RUN);
     }
 
-    /** Continues to the next statement, which may be in a function that is called. */
+    /** Continues to the next statement, which may be in a function that is called, or in a module that is imported. */
     public void stepInto() {
         proceed(DebugSession.Mode.INTO);
     }
@@ -168,7 +171,7 @@ public class PausedScript {
         proceed(DebugSession.Mode.OVER);
     }
 
-    /** Continues to the next statement of the caller. */
+    /** Continues to the next statement of the caller; at the top level of a module, that is the script that imports it. */
     public void stepOut() {
         proceed(DebugSession.Mode.OUT);
     }
@@ -334,7 +337,7 @@ public class PausedScript {
     }
 
     /**
-     * Gets what is inside a value: the elements of a list, the entries of a map, or the properties of an object, but not
+     * Gets what is inside a value: the elements of a list or set, the entries of a map, or the properties of an object, but not
      * its methods. Reading a property can run code of the host, e.g. to load data.
      * @param value a value of the script
      * @return the contents by name or index; empty if there is nothing inside
@@ -348,6 +351,11 @@ public class PausedScript {
             if (object instanceof JList list) {
                 for (int i = 0; i < list.size(); i++) {
                     result.put(String.valueOf(i), process.guard(list.get(i)));
+                }
+            } else if (object instanceof JSet set) {
+                int i = 0;
+                for (final JanitorObject element : set.janitorGetHostValue()) {
+                    result.put(String.valueOf(i++), process.guard(element));
                 }
             } else if (object instanceof JMap map) {
                 for (final Map.Entry<JanitorObject, JanitorObject> entry : map.janitorGetHostValue().entrySet()) {

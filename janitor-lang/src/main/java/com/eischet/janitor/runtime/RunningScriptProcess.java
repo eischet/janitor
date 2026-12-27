@@ -199,17 +199,22 @@ public class RunningScriptProcess extends AbstractScriptProcess {
     @Override
     public void inheritMetaData(final @NotNull JanitorScriptProcess parent) {
         super.inheritMetaData(parent);
-        if (getDebugger() != null && parent instanceof RunningScriptProcess running) {
-            debugParent = running;
-        }
         // a template in an expression that the debugger evaluates belongs to that evaluation
         if (parent instanceof RunningScriptProcess running && running.evaluationCancellation != null && running.runThread == Thread.currentThread()) {
             startEvaluation(running.evaluationCancellation);
         }
     }
 
+    @Override
+    public void inheritDebugger(final @NotNull JanitorScriptProcess parent) {
+        if (parent.getDebugger() != null && parent instanceof RunningScriptProcess running) {
+            debugParent = running; // first, because the debugger looks at it
+        }
+        super.inheritDebugger(parent);
+    }
+
     // the processes that wait for this one, because they started it on the same thread, beginning with this one
-    private List<RunningScriptProcess> waitingChain() {
+    @NotNull List<RunningScriptProcess> waitingChain() {
         final List<RunningScriptProcess> chain = new ArrayList<>();
         for (RunningScriptProcess process = this; process != null && (process == this || process.runThread == Thread.currentThread()); process = process.debugParent) {
             chain.add(process);

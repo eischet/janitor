@@ -374,6 +374,17 @@ public interface JanitorScriptProcess {
     }
 
     /**
+     * Lets the debugger of another process watch this one, too, if that process has one. {@link #inheritMetaData} includes this;
+     * call it on its own, in the setup callback, for a script that must not get the meta-data, e.g. a module that is imported.
+     * @param parent the process that starts this one
+     */
+    default void inheritDebugger(final @NotNull JanitorScriptProcess parent) {
+        if (parent.getDebugger() != null) {
+            setDebugger(parent.getDebugger());
+        }
+    }
+
+    /**
      * Cancels the script by setting its cancellation token; may be called from any thread.
      * The script notices this within a few instructions and ends with a {@code JanitorCancelledException}.
      */
