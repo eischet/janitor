@@ -46,6 +46,44 @@ public class DirAndHelpTestCase extends JanitorTest {
         assertEquals("[]", run("dir(null)"));
     }
 
+    /** Like in Python: the names of the current scope, without those of the built-in scope such as print. */
+    @Test
+    void dirWithoutArgumentListsTheVariablesOfTheScript() throws Exception {
+        assertEquals("[]", run("dir()"));
+        assertEquals("[a, b, f]", run("b = 1; a = 2; function f(x) { return x; } dir()"));
+        assertEquals("[collections]", run("import collections; dir()"));
+    }
+
+    @Test
+    void dirWithoutArgumentIncludesTheBlocksAround() throws Exception {
+        assertEquals("[inner, n, names, outer]", run("""
+                names = null;
+                outer = 1;
+                for (n in [1]) {
+                    if (true) {
+                        inner = 2;
+                        names = dir();
+                    }
+                }
+                names"""));
+        assertEquals("[outer]", run("outer = 1; if (true) { inner = 2; } dir()"), "the block is over");
+    }
+
+    /** In a function, only its own variables count, no matter where it was defined or called. */
+    @Test
+    void dirWithoutArgumentInFunctions() throws Exception {
+        assertEquals("[a, b, c]", run("global = 1; function f(a) { b = 2; if (true) { c = 3; return dir(); } } f(1)"));
+        assertEquals("[y]", run("function f(x) { g = y -> dir(); return g(1); } f(1)"));
+        assertEquals("[]", run("function g() { return dir(); } function f(x) { return g(); } f(1)"), "not the variables of the caller");
+    }
+
+    @Test
+    void dirWithoutArgumentIncludesWhatTheHostBinds() throws Exception {
+        final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh();
+        final JanitorObject result = runtime.compile("test", "x = 1; dir()").run(runtime, globals -> globals.bind("customer", "ACME"));
+        assertEquals("[customer, x]", result.janitorToString());
+    }
+
     @Test
     void helpForMethodsOfWrappedValues() throws Exception {
         assertEquals("size(): Returns the number of entries.", run("return help({}.size);"));

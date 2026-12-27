@@ -190,6 +190,14 @@ public class VariableScope implements Scope, JanitorScopeAware {
     }
 
     /**
+     * @return true if this is the scope of a function call, which holds the parameters; the blocks inside of the function
+     * have scopes of their own below it
+     */
+    public boolean isFunctionScope() {
+        return closureScope != null;
+    }
+
+    /**
      * @return the top-level scope of the module whose function runs in this scope, or null if this is not such a scope
      */
     public @Nullable Scope getModuleScope() {

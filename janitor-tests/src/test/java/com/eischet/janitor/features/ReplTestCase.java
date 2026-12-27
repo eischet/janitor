@@ -92,6 +92,17 @@ public class ReplTestCase extends JanitorTest {
 
     }
 
+    @Test
+    public void dirListsTheVariablesOfTheSession() throws JanitorControlFlowException, JanitorRuntimeException {
+        final OutputCatchingTestRuntime rt = OutputCatchingTestRuntime.fresh();
+        final JanitorRepl repl = new JanitorRepl(rt, new FakeLoggingIO());
+        repl.parse("x = 17;");
+        repl.parse("function twice(n) { return 2 * n; }");
+        rt.resetOutput();
+        repl.parse("print(dir());");
+        assertEquals("[twice, x]\n", rt.getAllOutput());
+    }
+
     // Regression tests for the "()/{}/[] inside a string or comment permanently sticks the REPL
     // in '...' continuation mode" bug: the incomplete-input heuristics used to count brackets
     // and triple-quote delimiters over the raw characters, without knowing whether they were

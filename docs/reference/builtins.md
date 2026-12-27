@@ -82,7 +82,27 @@ toUpperCase(): Returns the string in upper case.
 
 ### `dir(value)`
 
-Returns a list with the names of the methods and properties of a value, sorted by name. For a map, these are the map's
+Without a value, `dir()` returns a sorted list of the names in the current scope, like in Python: in a function, its
+parameters and variables, but not those outside of it; at the top level, the variables of the script and what the host
+provides for it. Variables of the blocks around the call are included, built-in functions like `print` are not.
+
+```janitor
+rate = 2;
+function convert(amount) {
+    result = amount * rate;
+    print(dir());
+    return result;
+}
+convert(5);
+print(dir());
+```
+
+```output
+[amount, result]
+[convert, rate]
+```
+
+With a value, it returns a list with the names of the methods and properties of a value, sorted by name. For a map, these are the map's
 methods, not its keys; use `map.keys()` for those. `true`, `false` and `null` have no members, and objects without a
 dispatch table, such as some module objects, give an empty list. The list also contains names starting with `__`, which
 implement operators: `__in__` for `x in value` and `__get__` for indexing (`value[i]`). So a value that lists `__in__`

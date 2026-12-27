@@ -23,6 +23,7 @@ import com.eischet.janitor.api.i18n.JanitorFormatting;
 import com.eischet.janitor.api.modules.JanitorModule;
 import com.eischet.janitor.api.modules.JanitorModuleRegistration;
 import com.eischet.janitor.api.scopes.Location;
+import com.eischet.janitor.api.scopes.Scope;
 import com.eischet.janitor.api.scopes.VariableScope;
 import com.eischet.janitor.api.scopes.ScriptSource;
 import com.eischet.janitor.api.types.JanitorObject;
@@ -98,7 +99,10 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
             }
             return JNull.NULL;
         });
-        builtinScope.bindF("dir", "dir(value): Returns the sorted names of the value's properties and methods as a list of strings.", (rs, args) -> {
+        builtinScope.bindF("dir", "dir(value): Returns the sorted names of the value's properties and methods as a list of strings; without a value, the names of the variables in the current scope.", (rs, args) -> {
+            if (args.size() == 0) {
+                return deduplicatedListOfStrings(currentNames(rs).stream());
+            }
             final JanitorObject subject = args.get(0);
             if (subject instanceof HasDispatcher<?> hasDispatcher) {
                 return deduplicatedListOfStrings(hasDispatcher.getDispatcher().streamAttributeNames());
@@ -106,6 +110,21 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
             return getBuiltinTypes().list(0);
         });
         builtinScope.seal();
+    }
+
+    /**
+     * Collects the names of the current scope for {@code dir()}, like Python does: in a function, its parameters and
+     * variables; at the top level, those of the script and what the host provides for it. Python has no block scopes, so
+     * the blocks around the running code count as part of the function or script. Built-in names are left out.
+     */
+    private List<String> currentNames(final JanitorScriptProcess process) {
+        final List<String> names = new ArrayList<>();
+        Scope scope = process.getCurrentScope();
+        while (scope != null && scope != builtinScope) {
+            names.addAll(scope.names());
+            scope = scope instanceof VariableScope variables && variables.isFunctionScope() ? null : scope.getParent();
+        }
+        return names;
     }
 
     private JList deduplicatedListOfStrings(final Stream<String> stream) {
