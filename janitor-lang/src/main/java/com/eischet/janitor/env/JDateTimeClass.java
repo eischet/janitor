@@ -95,7 +95,7 @@ public class JDateTimeClass {
     }
 
     /**
-     * Script method {@code datetime.formatAtTimezone(zone, pattern)}: formats the datetime at the given time zone.
+     * Script method {@code datetime.formatAtTimezone(zone, pattern)}: converts the datetime from the host's time zone to the given one, and formats it.
      * @param csDateTime the object that the method is called on
      * @param janitorScriptProcess the running script process
      * @param jCallArgs the call arguments
@@ -107,7 +107,7 @@ public class JDateTimeClass {
         final String tz = jCallArgs.getString(0).janitorGetHostValue();
         final String fmt = jCallArgs.getOptionalStringValue(1, null);
 
-        final ZonedDateTime zoned = csDateTime.janitorGetHostValue().atZone(ZoneId.of(tz));
+        final ZonedDateTime zoned = csDateTime.janitorGetHostValue().atZone(DateTimeUtils.getZoneId()).withZoneSameInstant(ZoneId.of(tz));
 
         if (fmt == null) {
             return Janitor.string(janitorScriptProcess.getFormatting().formatDateTime(zoned));
@@ -163,7 +163,7 @@ public class JDateTimeClass {
         dateTimeDispatch.addMethod("format", JDateTimeClass::__string)
                 .setMetaData(Janitor.MetaData.HELP, "format(pattern): Same as string(pattern).");
         dateTimeDispatch.addMethod("formatAtTimezone", JDateTimeClass::__formatAtTimezone)
-                .setMetaData(Janitor.MetaData.HELP, "formatAtTimezone(zone, pattern): Formats the datetime at a time zone like \"Europe/Berlin\" with a DateTimeFormatter pattern; without a pattern, in the host's default format.");
+                .setMetaData(Janitor.MetaData.HELP, "formatAtTimezone(zone, pattern): Converts the datetime from the host's time zone to one like \"Europe/Berlin\" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format.");
         dateTimeDispatch.addMethod("kw", JDateTimeClass::__kw)
                 .setMetaData(Janitor.MetaData.HELP, "kw(): Returns the calendar week (German: Kalenderwoche) as a two-digit string, using German week rules.");
         dateTimeDispatch.addMethod("year", JDateTimeClass::__year)

@@ -100,6 +100,8 @@
 - Changed: for scripts, `parseJson` fails if there is text after the JSON value: `[].parseJson("[1] trash")` was `[1]`. White space and comments
   are allowed there. The Java methods `Janitor.parseJsonToMap` and `parseJsonToList` still ignore such text.
 - Changed: `toInt()` ignores whitespace around the number, as `toFloat()` does: `" 42".toInt()` is 42. This was an error.
+- Changed: `datetime.formatAtTimezone(zone, pattern)` converts from the host's time zone to the given one, as the name says. It only attached
+  the zone to the same clock time, so the result was wrong for every zone but the host's.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

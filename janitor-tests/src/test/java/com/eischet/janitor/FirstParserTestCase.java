@@ -1407,7 +1407,7 @@ public class FirstParserTestCase extends JanitorTest {
     @Test
     public void someMoreFormatting5() throws JanitorRuntimeException, JanitorCompilerException {
         Assertions.assertEquals("2024-01-27T11:11 +0100\n", getOutput("""
-                print(@2024-01-27-11:11:11.formatAtTimezone("Europe/Berlin", "yyyy-MM-dd'T'HH:mm Z"));
+                print((1706350271).epoch.formatAtTimezone("Europe/Berlin", "yyyy-MM-dd'T'HH:mm Z"));
                 """));
 
     }

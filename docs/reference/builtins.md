@@ -590,7 +590,7 @@ Patterns with names of months or weekdays (`MMMM`, `EEEE`) use the default local
 
 ## datetime
 
-A date with a time of day, without a time zone; the host's time zone is used where one is needed (`epoch`).
+A date with a time of day, without a time zone; the host's time zone is used where one is needed (`epoch`, `formatAtTimezone`).
 
 ```janitor
 t = @2024-03-05-14:30;
@@ -613,7 +613,7 @@ print((t + @45mi).format("HH:mm"));
 | `date()` | method | Returns the date part as a date. |
 | `epoch` | property, int, read-only | The number of seconds since 1970-01-01 00:00 UTC, reading the datetime in the host's time zone. |
 | `format(pattern)` | method | Same as string(pattern). |
-| `formatAtTimezone(zone, pattern)` | method | Formats the datetime at a time zone like "Europe/Berlin" with a DateTimeFormatter pattern; without a pattern, in the host's default format. |
+| `formatAtTimezone(zone, pattern)` | method | Converts the datetime from the host's time zone to one like "Europe/Berlin" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format. |
 | `kw()` | method | Returns the calendar week (German: Kalenderwoche) as a two-digit string, using German week rules. |
 | `string(pattern)` | method | Formats the datetime with a Java DateTimeFormatter pattern; without a pattern, in the host's default format. |
 | `time()` | method | Returns the time part as a string, formatted by the host, e.g. "14:30". |
