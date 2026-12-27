@@ -651,6 +651,7 @@ print(+7 - -2);
 - `%` has the sign of the left operand.
 - Integer overflow wraps around silently; dividing an integer by zero is an `ArithmeticException`.
 - There is no power operator `**`.
+- There are no bitwise operators like `&` or `<<`; use [methods of int](builtins.md#type-int) like `a.bitAnd(b)`.
 
 `+` with a string on either side converts the other side to a string and concatenates. `*` with a string and an integer
 repeats the string. Lists and maps cannot be added with `+`; use `list.addAll(other)`.

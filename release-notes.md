@@ -112,6 +112,8 @@
   `a map cannot contain itself` without the Java class of the exception. The kinds of errors are the same. Hosts that look for the old
   texts have to be changed.
 - Fixed: `JanitorFormattingLocale` uses the names of months of the given locale; they were in the language of the Java VM in dates with a time.
+- Integers have methods for their 64 bits: `bitAnd`, `bitOr`, `bitXor`, `bitNot`, `shiftLeft`, `shiftRight` and `shiftRightUnsigned`.
+  Shifting by less than 0 or more than 63 positions is an error.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

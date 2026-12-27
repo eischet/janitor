@@ -93,7 +93,7 @@ print(dir(1));
 ```
 
 ```output
-[class, epoch, int]
+[bitAnd, bitNot, bitOr, bitXor, class, epoch, int, shiftLeft, shiftRight, shiftRightUnsigned]
 ```
 
 These methods can also be called directly, but the operators are the usual way:
@@ -239,11 +239,42 @@ Whole numbers from -2<sup>63</sup> to 2<sup>63</sup>-1. Arithmetic is described 
 [language.md](language.md#arithmetic). To convert a string, use `"42".toInt()`; to format a number, use
 `"%05d".format(n)` or `"%.2f".format(x)`.
 
+There are no bitwise operators; ints have methods for that, which work on all 64 bits. They only accept ints, not floats
+like `3.0`. Shifting by less than 0 or more than 63 positions is an error, while Java uses the number modulo 64.
+
+```janitor
+flags = 0b1010;
+print(flags.bitAnd(0b0010) != 0);
+print("%x".format(flags.bitOr(0xF0)));
+print(flags.bitXor(0b1111));
+print(flags.bitNot());
+print((1).shiftLeft(10));
+print((-7).shiftRight(1));
+print("%x".format((-1).shiftRightUnsigned(32)));
+```
+
+```output
+true
+fa
+5
+-11
+1024
+-4
+ffffffff
+```
+
 <!-- generated:begin builtins/int -->
 | Member | Kind | Description |
 | --- | --- | --- |
+| `bitAnd(other)` | method | Returns the bits that are set in both numbers, like a & b in Java. |
+| `bitNot()` | method | Returns the number with all 64 bits inverted, like ~a in Java. |
+| `bitOr(other)` | method | Returns the bits that are set in at least one of the numbers, like a \| b in Java. |
+| `bitXor(other)` | method | Returns the bits that are set in exactly one of the numbers, like a ^ b in Java. |
 | `epoch` | property, read-only | Reads the number as seconds since 1970-01-01 00:00 UTC and returns that point in time as a datetime, in the host's time zone. |
 | `int` | property, int, read-only | The number itself. |
+| `shiftLeft(positions)` | method | Moves the bits to the left by 0 to 63 positions and fills up with zeros, like a << n in Java. |
+| `shiftRight(positions)` | method | Moves the bits to the right by 0 to 63 positions and keeps the sign, like a >> n in Java. |
+| `shiftRightUnsigned(positions)` | method | Moves the bits to the right by 0 to 63 positions and fills up with zeros, like a >>> n in Java. |
 <!-- generated:end -->
 
 <a id="type-float"></a>

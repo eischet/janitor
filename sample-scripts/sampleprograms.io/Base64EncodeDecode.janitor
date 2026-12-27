@@ -10,7 +10,7 @@ CHARACTERS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_
 
 /**
  * Turn each group of three characters (3 * 8 bits) into four digits (4 * 6 bits).
- * There are no bitwise operators in Janitor, but multiplication and division do the same.
+ * There are no bitwise operators in Janitor, but integers have methods for that.
  */
 function encode(text) {
     encoded = ""
@@ -18,9 +18,9 @@ function encode(text) {
         group = text[i * 3:i * 3 + 3]
         bits = 0
         for (j from 0 to 2) {
-            bits = bits * 256 + (if j < group.length() then CHARACTERS.indexOf(group[j]) + 32 else 0)
+            bits = bits.shiftLeft(8).bitOr(if j < group.length() then CHARACTERS.indexOf(group[j]) + 32 else 0)
         }
-        digits = DIGITS[bits / 262144] + DIGITS[bits / 4096 % 64] + DIGITS[bits / 64 % 64] + DIGITS[bits % 64]
+        digits = DIGITS[bits.shiftRight(18)] + DIGITS[bits.shiftRight(12).bitAnd(63)] + DIGITS[bits.shiftRight(6).bitAnd(63)] + DIGITS[bits.bitAnd(63)]
         encoded += digits[:group.length() + 1] + "=" * (3 - group.length())
     }
     return encoded
@@ -36,9 +36,9 @@ function decode(text) {
         group = text[i * 4:i * 4 + 4]
         bits = 0
         for (j from 0 to 3) {
-            bits = bits * 64 + (if group[j] == "=" then 0 else DIGITS.indexOf(group[j]))
+            bits = bits.shiftLeft(6).bitOr(if group[j] == "=" then 0 else DIGITS.indexOf(group[j]))
         }
-        codes = [bits / 65536, bits / 256 % 256, bits % 256]
+        codes = [bits.shiftRight(16), bits.shiftRight(8).bitAnd(255), bits.bitAnd(255)]
         for (code in codes[:3 - group.count("=")]) {
             if (code < 32 or code > 126) {
                 return null

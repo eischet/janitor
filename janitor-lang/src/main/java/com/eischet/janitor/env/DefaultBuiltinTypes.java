@@ -79,6 +79,7 @@ public class DefaultBuiltinTypes implements BuiltinTypes {
         JDateTimeClass.applyDefaults(dateTimeDispatch);
         JDateClass.applyDefaults(dateDispatch);
         JBinaryClass.applyDefaults(binaryDispatcher);
+        JIntClass.applyDefaults(intDispatcher);
 
         intDispatcher.addLongProperty("int", JanitorWrapper::janitorGetHostValue)
                 .setMetaData(Janitor.MetaData.HELP, "int: The number itself.");
