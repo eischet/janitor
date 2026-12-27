@@ -320,7 +320,7 @@ loop, and the slice `list[::-1]`.
 | `isEmpty()` | method | Returns true if the list has no elements. |
 | `join(separator)` | method | Returns the string forms of the elements, joined by the separator; a single space if none is given. |
 | `map(function)` | method | Returns a new list with the results of calling the function on each element. |
-| `parseJson(json)` | method | Parses a JSON array and appends its elements to this list; returns this list. Usage: [].parseJson(text). |
+| `parseJson(json)` | method | Parses a JSON array and appends its elements to this list; returns this list. Text after the array is an error. Usage: [].parseJson(text). |
 | `put(index, x)` | method | Replaces the element at the index, like list[index] = x; returns null. |
 | `randomSublist(n)` | method | Returns a new list with n elements of this list, picked at random. |
 | `remove(x)` | method | Removes every element that is equal to x; returns null. |
@@ -374,7 +374,7 @@ true
 | `get(key)` | method | Returns the value for the key, or null if there is none. |
 | `isEmpty()` | method | Returns true if the map has no entries. |
 | `keys()` | method | Returns a list of the keys. |
-| `parseJson(json)` | method | Parses a JSON object and puts its entries into this map; returns this map. Usage: {}.parseJson(text). |
+| `parseJson(json)` | method | Parses a JSON object and puts its entries into this map; returns this map. Text after the object is an error. Usage: {}.parseJson(text). |
 | `put(key, value)` | method | Stores the value under the key, like map[key] = value; returns null. |
 | `remove(key)` | method | Removes the entry for the key and returns its value, or null if there was none. |
 | `size()` | method | Returns the number of entries. |

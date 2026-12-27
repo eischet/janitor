@@ -45,7 +45,9 @@ public class JListClass {
             }
             // use the script's own environment, not Janitor.current(): hosts may run several differently configured sandboxes
             final JanitorEnvironment environment = process.getEnvironment();
-            self.readJson(environment, environment.getLenientJsonConsumer(json));
+            final JsonInputStream stream = environment.getLenientJsonConsumer(json);
+            self.readJson(environment, stream);
+            stream.peek(); // fails if there is more text after the value
             return self;
         } catch (JsonException e) {
             throw new JanitorNativeException(process, "error parsing json", e);
@@ -515,7 +517,7 @@ public class JListClass {
         listDispatcher.addMethod("toJson", JListClass::__toJson)
                 .setMetaData(Janitor.MetaData.HELP, "toJson(): Returns the list as a JSON string.");
         listDispatcher.addMethod("parseJson", JListClass::__parseJson)
-                .setMetaData(Janitor.MetaData.HELP, "parseJson(json): Parses a JSON array and appends its elements to this list; returns this list. Usage: [].parseJson(text).");
+                .setMetaData(Janitor.MetaData.HELP, "parseJson(json): Parses a JSON array and appends its elements to this list; returns this list. Text after the array is an error. Usage: [].parseJson(text).");
         listDispatcher.addMethod("count", JListClass::__count)
                 .setMetaData(Janitor.MetaData.HELP, "count(x): Returns how many elements are equal to x.");
         listDispatcher.addMethod("filter", JListClass::__filter)

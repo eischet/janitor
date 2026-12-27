@@ -97,6 +97,8 @@
   through values that are `null`**; to keep them out, add `x != null and`. Lambdas that become SQL queries still follow the
   rules of SQL, where a column without a value is not found by `!~`, nor by `!=`.
 - Changed: `"%.2f".format(1)` is `1.00`; formats for floats (`%f`, `%e`, `%g`, `%a`) also accept whole numbers. This was an error.
+- Changed: for scripts, `parseJson` fails if there is text after the JSON value: `[].parseJson("[1] trash")` was `[1]`. White space and comments
+  are allowed there. The Java methods `Janitor.parseJsonToMap` and `parseJsonToList` still ignore such text.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

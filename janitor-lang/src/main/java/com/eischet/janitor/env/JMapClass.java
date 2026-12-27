@@ -62,7 +62,9 @@ public class JMapClass {
             }
             // use the script's own environment, not Janitor.current(): hosts may run several differently configured sandboxes
             final JanitorEnvironment environment = process.getEnvironment();
-            ((JMap) self).readJson(environment, environment.getLenientJsonConsumer(json));
+            final JsonInputStream stream = environment.getLenientJsonConsumer(json);
+            ((JMap) self).readJson(environment, stream);
+            stream.peek(); // fails if there is more text after the value
             return (JMap) self;
         } catch (JsonException e) {
             throw new JanitorNativeException(process, "error parsing json", e);
@@ -271,7 +273,7 @@ public class JMapClass {
         mapDispatcher.addMethod("toJson", JMapClass::__toJson)
                 .setMetaData(Janitor.MetaData.HELP, "toJson(): Returns the map as a JSON string.");
         mapDispatcher.addMethod("parseJson", JMapClass::__parseJson)
-                .setMetaData(Janitor.MetaData.HELP, "parseJson(json): Parses a JSON object and puts its entries into this map; returns this map. Usage: {}.parseJson(text).");
+                .setMetaData(Janitor.MetaData.HELP, "parseJson(json): Parses a JSON object and puts its entries into this map; returns this map. Text after the object is an error. Usage: {}.parseJson(text).");
         mapDispatcher.addMethod("get", JMapClass::__get)
                 .setMetaData(Janitor.MetaData.HELP, "get(key): Returns the value for the key, or null if there is none.");
         mapDispatcher.addMethod(JanitorAntlrCompiler.INDEXED_GET_METHOD, JMapClass::__getIndexed);
