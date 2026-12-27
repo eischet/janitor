@@ -1033,6 +1033,31 @@ print(i);
 1
 ```
 
+The condition of a `do` loop is outside of the block, as in Java: it does not see variables that are first assigned in
+the block. Assign them before the loop. ([Block scope](#block-scope))
+
+```janitor error
+do {
+    finished = true;
+} while (not finished);
+```
+
+```error
+name 'finished' is not defined
+```
+
+```janitor
+finished = false;
+do {
+    finished = true;
+} while (not finished);
+print(finished);
+```
+
+```output
+true
+```
+
 <a id="break-continue"></a>
 
 ### break and continue
