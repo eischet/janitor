@@ -223,7 +223,7 @@ print("1.2.3".replaceAll("\\.", "-"));
 | `toCamelCase()` | method | Converts words separated by spaces, underscores or other characters to camel case, e.g. "FOO_BAR" becomes "fooBar". |
 | `toConstantCase()` | method | Converts words separated by spaces or other characters to an upper case constant name, e.g. "foo bar" becomes "FOO_BAR". |
 | `toFloat()` | method | Parses the string as a floating point number; a blank string gives 0.0, any other non-number is an error. |
-| `toInt()` | method | Parses the string as a decimal integer; a blank string gives 0, any other non-number is an error. |
+| `toInt()` | method | Parses the string as a decimal integer, ignoring whitespace around it; a blank string gives 0, any other non-number is an error. |
 | `toLowerCase()` | method | Returns the string in lower case. |
 | `toUpperCase()` | method | Returns the string in upper case. |
 | `trim()` | method | Returns the string with leading and trailing whitespace removed. |

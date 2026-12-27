@@ -99,6 +99,7 @@
 - Changed: `"%.2f".format(1)` is `1.00`; formats for floats (`%f`, `%e`, `%g`, `%a`) also accept whole numbers. This was an error.
 - Changed: for scripts, `parseJson` fails if there is text after the JSON value: `[].parseJson("[1] trash")` was `[1]`. White space and comments
   are allowed there. The Java methods `Janitor.parseJsonToMap` and `parseJsonToList` still ignore such text.
+- Changed: `toInt()` ignores whitespace around the number, as `toFloat()` does: `" 42".toInt()` is 42. This was an error.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

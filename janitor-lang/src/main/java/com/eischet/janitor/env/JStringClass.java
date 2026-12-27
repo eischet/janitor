@@ -279,7 +279,7 @@ public class JStringClass {
             return process.getBuiltins().integer(0);
         }
         try {
-            final long iv = Long.parseLong(string, 10);
+            final long iv = Long.parseLong(string.strip(), 10);
             return process.getBuiltins().integer(iv);
         } catch (NumberFormatException e) {
             throw new JanitorArgumentException(process, "invalid value for toInt conversion: '" + string + "': " + e.getMessage());
@@ -825,7 +825,7 @@ public class JStringClass {
         stringDispatcher.addMethod("int", JStringClass::toInt)
                 .setMetaData(Janitor.MetaData.HELP, "int(): Same as toInt().");
         stringDispatcher.addMethod("toInt", JStringClass::toInt)
-                .setMetaData(Janitor.MetaData.HELP, "toInt(): Parses the string as a decimal integer; a blank string gives 0, any other non-number is an error.");
+                .setMetaData(Janitor.MetaData.HELP, "toInt(): Parses the string as a decimal integer, ignoring whitespace around it; a blank string gives 0, any other non-number is an error.");
         stringDispatcher.addMethod("toFloat", JStringClass::toFloat)
                 .setMetaData(Janitor.MetaData.HELP, "toFloat(): Parses the string as a floating point number; a blank string gives 0.0, any other non-number is an error.");
         stringDispatcher.addMethod("get", JStringClass::indexedGet)
