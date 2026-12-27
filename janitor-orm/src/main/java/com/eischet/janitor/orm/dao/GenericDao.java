@@ -76,8 +76,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * The standard {@link Dao}, which maps an entity type to a database table according to the meta-data in the entity's dispatch table.
@@ -1561,7 +1561,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
                 }
             }
         }
-        throw new JanitorArgumentException(process, "invalid argument " + janitorObject + " [" + simpleClassNameOf(janitorObject) + "], expecting map or " + entityClass.getSimpleName());
+        throw new JanitorArgumentException(process, "invalid argument " + janitorObject + " [" + scriptClassNameOf(janitorObject) + "], expecting map or " + entityClass.getSimpleName());
     }
 
     private T updateForScript(final @NotNull JanitorScriptProcess process, final @NotNull JanitorObject janitorObject) throws JanitorRuntimeException {
@@ -1587,7 +1587,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
                 }
             }
         }
-        throw new JanitorArgumentException(process, "invalid argument " + janitorObject + " [" + simpleClassNameOf(janitorObject) + "], expecting map or " + entityClass.getSimpleName());
+        throw new JanitorArgumentException(process, "invalid argument " + janitorObject + " [" + scriptClassNameOf(janitorObject) + "], expecting map or " + entityClass.getSimpleName());
     }
 
     /**
@@ -1630,7 +1630,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
             if (element instanceof JNumber number) {
                 ids.add(number.toLong());
             } else if (element != Janitor.NULL) {
-                throw new JanitorArgumentException(process, "findByIds: expecting a collection of numbers, but found " + simpleClassNameOf(element));
+                throw new JanitorArgumentException(process, "findByIds: expecting a collection of numbers, but found " + scriptClassNameOf(element));
             }
         }
         return callScriptTransaction(process, conn -> Janitor.list(findByIds(conn, ids).stream().map(this::forScript)));
@@ -1689,7 +1689,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
         }
         if (first != null && !(first instanceof JInspectableFunction) && !(first instanceof JMap) && !(first instanceof FilterExpression)) {
             throw new JanitorArgumentException(process, arguments.getFunctionName() + ": expecting a condition (a lambda like 'item -> item.code == \"FOO\"' or a filter map), "
-                    + "or an SQL query that returns IDs, but found " + simpleClassNameOf(first));
+                    + "or an SQL query that returns IDs, but found " + scriptClassNameOf(first));
         }
         collection.checkScriptRead(process);
         final FilterExpression filter = scriptFilter(process, arguments);
@@ -1714,7 +1714,7 @@ public abstract class GenericDao<T extends OrmEntity, U extends OrmDaoCollection
             if (value != null && !(value instanceof Long) && !(value instanceof Integer) && !(value instanceof String) && !(value instanceof Double)
                     && !(value instanceof LocalDateTime) && !(value instanceof LocalDate)) {
                 throw new JanitorArgumentException(process, arguments.getFunctionName() + ": parameter " + i + " cannot be passed to the query, it is a "
-                        + simpleClassNameOf(arguments.get(i)) + "; expecting a number, a string, a date, a date-time or null");
+                        + scriptClassNameOf(arguments.get(i)) + "; expecting a number, a string, a date, a date-time or null");
             }
             parameters.add(value);
         }

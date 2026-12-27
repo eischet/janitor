@@ -32,7 +32,7 @@ public class PostfixIncrement extends PostfixOperator {
 
     @Override
     protected String describe() {
-        return "postfix++";
+        return "++";
     }
 
 }

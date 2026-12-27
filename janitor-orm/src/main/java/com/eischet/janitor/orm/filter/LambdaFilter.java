@@ -19,8 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * Turns a script lambda like {@code item -> item.shortCode == "FOO" && item.stock > 0} into a {@link FilterExpression},
@@ -187,14 +187,14 @@ public class LambdaFilter {
         final String field = field(member);
         final JanitorObject value = value(comparison.left());
         if (!(value instanceof JString string)) {
-            throw unsupported(comparison, "'in' with the property on the right side tests for a part of a text and needs a text on the left side, but got " + simpleClassNameOf(value));
+            throw unsupported(comparison, "'in' with the property on the right side tests for a part of a text and needs a text on the left side, but got " + scriptClassNameOf(value));
         }
         return text(field, negated ? FilterOperator.DOESNOTCONTAIN : FilterOperator.CONTAINS, string.janitorGetHostValue(), false);
     }
 
     private @NotNull FilterExpression in(final String field, final JanitorObject value, final boolean negated, final ExpressionNode node) {
         if (!(value instanceof JList list)) {
-            throw unsupported(node, "'in' needs a list of values, but got " + simpleClassNameOf(value));
+            throw unsupported(node, "'in' needs a list of values, but got " + scriptClassNameOf(value));
         }
         if (list.size() == 0) {
             throw unsupported(node, "'in' needs at least one value");
@@ -211,7 +211,7 @@ public class LambdaFilter {
 
     private @NotNull FilterExpression glob(final String field, final JanitorObject value, final boolean negated, final ExpressionNode node) {
         if (!(value instanceof JString string)) {
-            throw unsupported(node, "only text patterns can be used with '~', but got " + simpleClassNameOf(value));
+            throw unsupported(node, "only text patterns can be used with '~', but got " + scriptClassNameOf(value));
         }
         final String pattern = string.janitorGetHostValue();
         final boolean leading = pattern.startsWith("*");
@@ -250,7 +250,7 @@ public class LambdaFilter {
         final String field = field(member);
         final JanitorObject value = value(call.arguments().getFirst().value());
         if (!(value instanceof JString string)) {
-            throw unsupported(call, "'" + call.name() + "' needs a text argument in a filter, but got " + simpleClassNameOf(value));
+            throw unsupported(call, "'" + call.name() + "' needs a text argument in a filter, but got " + scriptClassNameOf(value));
         }
         final String text = string.janitorGetHostValue();
         return switch (call.name()) {
@@ -320,7 +320,7 @@ public class LambdaFilter {
             case OrmEntity entity -> result.setValueLong(entity.getId());
             case OrmEntityHolder holder -> result.setValueLong(holder.getOrmEntity().getId());
             case ForeignKey<?> reference -> result.setValueLong(reference.getId());
-            default -> throw unsupported(node, "a " + simpleClassNameOf(value) + " cannot be used as a value in a filter");
+            default -> throw unsupported(node, "a " + scriptClassNameOf(value) + " cannot be used as a value in a filter");
         }
         return result;
     }

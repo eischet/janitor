@@ -17,6 +17,7 @@ import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /** Access to a member of an object, e.g. {@code foo.bar}. In the guarded form, {@code foo?.bar}, the result is null if {@code foo} is null. */
@@ -78,7 +79,7 @@ public class MemberAccessExpression extends AstNode implements Expression {
                 return Janitor.NULL;
             }
         }
-        throw new JanitorNameException(process, "member not found: " + identifier + "; on: " + object + " [" + simpleClassNameOf(object) + "]");
+        throw new JanitorNameException(process, "member not found: " + identifier + "; on: " + describe(object));
     }
 
     @Override

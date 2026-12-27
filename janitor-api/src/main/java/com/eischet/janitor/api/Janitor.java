@@ -36,8 +36,8 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * This is the main entry point for working with the Janitor language in Java.
@@ -899,7 +899,7 @@ public class Janitor {
                 }
             }
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected an integer value but got " + ( value == null ? "<null>" : value.janitorClassName() ) + " ["+simpleClassNameOf(value)+"].");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected an integer value but got " + scriptClassNameOf(value) + ".");
     }
 
     /**
@@ -918,7 +918,7 @@ public class Janitor {
         try {
             return Conversions.toJavaLong(value);
         } catch (JanitorGlueException e) {
-            throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a number of seconds or a duration but got " + ( value == null ? "<null>" : value.janitorClassName() ) + " ["+simpleClassNameOf(value)+"].");
+            throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a number of seconds or a duration but got " + scriptClassNameOf(value) + ".");
         }
     }
 

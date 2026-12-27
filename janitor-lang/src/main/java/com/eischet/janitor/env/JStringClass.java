@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.IllegalFormatConversionException;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -85,7 +86,14 @@ public class JStringClass {
      */
     public static @NotNull JString format(final @NotNull JString self, final @NotNull JanitorScriptProcess process, final @NotNull JCallArgs arguments) throws JanitorRuntimeException {
         final Object[] values = arguments.requireArgListOnly().stream().map(JanitorObject::janitorGetHostValue).toArray();
-        return process.getBuiltins().string(formatWithWholeNumbers(process.getEnvironment().getLocale(), self.janitorGetHostValue(), values));
+        try {
+            return process.getBuiltins().string(formatWithWholeNumbers(process.getEnvironment().getLocale(), self.janitorGetHostValue(), values));
+        } catch (IllegalFormatConversionException e) {
+            // its own message names Java classes; not given as the cause, because causes become part of the message
+            final Class<?> type = e.getArgumentClass();
+            throw new JanitorArgumentException(process, "format: %%%s cannot format %s".formatted(e.getConversion(),
+                    type == String.class ? "a string" : type == Long.class ? "an int" : type == Double.class ? "a float" : type == Boolean.class ? "a bool" : "this value"));
+        }
     }
 
     /** A format specifier of {@link java.util.Formatter}: argument index, flags, width and precision, conversion. */

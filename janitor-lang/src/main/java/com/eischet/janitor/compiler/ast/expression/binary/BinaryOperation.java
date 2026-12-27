@@ -14,6 +14,7 @@ import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
@@ -51,20 +52,20 @@ public abstract class BinaryOperation extends AstNode implements Expression {
         process.trace(() -> String.format("evaluating %s with left = %s ==> %s [%s] -- right = %s ==> %s [%s]",
                 this, left, leftObject, simpleClassNameOf(leftObject),  right, rightObject, simpleClassNameOf(rightObject)));
         if (leftObject == null || rightObject == null) {
-            throw new JanitorArgumentException(process, String.format("null value in binary operation: left=%s=>%s, right=%s=>%s", left, leftObject, right, rightObject));
+            throw new JanitorArgumentException(process, "an operand has no value: left=" + describe(leftObject) + ", right=" + describe(rightObject));
         }
         try {
             final JanitorObject leftValue = leftObject.janitorUnpack();
             final JanitorObject rightValue = rightObject.janitorUnpack();
             process.trace(() -> "  left = " + leftValue + ", right = "+ rightValue);
             if (leftValue == null || rightValue == null) {
-                throw new JanitorArgumentException(process, String.format("null value in binary operation: left=%s=>%s, right=%s=>%s", left, leftObject, right, rightObject));
+                throw new JanitorArgumentException(process, "an operand has no value: left=" + describe(leftObject) + ", right=" + describe(rightObject));
             }
             final JanitorObject result = functor.perform(process, leftValue, rightValue).janitorUnpack();
             process.trace(() -> "  result = " + result);
             return result;
         } catch (RuntimeException e) {
-            throw new JanitorArgumentException(process, String.format("runtime error in binary operation: left=%s=>%s, right=%s=>%s", left, leftObject, right, rightObject), e);
+            throw new JanitorArgumentException(process, "error in an operation with two values: left=" + describe(leftObject) + ", right=" + describe(rightObject), e);
         }
     }
 

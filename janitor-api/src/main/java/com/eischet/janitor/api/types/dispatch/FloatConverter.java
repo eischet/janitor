@@ -9,8 +9,8 @@ import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.builtin.JFloat;
 import com.eischet.janitor.api.types.builtin.JInt;
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /** Converts between Janitor numbers and Java {@link Double} values. */
 public class FloatConverter implements TwoWayConverter<Double> {
@@ -24,7 +24,7 @@ public class FloatConverter implements TwoWayConverter<Double> {
         if (janitorObject instanceof JFloat floating) {
             return floating.janitorGetHostValue();
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected an integer, but got: " + janitorObject + " [" + simpleClassNameOf(janitorObject) + "]");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected an integer, but got: " + describe(janitorObject));
     }
 
     @Override

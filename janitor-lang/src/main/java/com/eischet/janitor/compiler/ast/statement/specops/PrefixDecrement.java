@@ -28,4 +28,10 @@ public class PrefixDecrement extends PrefixOperator {
     protected JanitorObject operate(final JanitorScriptProcess process, final JanitorObject currentValue) throws JanitorRuntimeException {
         return JanitorSemantics.decrement(process, currentValue);
     }
+
+    @Override
+    protected String describe() {
+        return "--";
+    }
+
 }

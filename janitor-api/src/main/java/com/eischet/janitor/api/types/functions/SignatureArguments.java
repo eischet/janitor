@@ -190,7 +190,7 @@ public class SignatureArguments {
     }
 
     private JanitorArgumentException wrongType(final String name, final String expected, final JanitorObject value) {
-        return new JanitorArgumentException(process, "%s: argument '%s' must be %s, but is: %s (%s)".formatted(
-                functionName, name, expected, value.janitorToString(), ObjectUtilities.simpleClassNameOf(value)));
+        return new JanitorArgumentException(process, "%s: argument '%s' must be %s, but is: %s".formatted(
+                functionName, name, expected, ObjectUtilities.describe(value)));
     }
 }

@@ -20,6 +20,7 @@ import com.eischet.janitor.toolbox.json.api.JsonExportableObject;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 
@@ -100,7 +101,7 @@ public class FunctionCallStatement extends Statement implements Expression, Json
                 process.trace(() -> "function call result: " + result);
 
                 if (result == null) {
-                    process.warn("expected result != null from call of " + functionName + "(" + args + ")");
+                    process.warn("no result from the call of " + args);
                 }
 
                 // LATER: double-check where/when we need to unpack here!
@@ -109,11 +110,12 @@ public class FunctionCallStatement extends Statement implements Expression, Json
                 }
                 return process.guard(result.janitorUnpack());
             } catch (RuntimeException e) {
-                throw new JanitorNativeException(process, "function call failed for " + functionName + "(" + args + ")", e);
+                throw new JanitorNativeException(process, "function call failed for " + args, e);
             }
         }
-        throw new JanitorNameException(process, "invalid callable: " + functionName + " (name: " + functionName + "): " + function + " [" +
-            simpleClassNameOf(function) + "]");
+        throw new JanitorNameException(process, "invalid callable: " + functionName + (function == null
+                ? ", there is no function with this name (yet)"
+                : ", it is not a function, but: " + describe(function)));
     }
 
     @Override

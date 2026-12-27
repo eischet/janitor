@@ -105,6 +105,10 @@
 - API: an environment has a locale for the numbers and dates that scripts format or parse with a pattern, e.g. for the decimal separator of
   `"%.2f".format(x)` and the names of months: `JanitorDefaultEnvironment.setLocale(locale)`. By default, it is still that of the
   Java VM.
+- Changed: error messages name types as scripts do, and nothing of the Java code behind them: `cannot compare: left=1 [int], right=a [string]`
+  instead of `[JInt]` and `[JString]`, `cannot apply ++ to this expression` instead of `PrefixIncrement to StringLiteral@Module`, and
+  `a map cannot contain itself` without the Java class of the exception. The kinds of errors are the same. Hosts that look for the old
+  texts have to be changed.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

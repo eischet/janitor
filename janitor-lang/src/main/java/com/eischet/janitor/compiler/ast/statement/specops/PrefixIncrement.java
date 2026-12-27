@@ -30,5 +30,9 @@ public class PrefixIncrement extends PrefixOperator {
         return JanitorSemantics.increment(process, currentValue);
     }
 
+    @Override
+    protected String describe() {
+        return "++";
+    }
 
 }

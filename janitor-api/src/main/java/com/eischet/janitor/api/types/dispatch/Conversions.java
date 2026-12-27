@@ -14,8 +14,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /** Static helpers for converting between Janitor values and Java values, for use in glue code. */
 public class Conversions {
@@ -61,7 +61,7 @@ public class Conversions {
         if (value instanceof TemporaryAssignable ta) {
             return requireFloat(ta.getValue());
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a floating point value but got " + simpleClassNameOf(value) + ".");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a floating point value but got " + scriptClassNameOf(value) + ".");
     }
 
     /**
@@ -178,7 +178,7 @@ public class Conversions {
         final JNumber number = numberIn(value);
         if (number == null) {
             throw new JanitorGlueException(JanitorArgumentException::fromGlue,
-                    "Expected " + expected + " but got " + (value == null ? "<null>" : value.janitorClassName()) + " [" + simpleClassNameOf(value) + "].");
+                    "Expected " + expected + " but got " + scriptClassNameOf(value) + ".");
         }
         if (number instanceof JInt) {
             return number.toLong();
@@ -240,7 +240,7 @@ public class Conversions {
         if (value instanceof JNumber number) {
             return number.toDouble();
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a floating point value or null but got " + value.janitorClassName() + " [" + simpleClassNameOf(value)+ "].");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "Expected a floating point value or null but got " + value.janitorClassName() + ".");
     }
 
 }

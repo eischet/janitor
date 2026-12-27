@@ -20,6 +20,7 @@ import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /** Call of a method on an object, e.g. {@code foo.bar(1, 2)}. In the guarded form, {@code foo?.bar(1, 2)}, the result is null if {@code foo} is null. */
@@ -61,7 +62,7 @@ public class MemberCallExpression extends Statement implements Expression {
                 }
             }
             if (attribute == null) {
-                throw new JanitorNameException(process, "member not found: " + identifier + "; on: " + object + "[" + simpleClassNameOf(object) + "]");
+                throw new JanitorNameException(process, "member not found: " + identifier + "; on: " + describe(object));
             }
         }
         // The new feature in JMap requires unpacking of the JAssignable to get the contained callable.
@@ -76,8 +77,7 @@ public class MemberCallExpression extends Statement implements Expression {
             return process.guard(result);
         }
         throw new JanitorNameException(process, "member is not callable: " + identifier +
-                                                "; on: " + object + "[" + simpleClassNameOf(object) + "] = " +
-                                                 attribute + " [" + simpleClassNameOf(attribute) + "]");
+                                                "; on: " + describe(object));
     }
 
     @Override

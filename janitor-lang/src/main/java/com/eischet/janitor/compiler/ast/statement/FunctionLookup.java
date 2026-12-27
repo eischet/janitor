@@ -21,6 +21,7 @@ import com.eischet.janitor.toolbox.json.api.JsonExportableObject;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
@@ -94,7 +95,7 @@ public class FunctionLookup extends Statement implements Expression, JsonExporta
                 if (guarded || object instanceof JMap) {
                     return JNull.NULL;
                 }
-                throw new JanitorNameException(process, "function/method not found: " + functionName + "; on: " + object + "[" + simpleClassNameOf(object) + "] --> " + function);
+                throw new JanitorNameException(process, "function/method not found: " + functionName + "; on: " + describe(object));
             }
 
 
@@ -143,7 +144,7 @@ public class FunctionLookup extends Statement implements Expression, JsonExporta
         }
         process.trace(() -> "check-4");
 
-        throw new JanitorNameException(process, "invalid callable: " + functionName + " (name: " + functionName + ")");
+        throw new JanitorNameException(process, "invalid callable: " + functionName + ", there is no function with this name (yet)");
     }
 
     @Override

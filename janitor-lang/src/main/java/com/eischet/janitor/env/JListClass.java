@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.env;
 
+import com.eischet.janitor.api.util.ObjectUtilities;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorEnvironment;
 import com.eischet.janitor.api.JanitorScriptProcess;
@@ -142,7 +143,7 @@ public class JListClass {
             }
             return result;
         } else {
-            throw new JanitorArgumentException(process, "invalid list::filter parameter: " + callable);
+            throw new JanitorArgumentException(process, "filter: argument 0 must be a function, but is: " + ObjectUtilities.describe(callable));
         }
     }
 
@@ -164,7 +165,7 @@ public class JListClass {
             }
             return result;
         } else {
-            throw new JanitorArgumentException(process, "invalid list::map parameter: " + callable);
+            throw new JanitorArgumentException(process, "map: argument 0 must be a function, but is: " + ObjectUtilities.describe(callable));
         }
     }
 

@@ -30,4 +30,9 @@ public class PostfixDecrement extends PostfixOperator {
         return JanitorSemantics.decrement(process, currentValue);
     }
 
+    @Override
+    protected String describe() {
+        return "--";
+    }
+
 }

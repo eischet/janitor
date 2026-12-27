@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.compiler.ast.statement.controlflow;
 
+import com.eischet.janitor.api.util.ObjectUtilities;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
@@ -77,7 +78,7 @@ public class ForRangeLoop extends Statement implements JsonExportableObject {
                     }
                 }
             } else {
-                throw new JanitorArgumentException(process, "invalid range: from " + start + " to " + end + ", expecting integer values for the range!");
+                throw new JanitorArgumentException(process, "invalid range: from " + ObjectUtilities.describe(start) + " to " + ObjectUtilities.describe(end) + ", expecting integer values for the range!");
             }
         } catch (BreakStatement.Break ignored) {
         }

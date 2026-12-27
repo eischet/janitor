@@ -3,6 +3,15 @@
 
 package com.eischet.janitor.api.util;
 
+import com.eischet.janitor.api.types.JanitorObject;
+import com.eischet.janitor.api.types.builtin.JInt;
+import com.eischet.janitor.api.types.builtin.JNull;
+import com.eischet.janitor.api.types.functions.JCallable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
 /**
  * Utility methods for objects.
  */
@@ -31,6 +40,38 @@ public class ObjectUtilities {
      */
     public static String simpleClassNameOf(final Object o) {
         return o == null ? "<null>" : o.getClass().getSimpleName();
+    }
+
+    /**
+     * Returns the name of an object's type as scripts know it, e.g. "int", for error messages.
+     * @param o an object
+     * @return the class name for scripts, or "null" for no object
+     */
+    public static @NotNull String scriptClassNameOf(final @Nullable Object o) {
+        return o == null ? "null" : o instanceof JanitorObject jo ? jo.janitorClassName() : scriptClassNameOf(o.getClass());
+    }
+
+    /**
+     * Returns the name of a type as scripts know it, e.g. "list" for JList, for error messages.
+     * @param cls the Java class
+     * @return the name for scripts
+     */
+    public static @NotNull String scriptClassNameOf(final @NotNull Class<?> cls) {
+        final String name = cls.getSimpleName();
+        if (cls == JCallable.class) {
+            return "function";
+        }
+        return cls.getPackage() == JanitorObject.class.getPackage() || cls.getPackage() == JInt.class.getPackage()
+                ? name.replaceFirst("^J(?=[A-Z])", "").toLowerCase(Locale.ROOT) : name;
+    }
+
+    /**
+     * Describes a value for error messages, e.g. "17 [int]".
+     * @param o an object
+     * @return its text and the name of its type, as scripts know them
+     */
+    public static @NotNull String describe(final @Nullable JanitorObject o) {
+        return o == null || o == JNull.NULL ? "null" : o.janitorToString() + " [" + o.janitorClassName() + "]";
     }
 
 }

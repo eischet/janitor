@@ -13,7 +13,7 @@ import com.eischet.janitor.api.types.JanitorObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
 /**
  * A method bound to an object.
@@ -84,7 +84,7 @@ public class JBoundMethod<T> implements JCallable, JanitorObject, HasMetaData {
 
     @Override
     public String toString() {
-        return simpleClassNameOf(object) + "::" +  name + "()";
+        return scriptClassNameOf(object) + "." +  name + "()";
     }
 
     @Override

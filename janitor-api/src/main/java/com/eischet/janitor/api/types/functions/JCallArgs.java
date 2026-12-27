@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * A class that represents the arguments passed to a function call.
@@ -335,10 +336,10 @@ public class JCallArgs {
             try {
                 return cls.cast(obj);
             } catch (ClassCastException e) {
-                throw new JanitorNativeException(process, "%s: error casting required argument #%s to type %s".formatted(functionName, position, cls.getSimpleName()), e);
+                throw new JanitorNativeException(process, "%s: error casting required argument #%s to type %s".formatted(functionName, position, ObjectUtilities.scriptClassNameOf(cls)), e);
             }
         } else {
-            throw new JanitorArgumentException(process, "%s: argument #%s is required to be of type %s, but it is of type %s".formatted(functionName, position, cls.getSimpleName(), ObjectUtilities.simpleClassNameOf(obj)));
+            throw new JanitorArgumentException(process, "%s: argument #%s is required to be of type %s, but it is of type %s".formatted(functionName, position, ObjectUtilities.scriptClassNameOf(cls), ObjectUtilities.scriptClassNameOf(obj)));
         }
     }
 
@@ -357,10 +358,10 @@ public class JCallArgs {
             try {
                 return cls.cast(obj);
             } catch (ClassCastException e) {
-                throw new JanitorNativeException(process, "%s: error casting required argument #%s to type %s".formatted(functionName, position, cls.getSimpleName()), e);
+                throw new JanitorNativeException(process, "%s: error casting required argument #%s to type %s".formatted(functionName, position, ObjectUtilities.scriptClassNameOf(cls)), e);
             }
         } else {
-            throw new JanitorArgumentException(process, "%s: argument #%s is required to be of type %s, but it is of type %s".formatted(functionName, position, cls.getSimpleName(), ObjectUtilities.simpleClassNameOf(obj)));
+            throw new JanitorArgumentException(process, "%s: argument #%s is required to be of type %s, but it is of type %s".formatted(functionName, position, ObjectUtilities.scriptClassNameOf(cls), ObjectUtilities.scriptClassNameOf(obj)));
         }
     }
 
@@ -450,10 +451,8 @@ public class JCallArgs {
 
     @Override
     public String toString() {
-        return "JCallArgs{" +
-               "args=" + args +
-               ", functionName='" + functionName + '\'' +
-               '}';
+        // like the call in the script, for error messages
+        return functionName + args.stream().map(String::valueOf).collect(Collectors.joining(", ", "(", ")"));
     }
 
     /**

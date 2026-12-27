@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.compiler.ast.statement.controlflow;
 
+import com.eischet.janitor.api.util.ObjectUtilities;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorArgumentException;
 import com.eischet.janitor.api.errors.glue.JanitorControlFlowException;
@@ -69,7 +70,7 @@ public class ForLoop extends Statement implements JsonExportableObject {
                     }
                 }
             } else {
-                throw new JanitorArgumentException(process, "invalid range: " + range + "is not iterable");
+                throw new JanitorArgumentException(process, "cannot loop over " + ObjectUtilities.describe(range));
             }
         } catch (BreakStatement.Break ignored) {
         }

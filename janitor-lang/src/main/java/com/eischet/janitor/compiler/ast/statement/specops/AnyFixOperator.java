@@ -68,15 +68,13 @@ public abstract class AnyFixOperator extends Statement implements Expression, Js
             JanitorSemantics.assign(process, assignable, newValue);
             return pick(currentValue, newValue);
         }
-        throw new JanitorArgumentException(process, "cannot apply " + describe() + " to " + expr);
+        throw new JanitorArgumentException(process, "cannot apply " + describe() + " to this expression, only to variables, properties and elements");
     }
 
     /**
      * @return the operator, for error messages
      */
-    protected String describe() {
-        return simpleClassNameOf(this);
-    }
+    protected abstract String describe();
 
     /**
      * Pick the value to return.

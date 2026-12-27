@@ -13,8 +13,8 @@ import com.eischet.janitor.toolbox.json.api.JsonException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Predicate;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * Turns the condition that a script passes to {@code dao.select(...)} or {@code dao.count(...)} into a {@link FilterExpression}.
@@ -55,7 +55,7 @@ public class ScriptFilter {
             case JMap map -> checked(fromMap(map), isField);
             case FilterExpression expression -> checked(expression.deepCopy(), isField);
             default -> throw new MalformedExpression("expecting a lambda like '" + lambdaExample + "' or a filter map like "
-                    + "{field: \"code\", operator: \"eq\", valueString: \"FOO\"}, but found " + simpleClassNameOf(argument));
+                    + "{field: \"code\", operator: \"eq\", valueString: \"FOO\"}, but found " + scriptClassNameOf(argument));
         };
     }
 

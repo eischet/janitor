@@ -4,6 +4,7 @@
 package com.eischet.janitor.api.types;
 
 
+import com.eischet.janitor.api.util.ObjectUtilities;
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
 import com.eischet.janitor.api.errors.runtime.JanitorNameException;
@@ -190,17 +191,7 @@ public interface JanitorObject {
             return Janitor.getBuiltins().string(janitorClassName());
         }
         if (required) {
-            final Object hv = janitorGetHostValue();
-            final Class<?> ht = hv == null ? null : hv.getClass();
-
-            String stringRep;
-            if (this instanceof JString) {
-                stringRep = "String";
-            } else {
-                stringRep = toString();
-            }
-
-            throw new JanitorNameException(process, "invalid method '%s' on %s (%s->%s)".formatted(name, stringRep, this.getClass(), ht));
+            throw new JanitorNameException(process, "invalid method '%s' on %s".formatted(name, this instanceof JString ? "a string" : ObjectUtilities.describe(this)));
         } else {
             return null;
         }

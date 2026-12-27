@@ -26,8 +26,9 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Consumer;
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * A map object, representing a mutable map of Janitor objects.
@@ -391,29 +392,29 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
             try {
                 prop = target.janitorGetAttributeForAssignment(process, key.janitorToString());
             } catch (JanitorRuntimeException lookupError) {
-                notAssignable.add("error looking up %s.%s: %s '%s'".formatted(simpleClassNameOf(target), key, simpleClassNameOf(lookupError), lookupError.getMessage()));
+                notAssignable.add("error looking up %s.%s: %s".formatted(scriptClassNameOf(target), key, lookupError.getText()));
                 failures.add(message -> lookupError);
                 return;
             }
             if (prop instanceof JAssignable assignableProperty) {
                 try {
                     if (!assignableProperty.assign(value)) {
-                        notAssignable.add("property %s.%s [%s] did not accept type %s".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop), simpleClassNameOf(value)));
+                        notAssignable.add("property %s.%s did not accept a value of type %s".formatted(scriptClassNameOf(target), key, scriptClassNameOf(value)));
                         failures.add(message -> new JanitorTypeException(process, message));
                     }
                 } catch (JanitorGlueException assignmentError) {
-                    notAssignable.add("error assigning to %s.%s [%s]: %s '%s'".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop), simpleClassNameOf(assignmentError), assignmentError.getMessage()));
+                    notAssignable.add("error assigning to %s.%s: %s".formatted(scriptClassNameOf(target), key, assignmentError.getMessage()));
                     failures.add(message -> assignmentError.getCause() instanceof SelfReferenceException
                             ? new JanitorArgumentException(process, message)
                             : assignmentError.withMessage(message).toRuntimeException(process));
                 }
             } else {
-                notAssignable.add("property value %s.%s [%s] cannot be assigned to".formatted(simpleClassNameOf(target), key, simpleClassNameOf(prop)));
+                notAssignable.add(prop == null ? "there is no property %s.%s".formatted(scriptClassNameOf(target), key) : "property %s.%s cannot be assigned to".formatted(scriptClassNameOf(target), key));
                 failures.addFirst(message -> new JanitorNameException(process, message)); // takes precedence
             }
         });
         if (!notAssignable.isEmpty()) {
-            throw failures.getFirst().apply("assigned invalid object properties: " + notAssignable + " to instance of class " + simpleClassNameOf(target));
+            throw failures.getFirst().apply("assigned invalid object properties: " + notAssignable + " to a value of type " + scriptClassNameOf(target));
         }
     }
 
@@ -437,7 +438,7 @@ public class JMap extends JanitorWrapper<Map<JanitorObject, JanitorObject>> impl
         if (value instanceof JString str) {
             consumer.accept(str.janitorGetHostValue());
         } else if (value != null) {
-            process.warn(String.format("extractString for key=%s found %s [%s] where a string was expected", key, value, value.getClass()));
+            process.warn("extractString for key=%s found %s where a string was expected".formatted(key, describe(value)));
         }
     }
 

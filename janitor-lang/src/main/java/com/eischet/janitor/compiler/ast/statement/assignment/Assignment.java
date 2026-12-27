@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
@@ -144,7 +145,7 @@ public abstract class Assignment extends Statement implements JsonExportableObje
             process.trace(() -> "TODO: assign left " + left + " with right " + right);
             process.trace(() -> "eval left " + evalLeft + " eval right " + evalRight);
 
-            final String diag = "cannot assign value " + simpleClassNameOf(evalRight) + " " + evalRight + " to " + simpleClassNameOf(evalLeft) + " " + evalLeft + " in " + getClass().getSimpleName() + "; left expression: " + left;
+            final String diag = "cannot assign " + describe(evalRight) + " to " + describe(evalLeft) + ", only to variables, properties and elements";
             process.trace(() -> diag);
 
             throw new JanitorNameException(process, diag);

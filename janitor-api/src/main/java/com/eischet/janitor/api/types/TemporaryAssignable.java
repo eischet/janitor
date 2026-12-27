@@ -127,13 +127,14 @@ public class TemporaryAssignable implements JAssignable, JanitorObject {
         } catch (JanitorGlueException e) {
             throw e;
         }  catch (Exception e) {
-            throw new JanitorGlueException(JanitorAssignmentException::fromGlue, e);
+            // without a message, scripts would see the Java class name of the exception
+            throw new JanitorGlueException(JanitorAssignmentException::fromGlue, e.getMessage(), e);
         }
     }
 
     @Override
     public String describeAssignable() {
-        return "temporary assignable";
+        return "'" + name + "'";
     }
 
     @Override

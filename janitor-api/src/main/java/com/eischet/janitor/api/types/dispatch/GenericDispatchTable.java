@@ -46,6 +46,7 @@ import java.util.stream.Stream;
 import static com.eischet.janitor.api.Janitor.MetaData.HOST_NULLABLE;
 import static com.eischet.janitor.api.Janitor.MetaData.TYPE_HINT;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
+import static com.eischet.janitor.api.util.ObjectUtilities.describe;
 
 /**
  * Base class for dispatch tables, which map attribute names to the code that gets or sets them, for a given host type.
@@ -1314,7 +1315,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
                 return jstring.janitorGetHostValue();
             }
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected String or null, but received " + value + " [" + simpleClassNameOf(value) + "]");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected a string or null, but received " + describe(value));
     }
 
     private LocalDateTime dateTimeOrNull(final JanitorObject v) throws JanitorGlueException {
@@ -1337,7 +1338,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
                 }
             }
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected DateTime (or Date, or null), but received " + v + " [" + simpleClassNameOf(v) + "]");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected a datetime, a date or null, but received " + describe(v));
     }
 
     private LocalDate dateOrNull(final JanitorObject v) throws JanitorGlueException {
@@ -1360,7 +1361,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
                 }
             }
         }
-        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected Date (or DateTime, or null), but received " + v + " [" + simpleClassNameOf(v) + "]");
+        throw new JanitorGlueException(JanitorArgumentException::fromGlue, "expected a date, a datetime or null, but received " + describe(v));
     }
 
     /**

@@ -177,7 +177,7 @@ public class JanitorSemantics {
             } else if (durationNumberOp != null && leftValue instanceof JNumber leftNumber && rightValue instanceof JDuration rightDuration && durationCommutative) {
                 return durationNumberOp.apply(process, rightDuration, leftNumber.toDouble());
             } else {
-                throw new JanitorTypeException(process, "we can only %s numbers at the moment; got %s [%s] and %s [%s]".formatted(name, leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+                throw new JanitorTypeException(process, "cannot " + name + " these values: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
             }
         } catch (ArithmeticException e) {
             throw new JanitorArithmeticException(process, e.getMessage() != null ? e.getMessage() : "arithmetic error");
@@ -249,7 +249,7 @@ public class JanitorSemantics {
     public static @NotNull JanitorObject modulo(JanitorScriptProcess process, final JanitorObject leftValue, final JanitorObject rightValue) throws JanitorRuntimeException {
         return numericOperation(
                 process,
-                "modulo",
+                "calculate the remainder of",
                 leftValue,
                 rightValue,
                 (p, a, b) -> a % b,
@@ -344,7 +344,7 @@ public class JanitorSemantics {
         if (leftValue instanceof JString str && rightValue instanceof JRegex regex) {
             return Janitor.toBool(regex.janitorGetHostValue().matcher(str.janitorGetHostValue()).matches());
         }
-        throw new JanitorTypeException(process, "matches (~): invalid left " + leftValue + " / right " + rightValue + ", both should be strings");
+        throw new JanitorTypeException(process, "matching (~, !~) needs a string on the left and a string or regular expression on the right, but got: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
     }
 
     /**
@@ -412,7 +412,7 @@ public class JanitorSemantics {
         if (result != null) {
             return result.isLessThan();
         }
-        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+        throw new JanitorNotImplementedException(process, "cannot compare: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
     }
 
     /**
@@ -426,7 +426,7 @@ public class JanitorSemantics {
     public static void assign(JanitorScriptProcess process, final JAssignable assignable, final JanitorObject evalRight) throws JanitorRuntimeException {
         try {
             if (!assignable.assign(evalRight)) {
-                throw new JanitorTypeException(process, "you cannot assign " + evalRight + " [" + ObjectUtilities.simpleClassNameOf(evalRight) + "] to " + assignable.describeAssignable());
+                throw new JanitorTypeException(process, "you cannot assign " + ObjectUtilities.describe(evalRight) + " to " + assignable.describeAssignable());
             }
         } catch (JanitorGlueException e) {
             throw e.toRuntimeException(process);
@@ -447,7 +447,7 @@ public class JanitorSemantics {
         if (result != null) {
             return result.isLessThanOrEquals();
         }
-        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+        throw new JanitorNotImplementedException(process, "cannot compare: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
     }
 
     /**
@@ -464,7 +464,7 @@ public class JanitorSemantics {
         if (result != null) {
             return result.isGreaterThan();
         }
-        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", _leftValue, ObjectUtilities.simpleClassNameOf(_leftValue), _rightValue, ObjectUtilities.simpleClassNameOf(_rightValue)));
+        throw new JanitorNotImplementedException(process, "cannot compare: left=" + ObjectUtilities.describe(_leftValue) + ", right=" + ObjectUtilities.describe(_rightValue));
     }
 
     /**
@@ -561,7 +561,7 @@ public class JanitorSemantics {
         if (result != null) {
             return result.isGreaterThanOrEquals();
         }
-        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+        throw new JanitorNotImplementedException(process, "cannot compare: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
     }
 
     /**
@@ -588,7 +588,7 @@ public class JanitorSemantics {
                 // values of different kinds
             }
         }
-        throw new JanitorNotImplementedException(process, String.format("cannot compare: left=%s [%s], right=%s [%s]", leftValue, ObjectUtilities.simpleClassNameOf(leftValue), rightValue, ObjectUtilities.simpleClassNameOf(rightValue)));
+        throw new JanitorNotImplementedException(process, "cannot compare: left=" + ObjectUtilities.describe(leftValue) + ", right=" + ObjectUtilities.describe(rightValue));
     }
 
     /**

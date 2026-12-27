@@ -63,8 +63,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
 
-import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
  * A data access object for the records of a join table, which connect two entities.
@@ -663,7 +663,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
         } else if (param instanceof ForeignKey<?> fk && parent instanceof ForeignKey<?> parentFk) {
             return createFromEntityPair(process, parentFk, fk);
         }
-        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + simpleClassNameOf(param) + "]");
+        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + scriptClassNameOf(param) + "]");
     }
 
 
@@ -698,7 +698,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
         }
-        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + simpleClassNameOf(param) + "]");
+        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + scriptClassNameOf(param) + "]");
     }
 
     /**
@@ -732,7 +732,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
         }
-        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + simpleClassNameOf(param) + "]");
+        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + scriptClassNameOf(param) + "]");
     }
 
     /**
@@ -766,7 +766,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
         }
-        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + simpleClassNameOf(param) + "]");
+        throw new JanitorArgumentException(process, "invalid argument " + param + " [" + scriptClassNameOf(param) + "]");
     }
 
 
@@ -797,7 +797,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
                 throw new JanitorNativeException(process, e.getMessage(), e);
             }
         } else {
-            throw new JanitorArgumentException(process, "invalid argument " + param + " [" + simpleClassNameOf(param) + "], expected Map or " + entityClass.getName() + " instead");
+            throw new JanitorArgumentException(process, "invalid argument " + param + " [" + scriptClassNameOf(param) + "], expected Map or " + entityClass.getName() + " instead");
         }
     }
 
@@ -878,7 +878,7 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
             }
             return ormEntity.getId();
         }
-        throw new JanitorNativeException(process, "invalid argument: should be " + expected.getSimpleName() + " or an ID but is " + simpleClassNameOf(janitorObject), null);
+        throw new JanitorNativeException(process, "invalid argument: should be " + expected.getSimpleName() + " or an ID but is " + scriptClassNameOf(janitorObject), null);
     }
 
     private void writeAllColumns(final DatabaseConnection conn, final T record, final List<String> updatingColumns, final SimplePreparedStatement ps) throws SQLException {
