@@ -187,6 +187,28 @@
             <properties>
                 <install4j.skip>false</install4j.skip>
             </properties>
+            <build>
+                <plugins>
+                    <!-- runs after install4j: same phase, but profile plugins are appended to those of the main build -->
+                    <plugin>
+                        <groupId>com.eischet.janitor</groupId>
+                        <artifactId>janitor-maven-plugin</artifactId>
+                        <version>${project.version}</version>
+                        <executions>
+                            <execution>
+                                <id>dnf-repository</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run-script-file</goal>
+                                </goals>
+                                <configuration>
+                                    <scriptFile>${project.basedir}/dnf-repository.janitor</scriptFile>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 

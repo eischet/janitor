@@ -1,0 +1,73 @@
+// Builds a complete dnf repository containing the RPM of this release, ready to be copied to a web server or file share.
+import files;
+
+target = project.basedir + "/target";
+revision = project.getProperty("revision");
+rpm = "Janitor_linux_" + revision.replace(".", "_") + ".rpm";
+repo = target + "/dnf/janitor";
+
+// dnf expects all 64 digits, but sha256() omits leading zeros
+function checksum(data) {
+    hash = data.sha256();
+    while (hash.length() < 64) {
+        hash = "0" + hash;
+    }
+    return hash;
+}
+
+if (revision.endsWith("-SNAPSHOT")) {
+    // RPM versions must not contain a hyphen, and dnf would consider 1.0-SNAPSHOT newer than 1.0
+    print("-- no dnf repository for snapshot version", revision, "--");
+} else if (not files.exists(target + "/" + rpm)) {
+    print("-- no RPM", rpm, "- skipping dnf repository --");
+} else {
+    print("-- building dnf repository in", repo, "--");
+    files.mkdirs(repo + "/repodata");
+    for (file in files.list(repo)) {
+        if (file.endsWith(".rpm")) {
+            files.delete(repo + "/" + file);
+        }
+    }
+    for (file in files.list(repo + "/repodata")) {
+        files.delete(repo + "/repodata/" + file);
+    }
+    data = files.readBinary(target + "/" + rpm);
+    files.writeBinary(repo + "/" + rpm, data);
+    now = @now.epoch;
+
+    // name, architecture, version and release must match what install4j writes into the RPM
+    primary = "repodata/janitor-" + revision + "-primary.xml";
+    files.write(repo + "/" + primary, """<?xml version="1.0" encoding="UTF-8"?>
+<metadata xmlns="http://linux.duke.edu/metadata/common" xmlns:rpm="http://linux.duke.edu/metadata/rpm" packages="1">
+  <package type="rpm">
+    <name>Janitor</name>
+    <arch>i386</arch>
+    <version epoch="0" ver="<%= revision %>" rel="1"/>
+    <checksum type="sha256" pkgid="YES"><%= checksum(data) %></checksum>
+    <summary>Janitor Scripting Language</summary>
+    <description>Janitor Scripting Language</description>
+    <time file="<%= now %>" build="<%= now %>"/>
+    <size package="<%= data.length %>"/>
+    <location href="<%= rpm %>"/>
+    <format>
+      <rpm:provides>
+        <rpm:entry name="Janitor" flags="EQ" epoch="0" ver="<%= revision %>" rel="1"/>
+      </rpm:provides>
+    </format>
+  </package>
+</metadata>
+""".expand());
+
+    index = files.readBinary(repo + "/" + primary);
+    files.write(repo + "/repodata/repomd.xml", """<?xml version="1.0" encoding="UTF-8"?>
+<repomd xmlns="http://linux.duke.edu/metadata/repo">
+  <revision><%= now %></revision>
+  <data type="primary">
+    <checksum type="sha256"><%= checksum(index) %></checksum>
+    <location href="<%= primary %>"/>
+    <timestamp><%= now %></timestamp>
+    <size><%= index.length %></size>
+  </data>
+</repomd>
+""".expand());
+}
