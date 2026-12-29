@@ -31,7 +31,7 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <!-- assorted external dependencies -->
-        <deps.bouncycastle>1.86</deps.bouncycastle>
+        <deps.bouncycastle>1.87</deps.bouncycastle>
         <deps.docusign>6.9.0</deps.docusign>
         <deps.azure-identity>1.18.7</deps.azure-identity>
         <deps.azure-core-http-jdk-httpclient>1.3.0</deps.azure-core-http-jdk-httpclient>
