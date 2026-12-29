@@ -439,7 +439,7 @@ public class VariableScope implements Scope, JanitorScopeAware {
     }
 
     @Override
-    public @NotNull @Unmodifiable Collection<String> names() {
+    public @NotNull @Unmodifiable Collection<String> getNames() {
         return Collections.unmodifiableSet(_variables.keySet());
     }
 

@@ -186,7 +186,7 @@ public class ReferenceGenerator {
     }
 
     private String globals() {
-        final List<String> names = new ArrayList<>(runtime.getEnvironment().getBuiltinScope().names());
+        final List<String> names = new ArrayList<>(runtime.getEnvironment().getBuiltinScope().getNames());
         Collections.sort(names);
         return names.stream().map(name -> "`" + name + "`").collect(Collectors.joining(", ")) + "\n";
     }
@@ -195,7 +195,7 @@ public class ReferenceGenerator {
      * @return the names of the functions in the built-in scope, which the reference must describe
      */
     public List<String> builtinGlobals() {
-        return runtime.getEnvironment().getBuiltinScope().names().stream().sorted().toList();
+        return runtime.getEnvironment().getBuiltinScope().getNames().stream().sorted().toList();
     }
 
     private JanitorObject evaluate(final String source) throws JanitorCompilerException, JanitorRuntimeException {

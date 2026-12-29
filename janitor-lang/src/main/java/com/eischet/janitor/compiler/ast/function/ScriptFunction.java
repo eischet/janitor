@@ -89,7 +89,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
     @Override
     public @NotNull JanitorObject evaluate(final JanitorScriptProcess process) throws JanitorRuntimeException {
         if (log.isDebugEnabled()) {
-            log.debug("**** eval called on script function: " + name + " in scope with dir: {}", process.getCurrentScope().names());
+            log.debug("**** eval called on script function: " + name + " in scope with dir: {}", process.getCurrentScope().getNames());
         }
         // A function/lambda literal evaluates to a fresh closure every time, capturing whichever
         // scope is active right now. This closure "initially evaluates to itself", so it can later

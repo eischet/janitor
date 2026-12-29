@@ -90,7 +90,7 @@ public class ObjectScope implements Scope {
     }
 
     @Override
-    public @NotNull @Unmodifiable Collection<String> names() {
+    public @NotNull @Unmodifiable Collection<String> getNames() {
         if (map != null) {
             return map.keySet().stream().filter(JString.class::isInstance).map(JanitorObject::janitorToString).toList();
         }

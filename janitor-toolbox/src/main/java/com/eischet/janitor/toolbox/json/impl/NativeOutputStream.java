@@ -84,7 +84,7 @@ public class NativeOutputStream implements JsonOutputStream {
     }
 
     @Override
-    public @NotNull JsonWriteOptions options() {
+    public @NotNull JsonWriteOptions getOptions() {
         return options;
     }
 

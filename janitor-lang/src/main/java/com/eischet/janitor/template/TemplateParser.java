@@ -144,11 +144,31 @@ public class TemplateParser {
 
     /**
      * The code of a template, for the environment it was compiled for; it runs with the runtime of the script that expands it.
-     *
-     * @param environment the environment
-     * @param script      the compiled template
      */
-    private record TemplateCode(@NotNull JanitorEnvironment environment, @NotNull RunnableScript script) implements JString.CompiledTemplate {
+    private static class TemplateCode implements JString.CompiledTemplate {
+        private final @NotNull JanitorEnvironment environment;
+        private final @NotNull RunnableScript script;
+
+        /**
+         * @param environment the environment
+         * @param script      the compiled template
+         */
+        TemplateCode(final @NotNull JanitorEnvironment environment, final @NotNull RunnableScript script) {
+            this.environment = environment;
+            this.script = script;
+        }
+
+        @Override
+        public @NotNull JanitorEnvironment getEnvironment() {
+            return environment;
+        }
+
+        /**
+         * @return the compiled template
+         */
+        @NotNull RunnableScript getScript() {
+            return script;
+        }
     }
 
     /**
@@ -211,7 +231,7 @@ public class TemplateParser {
 
 
             // a template is code of the calling script, which merely runs in a process of its own, with the same runtime
-            code.script().runInScope(runtime, g -> {
+            code.getScript().runInScope(runtime, g -> {
                 g.inheritMetaData(process);
                 g.inheritLimits(process);
                 g.bind("__POP__", popper.asObject("__POP__"));

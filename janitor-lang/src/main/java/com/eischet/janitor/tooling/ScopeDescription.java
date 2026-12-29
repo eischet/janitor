@@ -37,7 +37,7 @@ public class ScopeDescription {
     public static @NotNull Dispatcher<?> of(final @NotNull String name, final @NotNull VariableScope scope) {
         final DispatchTable<JanitorObject> table = new DispatchTable<>(false);
         table.setMetaData(Janitor.MetaData.CLASS, name);
-        for (final String member : scope.names()) {
+        for (final String member : scope.getNames()) {
             final JanitorObject value = scope.getVariable(member);
             if (value == null || !ScriptModule.isExported(member)) {
                 continue;

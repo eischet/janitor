@@ -17,7 +17,7 @@ public interface JsonOutputStream {
     /**
      * @return the options that control how JSON is written
      */
-    @NotNull JsonWriteOptions options();
+    @NotNull JsonWriteOptions getOptions();
 
     /**
      * Closes the writer.
@@ -128,7 +128,7 @@ public interface JsonOutputStream {
      * @throws JsonException on errors
      */
     default JsonOutputStream pair(final String name, final @Nullable String value) throws JsonException {
-        if (options().omits(value)) {
+        if (getOptions().omits(value)) {
             return this;
         }
         key(name);
@@ -158,7 +158,7 @@ public interface JsonOutputStream {
      * @throws JsonException on errors
      */
     default JsonOutputStream optional(final @NotNull String key, final @Nullable String value) throws JsonException {
-        if (value != null && !options().omits(value)) {
+        if (value != null && !getOptions().omits(value)) {
             this.key(key).value(value);
         }
         return this;

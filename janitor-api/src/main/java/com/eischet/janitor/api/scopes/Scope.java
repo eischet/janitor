@@ -57,7 +57,7 @@ public interface Scope extends JanitorObject, HasNameDocs {
     /**
      * @return the names this scope defines itself, for tools like {@code dir} and editors
      */
-    @NotNull @Unmodifiable Collection<String> names();
+    @NotNull @Unmodifiable Collection<String> getNames();
 
     @Override
     default @NotNull String janitorClassName() {

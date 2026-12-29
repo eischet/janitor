@@ -122,7 +122,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
      */
     private String describeBuiltinFunctions() {
         final StringJoiner lines = new StringJoiner("\n");
-        for (final String name : new TreeSet<>(builtinScope.names())) {
+        for (final String name : new TreeSet<>(builtinScope.getNames())) {
             final JanitorObject value = builtinScope.getVariable(name);
             if (value instanceof JCallable) {
                 final String help = value instanceof HasMetaData hasMetaData ? hasMetaData.getMetaData(Janitor.MetaData.HELP) : null;
@@ -141,7 +141,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
         final List<String> names = new ArrayList<>();
         Scope scope = process.getCurrentScope();
         while (scope != null && scope != builtinScope) {
-            names.addAll(scope.names());
+            names.addAll(scope.getNames());
             scope = scope instanceof VariableScope variables && variables.isFunctionScope() ? null : scope.getParent();
         }
         return names;

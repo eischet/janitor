@@ -339,7 +339,7 @@ public class PausedScript {
 
     // an inner variable hides an outer one of the same name
     private void read(final Scope scope, final Map<String, JanitorObject> variables) throws JanitorRuntimeException {
-        for (final String name : scope.names()) {
+        for (final String name : scope.getNames()) {
             if (!variables.containsKey(name)) {
                 final JanitorObject value = scope.get(process, name);
                 if (value != null) {

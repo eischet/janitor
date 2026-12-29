@@ -467,7 +467,7 @@ public class JanitorRepl {
      */
     public @NotNull List<ScriptBindings.Declaration> declarations() {
         final List<ScriptBindings.Declaration> declarations = new ArrayList<>();
-        for (final String name : globalScope.names()) {
+        for (final String name : globalScope.getNames()) {
             final NameDoc doc = globalScope.getNameDoc(name);
             final String help = doc == null || doc.text() == null ? "" : doc.text();
             declarations.add(new ScriptBindings.Declaration(name, ScriptType.ofValue(globalScope.getVariable(name)), help));

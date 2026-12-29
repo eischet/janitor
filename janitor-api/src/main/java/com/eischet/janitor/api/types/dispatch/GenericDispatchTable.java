@@ -1821,7 +1821,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
     }
 
     private boolean isOmitted(final JsonOutputStream stream, final Attribute<T> attribute) {
-        return stream.options().omitConfidential() && Boolean.TRUE.equals(getMetaData(attribute.name(), Janitor.MetaData.CONFIDENTIAL));
+        return stream.getOptions().omitConfidential() && Boolean.TRUE.equals(getMetaData(attribute.name(), Janitor.MetaData.CONFIDENTIAL));
     }
 
     @Language("JSON")

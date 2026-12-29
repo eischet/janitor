@@ -55,7 +55,7 @@ public class ObjectScopeTestCase extends JanitorTest {
         assertEquals(0, context.reads, "nothing is computed that the script does not read");
         assertEquals("T1", run(runtime, context, "return ticket;"));
         assertEquals(1, context.reads);
-        assertTrue(ObjectScope.of(context, null).names().contains("ticket"));
+        assertTrue(ObjectScope.of(context, null).getNames().contains("ticket"));
     }
 
     @Test

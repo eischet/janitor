@@ -44,7 +44,7 @@ public class JString extends JanitorComposed<JString> implements JConstant, Json
         /**
          * @return the environment the template was compiled for
          */
-        @NotNull JanitorEnvironment environment();
+        @NotNull JanitorEnvironment getEnvironment();
     }
 
     // What the string compiles to when it is used as a wild card pattern or a template, kept so that a string literal is
@@ -72,7 +72,7 @@ public class JString extends JanitorComposed<JString> implements JConstant, Json
      * @return the template compiled from this string for that environment, or null if there is none yet
      */
     public @Nullable CompiledTemplate getCompiledTemplate(final @NotNull JanitorEnvironment environment) {
-        return compiled instanceof CompiledTemplate template && template.environment() == environment ? template : null;
+        return compiled instanceof CompiledTemplate template && template.getEnvironment() == environment ? template : null;
     }
 
     /**

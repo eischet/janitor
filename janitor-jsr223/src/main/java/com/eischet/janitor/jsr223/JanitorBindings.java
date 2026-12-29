@@ -41,23 +41,23 @@ public class JanitorBindings implements Bindings {
     @NotNull
     @Override
     public Set<String> keySet() {
-        return Set.copyOf(scope.names());
+        return Set.copyOf(scope.getNames());
     }
 
     @Override
     public int size() {
-        return scope.names().size();
+        return scope.getNames().size();
     }
 
     @Override
     public boolean isEmpty() {
-        return scope.names().isEmpty();
+        return scope.getNames().isEmpty();
     }
 
     @Override
     public boolean containsKey(final Object key) {
         if (key instanceof String) {
-            return scope.names().contains(key);
+            return scope.getNames().contains(key);
         } else {
             return false;
         }
@@ -65,7 +65,7 @@ public class JanitorBindings implements Bindings {
 
     private Map<String, Object> extractVariables() {
         final Map<String, Object> variables = new HashMap<>();
-        for (final String key : scope.names()) {
+        for (final String key : scope.getNames()) {
             variables.put(key, scope.getVariable(key));
         }
         return variables;
@@ -73,7 +73,7 @@ public class JanitorBindings implements Bindings {
 
     @Override
     public boolean containsValue(final Object value) {
-        for (final String key : scope.names()) {
+        for (final String key : scope.getNames()) {
             if (Objects.equals(value, scope.getVariable(key))) {
                 return true;
             }

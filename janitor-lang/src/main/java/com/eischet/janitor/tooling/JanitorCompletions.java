@@ -116,7 +116,7 @@ public class JanitorCompletions {
         keywords = keywords();
         environment = runtime.getEnvironment();
         builtinScope = environment.getBuiltinScope();
-        globals = builtinScope.names().stream()
+        globals = builtinScope.getNames().stream()
                 .filter(name -> !name.startsWith("__"))
                 .sorted()
                 .map(name -> global(name, builtinScope.getVariable(name)))
