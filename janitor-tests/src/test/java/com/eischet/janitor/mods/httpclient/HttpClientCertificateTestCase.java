@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.mods.httpclient;
 
+import com.eischet.janitor.TestCredentials.Certificate;
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.credentials.CertificateCredential;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -43,9 +44,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class HttpClientCertificateTestCase extends JanitorTest {
 
     private static final char[] PASSWORD = "testtest".toCharArray();
-
-    record Certificate(String name, PrivateKey privateKey, List<X509Certificate> certificateChain) implements CertificateCredential {
-    }
 
     private HttpsServer server;
     private String url;

@@ -102,17 +102,17 @@ public class JanitorHttpClient extends JanitorComposed<JanitorHttpClient> implem
             final JanitorCredential credential = JanitorCredentials.require(process, args.getRequiredStringValue(0), "httpclient.credential",
                     List.of(UsernamePasswordCredential.class, TokenCredential.class));
             if (credential instanceof UsernamePasswordCredential userAndPassword) {
-                self.basic(userAndPassword.username(), userAndPassword.password());
+                self.basic(userAndPassword.getUsername(), userAndPassword.getPassword());
             } else if (credential instanceof TokenCredential token) {
-                self.authHeaderContents = "Bearer " + token.token();
+                self.authHeaderContents = "Bearer " + token.getToken();
             }
         }).setMetaData(Janitor.MetaData.HELP, "credential(name): Authenticates every request with the host's credentials of that name: a user name and password as HTTP basic authentication, a token as \"Authorization: Bearer\" header. The script never sees the secret. Returns this client.");
         DISPATCH.addBuilderMethod("clientCertificate", (self, process, args) -> {
             final CertificateCredential credential = JanitorCredentials.require(process, args.getRequiredStringValue(0), "httpclient.clientCertificate", CertificateCredential.class);
             try {
-                self.clientCertificate(credential.privateKey(), credential.certificateChain());
+                self.clientCertificate(credential.getPrivateKey(), credential.getCertificateChain());
             } catch (GeneralSecurityException e) {
-                throw new JanitorArgumentException(process, "httpclient.clientCertificate: credentials " + credential.name() + " cannot be used: " + e.getMessage(), e);
+                throw new JanitorArgumentException(process, "httpclient.clientCertificate: credentials " + credential.getName() + " cannot be used: " + e.getMessage(), e);
             }
         }).setMetaData(Janitor.MetaData.HELP, "clientCertificate(name): Presents the certificate from the host's credentials of that name to servers that ask for one (TLS client authentication). The script never sees the key. Returns this client.");
         DISPATCH.addBuilderMethod("verbose",(self, process, args) -> self.verbose())

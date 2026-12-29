@@ -275,12 +275,12 @@ public class McpModuleTestCase extends JanitorTest {
             ((com.eischet.janitor.env.JanitorDefaultEnvironment) env).setCredentialProvider((process, name) -> "MCP".equals(name)
                     ? new com.eischet.janitor.api.credentials.TokenCredential() {
                         @Override
-                        public @org.jetbrains.annotations.NotNull String name() {
+                        public @org.jetbrains.annotations.NotNull String getName() {
                             return "MCP";
                         }
 
                         @Override
-                        public @org.jetbrains.annotations.NotNull String token() {
+                        public @org.jetbrains.annotations.NotNull String getToken() {
                             return TOKEN.substring("Bearer ".length());
                         }
                     }

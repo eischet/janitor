@@ -20,7 +20,7 @@ public class GsonJsonStreams implements JsonStreamFactory {
     public static final String NAME = "gson";
 
     @Override
-    public @NotNull String name() {
+    public @NotNull String getName() {
         return NAME;
     }
 

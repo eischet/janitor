@@ -66,10 +66,10 @@ public class McpModule extends JanitorComposed<McpModule> implements JanitorModu
                     final JanitorCredential credential = JanitorCredentials.require(process, credentialName.janitorToString(), "mcp.connect",
                             List.of(TokenCredential.class, UsernamePasswordCredential.class));
                     if (credential instanceof TokenCredential token) {
-                        options.setHeader("Authorization", "Bearer " + token.token());
+                        options.setHeader("Authorization", "Bearer " + token.getToken());
                     } else if (credential instanceof UsernamePasswordCredential userAndPassword) {
                         options.setHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString(
-                                (userAndPassword.username() + ":" + userAndPassword.password()).getBytes(StandardCharsets.UTF_8)));
+                                (userAndPassword.getUsername() + ":" + userAndPassword.getPassword()).getBytes(StandardCharsets.UTF_8)));
                     }
                 }
                 properties.applyTo(process, options);

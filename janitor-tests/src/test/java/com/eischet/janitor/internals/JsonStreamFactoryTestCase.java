@@ -50,7 +50,7 @@ public class JsonStreamFactoryTestCase extends JanitorTest {
         private final AtomicInteger streams = new AtomicInteger();
 
         @Override
-        public @NotNull String name() {
+        public @NotNull String getName() {
             return "counting";
         }
 
@@ -75,8 +75,8 @@ public class JsonStreamFactoryTestCase extends JanitorTest {
 
     @Test
     public void discovery() {
-        assertEquals(NativeJsonStreams.NAME, JsonStreamFactory.defaultFactory().name());
-        assertTrue(JsonStreamFactory.available().stream().anyMatch(f -> f.name().equals(NativeJsonStreams.NAME)));
+        assertEquals(NativeJsonStreams.NAME, JsonStreamFactory.defaultFactory().getName());
+        assertTrue(JsonStreamFactory.available().stream().anyMatch(f -> f.getName().equals(NativeJsonStreams.NAME)));
         assertSame(JsonStreamFactory.defaultFactory(), JsonStreamFactory.named(NativeJsonStreams.NAME));
         final IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> JsonStreamFactory.named("nope"));
         assertTrue(e.getMessage().contains(NativeJsonStreams.NAME), e.getMessage());

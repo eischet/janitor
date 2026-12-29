@@ -15,17 +15,17 @@ public interface ClientSecretCredential extends JanitorCredential {
      *
      * @return the client id
      */
-    @NotNull String clientId();
+    @NotNull String getClientId();
 
     /**
      * The client secret.
      *
      * @return the secret
      */
-    @NotNull String clientSecret();
+    @NotNull String getClientSecret();
 
     @Override
-    default @NotNull String kind() {
+    default @NotNull String getKind() {
         return "a client id and secret";
     }
 }

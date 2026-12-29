@@ -21,7 +21,7 @@ import java.util.List;
  */
 public interface JsonStreamFactory {
 
-    /** The system property that selects the default implementation by its {@link #name()}, e.g. "native". */
+    /** The system property that selects the default implementation by its {@link #getName()}, e.g. "native". */
     String SYSTEM_PROPERTY = "janitor.json";
 
     /**
@@ -52,7 +52,7 @@ public interface JsonStreamFactory {
     /**
      * @return a short, unique name, e.g. "native"
      */
-    @NotNull String name();
+    @NotNull String getName();
 
     /**
      * @return the priority when choosing the default implementation; higher wins

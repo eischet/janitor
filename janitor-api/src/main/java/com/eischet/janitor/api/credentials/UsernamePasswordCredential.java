@@ -15,17 +15,17 @@ public interface UsernamePasswordCredential extends JanitorCredential {
      *
      * @return the user name
      */
-    @NotNull String username();
+    @NotNull String getUsername();
 
     /**
      * The password.
      *
      * @return the password, empty if there is none
      */
-    @NotNull String password();
+    @NotNull String getPassword();
 
     @Override
-    default @NotNull String kind() {
+    default @NotNull String getKind() {
         return "a user name and password";
     }
 }

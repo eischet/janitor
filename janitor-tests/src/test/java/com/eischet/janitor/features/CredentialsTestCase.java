@@ -3,6 +3,10 @@
 
 package com.eischet.janitor.features;
 
+import com.eischet.janitor.TestCredentials.Key;
+import com.eischet.janitor.TestCredentials.Client;
+import com.eischet.janitor.TestCredentials.Token;
+import com.eischet.janitor.TestCredentials.Password;
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.JanitorEnvironment;
 import com.eischet.janitor.api.credentials.ClientSecretCredential;
@@ -34,18 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * with a message that names the credentials, and never show the secret to the script.
  */
 public class CredentialsTestCase extends JanitorTest {
-
-    record Password(String name, String username, String password) implements UsernamePasswordCredential {
-    }
-
-    record Token(String name, String token) implements TokenCredential {
-    }
-
-    record Client(String name, String clientId, String clientSecret) implements ClientSecretCredential {
-    }
-
-    record Key(String name, String clientId, String subject, String privateKey) implements PrivateKeyCredential {
-    }
 
     private static final Map<String, JanitorCredential> STORE = Map.of(
             "PW", new Password("PW", "user", "pw-secret"),

@@ -44,7 +44,7 @@ public class JanitorCredentials {
                 return credential;
             }
         }
-        throw new JanitorArgumentException(process, use + ": credentials " + name + " hold " + credential.kind() + ", which cannot be used here");
+        throw new JanitorArgumentException(process, use + ": credentials " + name + " hold " + credential.getKind() + ", which cannot be used here");
     }
 
     /**

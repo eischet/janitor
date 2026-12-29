@@ -113,7 +113,7 @@ public class JsonTestSuiteTestCase extends JanitorTest {
                 for (final JsonStreamFactory json : JsonStreamFactory.available()) {
                     final Outcome outcome = read(json, mode, file.getValue());
                     if (outcome != expected) {
-                        wrong.add(json.name() + ": " + file.getKey() + " → " + outcome);
+                        wrong.add(json.getName() + ": " + file.getKey() + " → " + outcome);
                     }
                 }
             }
@@ -150,7 +150,7 @@ public class JsonTestSuiteTestCase extends JanitorTest {
                     for (final JsonStreamFactory json : JsonStreamFactory.available()) {
                         final Outcome outcome = read(json, mode, file.getValue());
                         if (outcome != expected && json != gson) {
-                            wrong.add(json.name() + ", " + mode + ": " + file.getKey() + " → " + outcome);
+                            wrong.add(json.getName() + ", " + mode + ": " + file.getKey() + " → " + outcome);
                         }
                     }
                 }
@@ -168,7 +168,7 @@ public class JsonTestSuiteTestCase extends JanitorTest {
                     try {
                         read(json, mode, file.getValue());
                     } catch (RuntimeException | StackOverflowError e) {
-                        failures.add(json.name() + ", " + mode + ": " + file.getKey() + " → " + e);
+                        failures.add(json.getName() + ", " + mode + ": " + file.getKey() + " → " + e);
                     }
                 }
             }

@@ -47,7 +47,7 @@ public class BrrrModule extends JanitorComposed<BrrrModule> implements JanitorMo
             args.require(2);
             final String name = args.getRequiredStringValue(0);
             final TokenCredential credential = JanitorCredentials.require(process, name, "brrr.sendWithCredential", TokenCredential.class);
-            return self.toMessage(process, args.get(1)).sendToSecretUrl(process, credential.token(), "brrr.sendWithCredential: credentials " + name);
+            return self.toMessage(process, args.get(1)).sendToSecretUrl(process, credential.getToken(), "brrr.sendWithCredential: credentials " + name);
         })
                 .setMetaData(Janitor.MetaData.HELP, "sendWithCredential(credential, message): Like send, but takes the webhook URL from the host's credentials with that name, a token that holds the whole URL, so the script never sees the secret in it; errors do not show the URL.");
         DISPATCH.addMethod("Message", (self, process, args) -> {

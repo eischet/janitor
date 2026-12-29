@@ -49,7 +49,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     /** All implementations, including Gson. */
     private static final List<JsonStreamFactory> ALL = JsonStreamFactory.available();
     /** All implementations except Gson; these must follow {@link JsonReadMode} exactly. */
-    private static final List<JsonStreamFactory> OTHERS = ALL.stream().filter(json -> !json.name().equals(GsonJsonStreams.NAME)).toList();
+    private static final List<JsonStreamFactory> OTHERS = ALL.stream().filter(json -> !json.getName().equals(GsonJsonStreams.NAME)).toList();
 
     private static final String ERROR = "ERROR";
     private static final String BOM = String.valueOf((char) 0xFEFF);
@@ -159,23 +159,23 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     private static void assertSameResult(final String text, final JsonReadMode mode) {
         final String expected = dump(GSON, mode, text);
         for (final JsonStreamFactory json : OTHERS) {
-            assertEquals(expected, dump(json, mode, text), () -> json.name() + ", " + mode + ": " + text);
+            assertEquals(expected, dump(json, mode, text), () -> json.getName() + ", " + mode + ": " + text);
         }
     }
 
     /** Asserts that every implementation, including Gson, can or cannot read the text. */
     private static void assertReadable(final String text, final JsonReadMode mode, final boolean readable) {
         for (final JsonStreamFactory json : ALL) {
-            assertEquals(readable, !ERROR.equals(dump(json, mode, text)), () -> json.name() + ", " + mode + ": " + text);
+            assertEquals(readable, !ERROR.equals(dump(json, mode, text)), () -> json.getName() + ", " + mode + ": " + text);
         }
     }
 
     @Test
     public void discovery() {
-        final List<String> names = ALL.stream().map(JsonStreamFactory::name).toList();
+        final List<String> names = ALL.stream().map(JsonStreamFactory::getName).toList();
         assertTrue(names.containsAll(List.of(GsonJsonStreams.NAME, NativeJsonStreams.NAME)), names::toString);
         final List<JsonStreamFactory> sorted = ALL.stream()
-                .sorted(Comparator.comparingInt(JsonStreamFactory::priority).reversed().thenComparing(JsonStreamFactory::name))
+                .sorted(Comparator.comparingInt(JsonStreamFactory::priority).reversed().thenComparing(JsonStreamFactory::getName))
                 .toList();
         assertEquals(sorted, ALL);
         assertInstanceOf(NativeJsonStreams.class, JsonStreamFactory.named(NativeJsonStreams.NAME));
@@ -211,7 +211,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
         for (final Difference difference : DIFFERENCES) {
             for (final JsonStreamFactory json : OTHERS) {
                 assertEquals(difference.expected(), dump(json, difference.mode(), difference.json()),
-                        () -> json.name() + ", " + difference.mode() + ": " + difference.json());
+                        () -> json.getName() + ", " + difference.mode() + ": " + difference.json());
             }
             assertNotEquals(difference.expected(), dump(GSON, difference.mode(), difference.json()),
                     () -> "Gson no longer differs, so move this case: " + difference.mode() + ": " + difference.json());
@@ -226,7 +226,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             final JsonInputStream in = json.reader(new StringReader(text), JsonReadMode.STRICT);
             dumpValue(in, sb);
             in.close();
-            assertEquals("{a:[n(1.0),n(2.0),n(3.0),],b:s(x),}", sb.toString(), json.name());
+            assertEquals("{a:[n(1.0),n(2.0),n(3.0),],b:s(x),}", sb.toString(), json.getName());
         }
     }
 
@@ -268,7 +268,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
         for (final String text : texts) {
             for (final JsonReadMode mode : JsonReadMode.values()) {
                 for (final JsonStreamFactory json : ALL) {
-                    assertEquals(dump(json, mode, text), dumpTrickling(json, mode, text), () -> json.name() + ", " + mode + ": " + text);
+                    assertEquals(dump(json, mode, text), dumpTrickling(json, mode, text), () -> json.getName() + ", " + mode + ": " + text);
                 }
             }
         }
@@ -304,7 +304,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     private static void assertConversion(final String text, final Conversion conversion) {
         final String expected = convert(GSON, text, conversion);
         for (final JsonStreamFactory json : OTHERS) {
-            assertEquals(expected, convert(json, text, conversion), () -> json.name() + ": " + text);
+            assertEquals(expected, convert(json, text, conversion), () -> json.getName() + ": " + text);
         }
     }
 
@@ -370,14 +370,14 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     public void paths() throws JsonException {
         for (final JsonStreamFactory json : ALL) {
             final JsonInputStream in = json.reader("{\"a\":[1,{\"b\":2}]}", JsonReadMode.STRICT);
-            assertEquals("$", in.getPath(), json.name());
+            assertEquals("$", in.getPath(), json.getName());
             in.beginObject();
             in.nextKey();
             in.beginArray();
             in.nextLong();
             in.beginObject();
             in.nextKey();
-            assertEquals("$.a[1].b", in.getPath(), json.name());
+            assertEquals("$.a[1].b", in.getPath(), json.getName());
         }
     }
 
@@ -428,7 +428,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     private static void assertSameOutput(final JsonWriteOptions options, final JsonWriter writer) throws JsonException {
         final String expected = GSON.write(options, writer);
         for (final JsonStreamFactory json : OTHERS) {
-            assertEquals(expected, json.write(options, writer), () -> json.name() + ", " + options);
+            assertEquals(expected, json.write(options, writer), () -> json.getName() + ", " + options);
         }
     }
 
@@ -490,7 +490,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             assertSameOutput(options, writer);
         }
         for (final JsonStreamFactory json : ALL) {
-            assertThrows(JsonException.class, () -> json.write(JsonWriteOptions.COMPACT, writer), json.name());
+            assertThrows(JsonException.class, () -> json.write(JsonWriteOptions.COMPACT, writer), json.getName());
         }
     }
 
@@ -506,13 +506,13 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             // Gson throws IllegalStateException or IllegalArgumentException for some of these, the others always JsonException
             assertThrows(RuntimeException.class, () -> GSON.write(JsonWriteOptions.COMPACT, writer));
             for (final JsonStreamFactory json : OTHERS) {
-                assertThrows(JsonException.class, () -> json.write(JsonWriteOptions.COMPACT, writer), json.name());
+                assertThrows(JsonException.class, () -> json.write(JsonWriteOptions.COMPACT, writer), json.getName());
             }
         }
         for (final JsonStreamFactory json : ALL) {
             final JsonOutputStream incomplete = json.writer(JsonWriteOptions.COMPACT, new StringWriter());
             incomplete.beginArray();
-            assertThrows(JsonException.class, incomplete::close, json.name());
+            assertThrows(JsonException.class, incomplete::close, json.getName());
         }
     }
 
@@ -658,11 +658,11 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
                             assertEquals(JsonTokenType.END_DOCUMENT, in.peek());
                             in.close();
                         } catch (JsonException e) {
-                            throw new AssertionError(reader.name() + ", " + mode + " cannot read: " + text, e);
+                            throw new AssertionError(reader.getName() + ", " + mode + " cannot read: " + text, e);
                         }
                         for (final JsonStreamFactory writer : ALL) {
                             assertEquals(text, writer.write(options, out -> writeValue(out, value)),
-                                    () -> "read by " + reader.name() + " in " + mode + ", written by " + writer.name());
+                                    () -> "read by " + reader.getName() + " in " + mode + ", written by " + writer.getName());
                         }
                     }
                 }
@@ -683,8 +683,8 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             final JsonOutputStream out = json.writer(JsonWriteOptions.COMPACT, target);
             out.beginArray().endArray();
             out.close();
-            assertEquals(1, closed[0], json.name());
-            assertEquals("[]", target.toString(), json.name());
+            assertEquals(1, closed[0], json.getName());
+            assertEquals("[]", target.toString(), json.getName());
         }
     }
 

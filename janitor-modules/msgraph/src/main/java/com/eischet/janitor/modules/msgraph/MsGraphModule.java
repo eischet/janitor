@@ -51,7 +51,7 @@ public class MsGraphModule extends JanitorComposed<MsGraphModule> implements Jan
             if (args.size() > 2) {
                 args.getRequired(2, JMap.class).applyTo(process, options);
             }
-            return MsGraphClient.forClientSecret(credential.clientId(), credential.clientSecret(), args.getRequiredStringValue(1), options);
+            return MsGraphClient.forClientSecret(credential.getClientId(), credential.getClientSecret(), args.getRequiredStringValue(1), options);
         }).setMetaData(Janitor.MetaData.HELP, "connectWithCredential(credential, tenantId, options): Like connect, but takes the client id and secret from the host's credentials of that name, so the script never sees the secret.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(MsGraphClient.DISPATCH));
     }

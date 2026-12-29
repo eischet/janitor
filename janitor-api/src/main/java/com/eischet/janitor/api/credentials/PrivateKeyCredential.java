@@ -16,24 +16,24 @@ public interface PrivateKeyCredential extends JanitorCredential {
      *
      * @return the client id
      */
-    @NotNull String clientId();
+    @NotNull String getClientId();
 
     /**
      * The user the client acts for, e.g. a user id.
      *
      * @return the user, empty if the service needs none
      */
-    @NotNull String subject();
+    @NotNull String getSubject();
 
     /**
      * The private key, usually in PEM format.
      *
      * @return the key
      */
-    @NotNull String privateKey();
+    @NotNull String getPrivateKey();
 
     @Override
-    default @NotNull String kind() {
+    default @NotNull String getKind() {
         return "a private key";
     }
 }

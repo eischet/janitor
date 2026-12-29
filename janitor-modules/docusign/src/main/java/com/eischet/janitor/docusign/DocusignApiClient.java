@@ -114,10 +114,10 @@ public class DocusignApiClient extends JanitorComposed<DocusignApiClient> {
             final long expiresIn = arguments.size() > 2 ? expiresInSeconds(arguments, 2) : 3600;
             try {
                 OAuth.OAuthToken oAuthToken = self.wrapped.requestJWTUserToken(
-                        credential.clientId(),
-                        credential.subject(),
+                        credential.getClientId(),
+                        credential.getSubject(),
                         scopes.stream().map(Object::toString).collect(Collectors.toList()),
-                        credential.privateKey().getBytes(StandardCharsets.UTF_8),
+                        credential.getPrivateKey().getBytes(StandardCharsets.UTF_8),
                         expiresIn);
                 self.wrapped.addDefaultHeader("Authorization", "Bearer " + oAuthToken.getAccessToken());
                 return new DocusignOAuthToken(oAuthToken);

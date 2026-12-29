@@ -41,7 +41,7 @@ public class HueModule extends JanitorComposed<HueModule> implements JanitorModu
             final HueOptions options = options(process, args);
             final String key;
             if (options.getCredential() != null) {
-                key = JanitorCredentials.require(process, options.getCredential(), "hue.connect", TokenCredential.class).token();
+                key = JanitorCredentials.require(process, options.getCredential(), "hue.connect", TokenCredential.class).getToken();
             } else if (options.getKey() != null) {
                 key = options.getKey();
             } else {

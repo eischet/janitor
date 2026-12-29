@@ -3,6 +3,8 @@
 
 package com.eischet.janitor.mods.httpclient;
 
+import com.eischet.janitor.TestCredentials.Token;
+import com.eischet.janitor.TestCredentials.Password;
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.credentials.TokenCredential;
 import com.eischet.janitor.api.credentials.UsernamePasswordCredential;
@@ -26,12 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * authentication, a token as bearer token.
  */
 public class HttpClientCredentialTestCase extends JanitorTest {
-
-    record Password(String name, String username, String password) implements UsernamePasswordCredential {
-    }
-
-    record Token(String name, String token) implements TokenCredential {
-    }
 
     private HttpServer server;
     private String url;

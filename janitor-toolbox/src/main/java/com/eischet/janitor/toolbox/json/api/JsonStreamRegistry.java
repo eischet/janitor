@@ -20,7 +20,7 @@ class JsonStreamRegistry {
     private static class Holder {
         static final List<JsonStreamFactory> AVAILABLE = ServiceLoader.load(JsonStreamFactory.class).stream()
                 .map(ServiceLoader.Provider::get)
-                .sorted(Comparator.comparingInt(JsonStreamFactory::priority).reversed().thenComparing(JsonStreamFactory::name))
+                .sorted(Comparator.comparingInt(JsonStreamFactory::priority).reversed().thenComparing(JsonStreamFactory::getName))
                 .toList();
         static final JsonStreamFactory DEFAULT = chooseDefault();
     }
@@ -35,7 +35,7 @@ class JsonStreamRegistry {
 
     static @NotNull JsonStreamFactory named(final @NotNull String name) {
         for (final JsonStreamFactory factory : Holder.AVAILABLE) {
-            if (factory.name().equals(name)) {
+            if (factory.getName().equals(name)) {
                 return factory;
             }
         }
@@ -58,7 +58,7 @@ class JsonStreamRegistry {
     }
 
     private static String names() {
-        return Holder.AVAILABLE.stream().map(JsonStreamFactory::name).collect(Collectors.joining(", "));
+        return Holder.AVAILABLE.stream().map(JsonStreamFactory::getName).collect(Collectors.joining(", "));
     }
 
 }

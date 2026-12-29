@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.mods.enet;
 
+import com.eischet.janitor.TestCredentials.Password;
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.credentials.UsernamePasswordCredential;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -123,13 +124,10 @@ public class EnetModuleTestCase extends JanitorTest {
         server.stop(0);
     }
 
-    private record Login(String name, String username, String password) implements UsernamePasswordCredential {
-    }
-
     private String run(final String script) throws Exception {
         return evaluate("import enet;\n" + script, env -> {
             env.addModule(EnetModule.REGISTRATION);
-            ((JanitorDefaultEnvironment) env).setCredentialProvider((process, name) -> "ENET".equals(name) ? new Login(name, "me", "pass") : null);
+            ((JanitorDefaultEnvironment) env).setCredentialProvider((process, name) -> "ENET".equals(name) ? new Password(name, "me", "pass") : null);
         }, globals -> globals.bind("url", url)).janitorToString();
     }
 

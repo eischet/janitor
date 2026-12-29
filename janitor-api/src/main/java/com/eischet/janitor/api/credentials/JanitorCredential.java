@@ -24,12 +24,12 @@ public interface JanitorCredential {
      *
      * @return the name
      */
-    @NotNull String name();
+    @NotNull String getName();
 
     /**
      * What these credentials hold, for error messages, e.g. "a user name and password".
      *
      * @return a short description
      */
-    @NotNull String kind();
+    @NotNull String getKind();
 }

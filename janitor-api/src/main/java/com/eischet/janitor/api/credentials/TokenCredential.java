@@ -15,10 +15,10 @@ public interface TokenCredential extends JanitorCredential {
      *
      * @return the token
      */
-    @NotNull String token();
+    @NotNull String getToken();
 
     @Override
-    default @NotNull String kind() {
+    default @NotNull String getKind() {
         return "a token";
     }
 }

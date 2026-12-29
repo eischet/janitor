@@ -44,8 +44,8 @@ public class EnetModule extends JanitorComposed<EnetModule> implements JanitorMo
             final String password;
             if (options.getCredential() != null) {
                 final UsernamePasswordCredential credential = JanitorCredentials.require(process, options.getCredential(), "enet.connect", UsernamePasswordCredential.class);
-                username = credential.username();
-                password = credential.password();
+                username = credential.getUsername();
+                password = credential.getPassword();
             } else if (options.getUsername() != null && options.getPassword() != null) {
                 username = options.getUsername();
                 password = options.getPassword();

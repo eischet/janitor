@@ -23,7 +23,7 @@ public class NativeJsonStreams implements JsonStreamFactory {
     public static final String NAME = "native";
 
     @Override
-    public @NotNull String name() {
+    public @NotNull String getName() {
         return NAME;
     }
 

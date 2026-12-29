@@ -3,6 +3,7 @@
 
 package com.eischet.janitor.mods.hue;
 
+import com.eischet.janitor.TestCredentials.Token;
 import com.eischet.janitor.JanitorTest;
 import com.eischet.janitor.api.credentials.TokenCredential;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
@@ -120,9 +121,6 @@ public class HueModuleTestCase extends JanitorTest {
         try (OutputStream out = exchange.getResponseBody()) {
             out.write(body);
         }
-    }
-
-    private record Token(String name, String token) implements TokenCredential {
     }
 
     private String run(final String script) throws Exception {

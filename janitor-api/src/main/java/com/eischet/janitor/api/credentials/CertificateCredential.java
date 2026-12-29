@@ -19,17 +19,17 @@ public interface CertificateCredential extends JanitorCredential {
      *
      * @return the key
      */
-    @NotNull PrivateKey privateKey();
+    @NotNull PrivateKey getPrivateKey();
 
     /**
      * The certificate, followed by the certificates of its chain, if any.
      *
      * @return at least one certificate
      */
-    @NotNull List<X509Certificate> certificateChain();
+    @NotNull List<X509Certificate> getCertificateChain();
 
     @Override
-    default @NotNull String kind() {
+    default @NotNull String getKind() {
         return "a certificate with its key";
     }
 }
