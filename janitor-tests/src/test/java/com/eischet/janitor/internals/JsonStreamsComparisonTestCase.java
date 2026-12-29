@@ -80,7 +80,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             BOM + "{\"a\":1}", "[1e400]"
     );
 
-    private static class Difference {
+    static class Difference {
         private final String json;
         private final JsonReadMode mode;
         private final String expected;

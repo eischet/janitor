@@ -244,7 +244,7 @@ public class OrmRestHandler<U> {
     }
 
     /** The parent that a request for the entities below it is about. */
-    private static class Scope {
+    static class Scope {
         private final ApiSubresource subresource;
         private final long parentId;
 
@@ -380,7 +380,7 @@ public class OrmRestHandler<U> {
 
     // --- lists ---
 
-    private static class ListParameters {
+    static class ListParameters {
         private final @Nullable String filterJson;
         private final @Nullable FilterExpression filter;
         private final @Nullable String sort;
@@ -1138,7 +1138,7 @@ public class OrmRestHandler<U> {
      * What a request wants to write: the JSON with the values that are applied to the entity, the properties that are set to null (the readers
      * of plain properties do not know null, so those are assigned directly), and the names of all properties that are written.
      */
-    private static class WriteBody {
+    static class WriteBody {
         private final String json;
         private final JMap values;
         private final String forcedJson;

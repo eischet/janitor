@@ -145,7 +145,7 @@ public class TemplateParser {
     /**
      * The code of a template, for the environment it was compiled for; it runs with the runtime of the script that expands it.
      */
-    private static class TemplateCode implements JString.CompiledTemplate {
+    static class TemplateCode implements JString.CompiledTemplate {
         private final @NotNull JanitorEnvironment environment;
         private final @NotNull RunnableScript script;
 

@@ -60,7 +60,7 @@ public class FileModuleResolver implements ModuleResolver {
     private final Map<Path, Loaded> loaded = new HashMap<>();
     private final Set<Path> loading = new HashSet<>();
 
-    private static class Loaded {
+    static class Loaded {
         private final FileTime modified;
         private final JanitorModule module;
 

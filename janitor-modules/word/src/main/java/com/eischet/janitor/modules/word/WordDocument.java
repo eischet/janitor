@@ -294,7 +294,7 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
      * A piece of text inside a run. Word splits the text of a paragraph into runs wherever it likes, e.g. where the spell
      * checker stopped, so a placeholder can be spread over several of these.
      */
-    private static class Piece {
+    static class Piece {
         private final XWPFRun run;
         private final CTText node;
 

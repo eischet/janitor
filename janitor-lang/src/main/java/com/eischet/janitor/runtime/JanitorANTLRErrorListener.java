@@ -38,7 +38,7 @@ public class JanitorANTLRErrorListener extends BaseErrorListener implements ANTL
     private @Nullable List<Problem> problems;
 
     /** A problem at a position: lines start at 1, columns at 0, the end column is exclusive. */
-    private static class Problem {
+    static class Problem {
         private final int line;
         private final int column;
         private final int endColumn;

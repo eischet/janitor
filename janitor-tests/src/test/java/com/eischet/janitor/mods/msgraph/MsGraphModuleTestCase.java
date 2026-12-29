@@ -67,7 +67,7 @@ public class MsGraphModuleTestCase extends JanitorTest {
         void respond(HttpExchange exchange, String body) throws IOException;
     }
 
-    private static class Recorded {
+    static class Recorded {
         private final String method;
         private final String path;
         private final @Nullable String query;

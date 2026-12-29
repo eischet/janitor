@@ -111,7 +111,7 @@ public class JPDFPTable extends JanitorWrapper<PdfPTable> {
      * addCell() accepts a JPDFPCell, but also a JPDFPhrase/String directly for convenience, matching
      * PdfPTable's own overloaded addCell(PdfPCell) / addCell(Phrase) / addCell(String) methods.
      */
-    private static class JanitorObjectOrCell {
+    static class JanitorObjectOrCell {
         private final PdfPCell cell;
 
         JanitorObjectOrCell(final PdfPCell cell) {

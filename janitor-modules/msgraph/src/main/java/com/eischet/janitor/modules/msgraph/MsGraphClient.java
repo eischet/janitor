@@ -652,7 +652,7 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
         return "MsGraphClient[" + options.getBaseUrl() + "]";
     }
 
-    private static class ClientKey {
+    static class ClientKey {
         private final String clientId;
         private final String clientSecret;
         private final String tenantId;

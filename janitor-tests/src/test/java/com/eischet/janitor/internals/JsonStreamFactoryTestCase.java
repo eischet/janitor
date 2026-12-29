@@ -33,7 +33,7 @@ import java.util.Objects;
 public class JsonStreamFactoryTestCase extends JanitorTest {
 
     /** Exportable only, not declared as a JsonWriter: must still be accepted by Janitor.writeJson. */
-    private static class Point implements JsonExportableObject {
+    static class Point implements JsonExportableObject {
         private final int x;
         private final int y;
 

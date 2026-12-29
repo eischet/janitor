@@ -124,7 +124,7 @@ public class ScriptBindings<C> {
         }
     }
 
-    private static class Binding<C> {
+    static class Binding<C> {
         private final @NotNull Declaration declaration;
         private final @NotNull Function<? super C, ? extends @Nullable JanitorObject> value;
 

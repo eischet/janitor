@@ -107,7 +107,7 @@ public class InOperatorTestCase extends JanitorTest {
     /**
      * A host object that only provides the {@code __in__} method.
      */
-    private static class Container implements JanitorObject {
+    static class Container implements JanitorObject {
         private final Function<JanitorObject, JanitorObject> test;
 
         Container(final Function<JanitorObject, JanitorObject> test) {

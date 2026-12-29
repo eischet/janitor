@@ -103,7 +103,7 @@ public class JStringClass {
     }
 
     /** Only %s asks for the text, which is an error if a container contains itself. */
-    private static class ScriptText {
+    static class ScriptText {
         private final JanitorObject object;
 
         ScriptText(final JanitorObject object) {

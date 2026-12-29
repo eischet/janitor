@@ -250,7 +250,7 @@ public class JanitorRepl {
         NORMAL, LINE_COMMENT, BLOCK_COMMENT, SINGLE_QUOTED, DOUBLE_QUOTED, TRIPLE_SINGLE_QUOTED, TRIPLE_DOUBLE_QUOTED
     }
 
-    private static class ScanResult {
+    static class ScanResult {
         private final int parenBalance;
         private final int braceBalance;
         private final int bracketBalance;

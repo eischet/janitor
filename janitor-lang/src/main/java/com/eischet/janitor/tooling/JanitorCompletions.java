@@ -282,7 +282,7 @@ public class JanitorCompletions {
     /**
      * An expression that ends before a dot, with what is known about it.
      */
-    private static class Expression {
+    static class Expression {
         private final @NotNull ScriptType type;
         private final int start;
 

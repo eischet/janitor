@@ -174,7 +174,7 @@ public class EnetClient implements AutoCloseable {
     }
 
     /** Where a device is. */
-    private static class Place {
+    static class Place {
         private final @Nullable String room;
         private final @Nullable String floor;
 

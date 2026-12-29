@@ -119,7 +119,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
     enum Mode {RUN, INTO, OVER, OUT}
 
     // the breakpoints of one module; it is replaced as a whole, so that scripts can use it without a lock
-    private static class ModuleBreakpoints {
+    static class ModuleBreakpoints {
         private final @Unmodifiable List<Breakpoint> breakpoints;
         private final Map<ScriptSource, Map<Location, List<Breakpoint>>> resolved;
 

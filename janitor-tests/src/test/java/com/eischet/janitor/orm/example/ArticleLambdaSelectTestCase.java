@@ -133,7 +133,7 @@ public class ArticleLambdaSelectTestCase extends JanitorTest {
     }
 
     /** A value that stands for an article without being one, like a wrapper with additional query columns. */
-    private static class ArticleHolder implements JanitorObject, OrmEntityHolder {
+    static class ArticleHolder implements JanitorObject, OrmEntityHolder {
         private final Article article;
 
         ArticleHolder(final Article article) {
