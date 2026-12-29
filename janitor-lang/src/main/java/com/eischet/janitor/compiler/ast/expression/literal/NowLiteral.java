@@ -11,6 +11,7 @@ import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.LocalDateTime;
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
 
 /**
@@ -28,7 +29,7 @@ public class NowLiteral extends Literal {
 
     @Override
     public @NotNull JanitorObject evaluate(final JanitorScriptProcess process) throws JanitorRuntimeException {
-        return process.getBuiltins().now();
+        return process.getBuiltins().dateTime(LocalDateTime.now(process.getZoneId()));
     }
 
     @Override

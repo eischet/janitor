@@ -3,13 +3,19 @@
 
 package com.eischet.janitor.api.types.builtin;
 
+import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
+import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.dispatch.Dispatcher;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.toolbox.json.api.JsonException;
 import com.eischet.janitor.toolbox.json.api.JsonOutputStream;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * An integer object, representing a 64-bit signed integer.
@@ -19,6 +25,15 @@ public class JInt extends JanitorWrapper<Long> implements JNumber {
 
     public JInt(final Dispatcher<JanitorWrapper<Long>> dispatcher, final Long wrapped) {
         super(dispatcher, wrapped);
+    }
+
+    @Override
+    public @Nullable JanitorObject janitorGetAttribute(final @NotNull JanitorScriptProcess process, final @NotNull String name, final boolean required) throws JanitorRuntimeException {
+        if ("epoch".equals(name)) {
+            // a property of the dispatch table does not see the process, whose time zone counts here
+            return process.getBuiltins().dateTime(LocalDateTime.ofInstant(Instant.ofEpochSecond(janitorGetHostValue()), process.getZoneId()));
+        }
+        return super.janitorGetAttribute(process, name, required);
     }
 
 

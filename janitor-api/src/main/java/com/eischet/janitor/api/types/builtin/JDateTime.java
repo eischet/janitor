@@ -6,6 +6,7 @@ package com.eischet.janitor.api.types.builtin;
 
 import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.JanitorScriptProcess;
+import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.types.JConstant;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.composed.JanitorComposed;
@@ -18,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
@@ -100,6 +102,25 @@ public class JDateTime extends JanitorComposed<JDateTime> implements JConstant {
             // log.warn("error packing date-time value: {}", ldt, e);
             return 0;
         }
+    }
+
+    /**
+     * Reads this datetime in a time zone.
+     * @param zone the time zone
+     * @return the seconds since 1970-01-01 00:00 UTC
+     */
+    public long toEpochSecond(final @NotNull ZoneId zone) {
+        final LocalDateTime value = janitorGetHostValue();
+        return value.toEpochSecond(zone.getRules().getOffset(value));
+    }
+
+    @Override
+    public @Nullable JanitorObject janitorGetAttribute(final @NotNull JanitorScriptProcess process, final @NotNull String name, final boolean required) throws JanitorRuntimeException {
+        if ("epoch".equals(name)) {
+            // a property of the dispatch table does not see the process, whose time zone counts here
+            return process.getBuiltins().integer(toEpochSecond(process.getZoneId()));
+        }
+        return super.janitorGetAttribute(process, name, required);
     }
 
     @Override

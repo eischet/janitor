@@ -57,34 +57,12 @@ This is left open on purpose for now: the modules are still rather experimental.
 
 <a id="time-zone"></a>
 
-### A configurable time zone for environments and processes
+### Time zones outside of a script process
 
-Dates and datetimes in Janitor have no time zone; where one is needed, a time zone of the host is used. Today, that is
-not one well-defined zone:
+Scripts run in the time zone of their environment, or in the one the host sets for a run. Two points are left:
 
-- `DateTimeUtils` (janitor-toolbox) holds a single, JVM-wide time zone in a static field. It comes from a static
-  `TimeZoneSource` if a host sets one, else from the JVM's default time zone, and is cached on first use. It is used for
-  `datetime.epoch` and `toEpoch()`, `int.epoch`, the conversion of `java.util.Date` and `java.sql.Timestamp` values,
-  and for writing datetimes to JSON.
-- `@now` and `@today` do not use it: they call `LocalDateTime.now()` and `LocalDate.now()`, i.e. always the JVM's
-  default time zone. If a host sets a different zone through `TimeZoneSource`, `@now.epoch` is off by the difference.
-- A host that serves users in different time zones cannot give each script run its own zone.
-
-The plan:
-
-- The **environment** gets a time zone: by default from the existing `TimeZoneSource`, else from the system, or set
-  explicitly by the host.
-- A **script process** inherits the environment's time zone, unless the host sets one explicitly for that process,
-  e.g. from the current user's profile, in the setup callback of the run methods, like the instruction limit.
-- Everything that scripts see uses the process's time zone: `@now`, `@today`, `epoch`, `formatAtTimezone`, and the
-  conversion of host date values.
-
-Open design points:
-
-1. Code without a process (the JSON support in janitor-toolbox, `nativeToScript`, the JSON support of dispatch tables)
-   needs the environment's zone, or keeps `DateTimeUtils` as the fallback.
-2. New methods on `JanitorEnvironment` and `JanitorScriptProcess` (e.g. `getZoneId()` / `setZoneId(...)`) should be
-   default methods, so that implementations outside of Janitor, in host applications, do not break.
-3. Instead of a time zone alone, the environment could hold a `java.time.Clock` (zone plus current time), so that tests
+1. Code without a process (the JSON support in janitor-toolbox, `nativeToScript`, the JSON support of dispatch tables,
+   `Janitor.now()`) still uses the JVM-wide zone of `DateTimeUtils`. If a host sets another zone for an environment or a
+   run, the values converted there are off by the difference.
+2. Instead of a time zone alone, the environment could hold a `java.time.Clock` (zone plus current time), so that tests
    can also fix `@now`.
-4. Hosts that set a `TimeZoneSource` today must keep working.

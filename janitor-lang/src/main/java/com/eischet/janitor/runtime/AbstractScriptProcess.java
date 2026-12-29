@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.eischet.janitor.api.ScriptDebugger;
 import com.eischet.janitor.api.ValueGuard;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -44,6 +45,7 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
 
     private JanitorObject scriptResult = JNull.NULL;
     private @Nullable ValueGuard valueGuard;
+    private @Nullable ZoneId zoneId;
     private @Nullable ScriptDebugger debugger;
     private @Nullable ScriptDebugger.Hooks debugHooks;
 
@@ -122,8 +124,20 @@ public abstract class AbstractScriptProcess implements JanitorScriptProcess {
     }
 
     @Override
+    public @NotNull ZoneId getZoneId() {
+        final ZoneId own = zoneId;
+        return own == null ? JanitorScriptProcess.super.getZoneId() : own;
+    }
+
+    @Override
+    public void setZoneId(final @Nullable ZoneId zoneId) {
+        this.zoneId = zoneId;
+    }
+
+    @Override
     public void inheritMetaData(final @NotNull JanitorScriptProcess parent) {
         metaData.putAll(parent.copyMetaData());
+        zoneId = parent.getZoneId();
         final ValueGuard parentGuard = parent.getValueGuard();
         if (parentGuard != null) {
             valueGuard = parentGuard;

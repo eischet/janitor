@@ -51,6 +51,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -66,6 +67,7 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
     protected final DefaultBuiltinTypes builtins;
     private final JanitorFormatting formatting;
     private volatile @Nullable Locale locale = null;
+    private volatile @Nullable ZoneId zoneId = null;
     private volatile long maxInstructionCount = 0;
     private volatile @Nullable Duration maxRunTime = null;
     private volatile @NotNull JsonWriteOptions jsonWriteOptions = JsonWriteOptions.COMPACT;
@@ -315,6 +317,20 @@ public abstract class JanitorDefaultEnvironment implements JanitorEnvironment {
         this.locale = locale;
     }
 
+
+    @Override
+    public @NotNull ZoneId getZoneId() {
+        final ZoneId own = zoneId;
+        return own == null ? JanitorEnvironment.super.getZoneId() : own;
+    }
+
+    /**
+     * Sets the default time zone of scripts.
+     * @param zoneId the time zone, or null for that of {@link com.eischet.janitor.toolbox.time.DateTimeUtils#getZoneId()}, which is the default
+     */
+    public void setZoneId(final @Nullable ZoneId zoneId) {
+        this.zoneId = zoneId;
+    }
 
     @Override
     public @Nullable JanitorObject nativeToScript(final @Nullable Object o) {

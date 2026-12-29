@@ -47,6 +47,16 @@ give a pattern, e.g. `date.format()`. Where it does, as in `"%.2f".format(x)`, `
 environment decides about decimal separators and the names of months and weekdays. It is that of the Java VM unless the host
 calls `env.setLocale(locale)`.
 
+<a id="script-time-zone"></a>
+
+Dates and datetimes have no time zone. The time zone of a script decides what `@now` and `@today` are and how datetimes are
+converted to and from points in time (`epoch`, `toEpoch()`, `formatAtTimezone`). `env.setZoneId(zone)` sets the default for
+all scripts of the environment; without it, that is the zone of `DateTimeUtils` (the one of its `TimeZoneSource`, else that of
+the Java VM). A host can give a single run another zone in the setup callback, e.g. that of the user it runs for:
+`process.setZoneId(zone)`. Scripts cannot change the zone, and datetimes that exist already keep their values. Code that has
+no process still uses the zone of `DateTimeUtils`: the conversion of `java.util.Date` and `java.sql.Timestamp` values that a
+host passes in, datetimes in JSON, and `Janitor.now()`.
+
 <a id="registering-modules"></a>
 
 ## Registering modules

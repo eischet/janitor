@@ -4,6 +4,7 @@
 package com.eischet.janitor.api;
 
 import com.eischet.janitor.api.credentials.JanitorCredentialProvider;
+import com.eischet.janitor.toolbox.time.DateTimeUtils;
 import com.eischet.janitor.api.errors.runtime.JanitorRuntimeException;
 import com.eischet.janitor.api.i18n.JanitorFormatting;
 import com.eischet.janitor.api.metadata.MetaDataKey;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.ZoneId;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
@@ -60,6 +62,17 @@ public interface JanitorEnvironment extends JsonOutputSupport {
      */
     default @NotNull Locale getLocale() {
         return Locale.getDefault(Locale.Category.FORMAT);
+    }
+
+    /**
+     * The default time zone of scripts, which every new process takes over; a host can override it per run with
+     * {@link JanitorScriptProcess#setZoneId(ZoneId)}. Dates and datetimes have no time zone; this one decides what {@code @now}
+     * and {@code @today} are, and how datetimes are converted to and from points in time ({@code epoch},
+     * {@code formatAtTimezone}).
+     * @return the time zone; by default, that of {@link DateTimeUtils#getZoneId()}
+     */
+    default @NotNull ZoneId getZoneId() {
+        return DateTimeUtils.getZoneId();
     }
 
     /**

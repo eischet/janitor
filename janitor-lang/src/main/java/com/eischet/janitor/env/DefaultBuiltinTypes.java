@@ -85,7 +85,7 @@ public class DefaultBuiltinTypes implements BuiltinTypes {
                 .setMetaData(Janitor.MetaData.HELP, "int: The number itself.");
         // intDispatcher.addDateTimeProperty("epoch", wrapper -> DateTimeUtils.fromEpochSeconds(wrapper.janitorGetHostValue()));
         intDispatcher.addObjectProperty("epoch", wrapper -> dateTime(DateTimeUtils.fromEpochSeconds(wrapper.janitorGetHostValue())))
-                .setMetaData(Janitor.MetaData.HELP, "epoch: Reads the number as seconds since 1970-01-01 00:00 UTC and returns that point in time as a datetime, in the host's time zone.");
+                .setMetaData(Janitor.MetaData.HELP, "epoch: Reads the number as seconds since 1970-01-01 00:00 UTC and returns that point in time as a datetime, in the time zone of the script.");
 
         floatDispatcher.addLongProperty("int", doubleJanitorWrapper -> doubleJanitorWrapper.janitorGetHostValue().longValue())
                 .setMetaData(Janitor.MetaData.HELP, "int: The number as an integer, with the fraction cut off (towards zero).");

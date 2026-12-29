@@ -119,6 +119,11 @@
 - `help()` without a value returns the HELP texts of the built-in functions, including those of the host. This was an error.
 - Fixed: `sha256()` of binary values left out leading zeros, so about one in 16 checksums was shorter than 64 digits and
   did not match the checksums of other programs. Checksums stored by scripts before may have to be padded with zeros.
+- New: scripts have a time zone. `env.setZoneId(zone)` sets the default of an environment, `process.setZoneId(zone)` that of
+  a single run; scripts cannot change it. Without a setting it is the zone of `DateTimeUtils`, as before.
+- Changed: `@now` and `@today` are the time and date of the script's time zone. Before, they were those of the Java VM's
+  default zone, even if the host had set another one with `DateTimeUtils.setTimeZoneSource`, so `@now.epoch` was off by the
+  difference.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

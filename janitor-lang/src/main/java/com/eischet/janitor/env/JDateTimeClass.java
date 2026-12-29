@@ -29,7 +29,7 @@ public class JDateTimeClass {
     private static final WeekFields weekFields = WeekFields.of(Locale.GERMANY);
 
     /**
-     * Script method {@code datetime.toEpoch()}: the number of seconds since the epoch, in the environment's time zone.
+     * Script method {@code datetime.toEpoch()}: the number of seconds since the epoch, in the time zone of the script.
      * @param csDateTime the object that the method is called on
      * @param janitorScriptProcess the running script process
      * @param jCallArgs the call arguments
@@ -38,16 +38,16 @@ public class JDateTimeClass {
      */
     public static JInt __epoch(final JDateTime csDateTime, final JanitorScriptProcess janitorScriptProcess, final JCallArgs jCallArgs) throws JanitorRuntimeException {
         jCallArgs.require(0);
-        return Janitor.integer(csDateTime.janitorGetHostValue().toEpochSecond(DateTimeUtils.getZoneId().getRules().getOffset(csDateTime.janitorGetHostValue())));
+        return Janitor.integer(csDateTime.toEpochSecond(janitorScriptProcess.getZoneId()));
     }
 
     /**
-     * Script property {@code datetime.epoch}: the number of seconds since the epoch, in the environment's time zone.
+     * Script property {@code datetime.epoch}: the number of seconds since the epoch, in the time zone of the script.
      * @param csDateTime the datetime
      * @return the epoch seconds
      */
     public static long __epochAsAttribute(final JDateTime csDateTime) {
-        return csDateTime.janitorGetHostValue().toEpochSecond(DateTimeUtils.getZoneId().getRules().getOffset(csDateTime.janitorGetHostValue()));
+        return csDateTime.toEpochSecond(DateTimeUtils.getZoneId());
     }
 
     /**
@@ -95,7 +95,7 @@ public class JDateTimeClass {
     }
 
     /**
-     * Script method {@code datetime.formatAtTimezone(zone, pattern)}: converts the datetime from the host's time zone to the given one, and formats it.
+     * Script method {@code datetime.formatAtTimezone(zone, pattern)}: converts the datetime from the time zone of the script to the given one, and formats it.
      * @param csDateTime the object that the method is called on
      * @param janitorScriptProcess the running script process
      * @param jCallArgs the call arguments
@@ -107,7 +107,7 @@ public class JDateTimeClass {
         final String tz = jCallArgs.getString(0).janitorGetHostValue();
         final String fmt = jCallArgs.getOptionalStringValue(1, null);
 
-        final ZonedDateTime zoned = csDateTime.janitorGetHostValue().atZone(DateTimeUtils.getZoneId()).withZoneSameInstant(ZoneId.of(tz));
+        final ZonedDateTime zoned = csDateTime.janitorGetHostValue().atZone(janitorScriptProcess.getZoneId()).withZoneSameInstant(ZoneId.of(tz));
 
         if (fmt == null) {
             return Janitor.string(janitorScriptProcess.getFormatting().formatDateTime(zoned));
@@ -151,7 +151,7 @@ public class JDateTimeClass {
     public static void applyDefaults(DispatchTable<JDateTime> dateTimeDispatch) {
         // Every HELP text starts with the call form, "name(arguments): " or "name: " for properties, which the language reference relies on.
         dateTimeDispatch.addLongProperty("epoch", JDateTimeClass::__epochAsAttribute)
-                .setMetaData(Janitor.MetaData.HELP, "epoch: The number of seconds since 1970-01-01 00:00 UTC, reading the datetime in the host's time zone.");
+                .setMetaData(Janitor.MetaData.HELP, "epoch: The number of seconds since 1970-01-01 00:00 UTC, reading the datetime in the time zone of the script.");
         dateTimeDispatch.addMethod("toEpoch", JDateTimeClass::__epoch)
                 .setMetaData(Janitor.MetaData.HELP, "toEpoch(): Same as the property epoch.");
         dateTimeDispatch.addMethod("date", JDateTimeClass::__date)
@@ -163,7 +163,7 @@ public class JDateTimeClass {
         dateTimeDispatch.addMethod("format", JDateTimeClass::__string)
                 .setMetaData(Janitor.MetaData.HELP, "format(pattern): Same as string(pattern).");
         dateTimeDispatch.addMethod("formatAtTimezone", JDateTimeClass::__formatAtTimezone)
-                .setMetaData(Janitor.MetaData.HELP, "formatAtTimezone(zone, pattern): Converts the datetime from the host's time zone to one like \"Europe/Berlin\" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format.");
+                .setMetaData(Janitor.MetaData.HELP, "formatAtTimezone(zone, pattern): Converts the datetime from the time zone of the script to one like \"Europe/Berlin\" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format.");
         dateTimeDispatch.addMethod("kw", JDateTimeClass::__kw)
                 .setMetaData(Janitor.MetaData.HELP, "kw(): Returns the calendar week (German: Kalenderwoche) as a two-digit string, using German week rules.");
         dateTimeDispatch.addMethod("year", JDateTimeClass::__year)

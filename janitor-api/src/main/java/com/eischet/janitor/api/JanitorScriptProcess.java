@@ -26,6 +26,7 @@ import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.ZoneId;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -362,6 +363,24 @@ public interface JanitorScriptProcess {
      * @param token the cancellation token
      */
     void setCancellation(final @NotNull AtomicBoolean token);
+
+    /**
+     * The time zone of this run: what {@code @now} and {@code @today} are, and how datetimes are converted to and from points in
+     * time ({@code epoch}, {@code formatAtTimezone}).
+     * @return the time zone; that of the {@link JanitorEnvironment#getZoneId() environment} unless the host set another one
+     */
+    default @NotNull ZoneId getZoneId() {
+        return getEnvironment().getZoneId();
+    }
+
+    /**
+     * Sets the time zone of this run, e.g. that of the user it runs for. Call it in the setup callback, before the script runs.
+     * Scripts cannot change it. Datetimes that exist already keep their values.
+     * @param zoneId the time zone, or null for that of the environment
+     */
+    default void setZoneId(final @Nullable ZoneId zoneId) {
+        throw new UnsupportedOperationException("this process has no time zone of its own");
+    }
 
     /**
      * Makes this process part of another one's run: its instructions, its run time and a cancellation count for the parent, too, and

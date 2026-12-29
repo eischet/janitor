@@ -293,7 +293,7 @@ ffffffff
 | `bitNot()` | method | Returns the number with all 64 bits inverted, like ~a in Java. |
 | `bitOr(other)` | method | Returns the bits that are set in at least one of the numbers, like a \| b in Java. |
 | `bitXor(other)` | method | Returns the bits that are set in exactly one of the numbers, like a ^ b in Java. |
-| `epoch` | property, read-only | Reads the number as seconds since 1970-01-01 00:00 UTC and returns that point in time as a datetime, in the host's time zone. |
+| `epoch` | property, read-only | Reads the number as seconds since 1970-01-01 00:00 UTC and returns that point in time as a datetime, in the time zone of the script. |
 | `int` | property, int, read-only | The number itself. |
 | `shiftLeft(positions)` | method | Moves the bits to the left by 0 to 63 positions and fills up with zeros, like a << n in Java. |
 | `shiftRight(positions)` | method | Moves the bits to the right by 0 to 63 positions and keeps the sign, like a >> n in Java. |
@@ -644,7 +644,8 @@ Patterns with names of months or weekdays (`MMMM`, `EEEE`) use the locale of the
 
 ## datetime
 
-A date with a time of day, without a time zone; the host's time zone is used where one is needed (`epoch`, `formatAtTimezone`).
+A date with a time of day, without a time zone. Where one is needed (`@now`, `epoch`, `formatAtTimezone`), it is the time zone
+that the host has set for the script; scripts cannot change it.
 
 ```janitor
 t = @2024-03-05-14:30;
@@ -665,9 +666,9 @@ print((t + @45mi).format("HH:mm"));
 | Member | Kind | Description |
 | --- | --- | --- |
 | `date()` | method | Returns the date part as a date. |
-| `epoch` | property, int, read-only | The number of seconds since 1970-01-01 00:00 UTC, reading the datetime in the host's time zone. |
+| `epoch` | property, int, read-only | The number of seconds since 1970-01-01 00:00 UTC, reading the datetime in the time zone of the script. |
 | `format(pattern)` | method | Same as string(pattern). |
-| `formatAtTimezone(zone, pattern)` | method | Converts the datetime from the host's time zone to one like "Europe/Berlin" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format. |
+| `formatAtTimezone(zone, pattern)` | method | Converts the datetime from the time zone of the script to one like "Europe/Berlin" and formats it with a DateTimeFormatter pattern; without a pattern, in the host's default format. |
 | `kw()` | method | Returns the calendar week (German: Kalenderwoche) as a two-digit string, using German week rules. |
 | `string(pattern)` | method | Formats the datetime with a Java DateTimeFormatter pattern; without a pattern, in the host's default format. |
 | `time()` | method | Returns the time part as a string, formatted by the host, e.g. "14:30". |
