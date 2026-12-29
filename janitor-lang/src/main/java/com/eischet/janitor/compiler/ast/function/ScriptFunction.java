@@ -172,7 +172,7 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
                 throw new IllegalArgumentException("the node uses the parameters of " + janitorToString() + ": " + node);
             }
             if (node instanceof ConstantNode constant) {
-                return constant.value();
+                return constant.getValue();
             }
             // Same scopes as in call(), but without binding any parameters, which the node does not use anyway.
             if (moduleScope != null) {

@@ -49,23 +49,23 @@ public class LambdaExpressionTreeTestCase extends JanitorTest {
             return into;
         }
         switch (node) {
-            case MemberNode member -> parameterFreeParts(member.target(), into);
+            case MemberNode member -> parameterFreeParts(member.getTarget(), into);
             case MethodCallNode call -> {
-                parameterFreeParts(call.target(), into);
-                call.arguments().forEach(a -> parameterFreeParts(a.value(), into));
+                parameterFreeParts(call.getTarget(), into);
+                call.getArguments().forEach(a -> parameterFreeParts(a.getValue(), into));
             }
             case ComparisonNode c -> {
-                parameterFreeParts(c.left(), into);
-                parameterFreeParts(c.right(), into);
+                parameterFreeParts(c.getLeft(), into);
+                parameterFreeParts(c.getRight(), into);
             }
             case LogicNode l -> {
-                parameterFreeParts(l.left(), into);
-                parameterFreeParts(l.right(), into);
+                parameterFreeParts(l.getLeft(), into);
+                parameterFreeParts(l.getRight(), into);
             }
-            case NotNode not -> parameterFreeParts(not.operand(), into);
+            case NotNode not -> parameterFreeParts(not.getOperand(), into);
             case ArithmeticNode a -> {
-                parameterFreeParts(a.left(), into);
-                parameterFreeParts(a.right(), into);
+                parameterFreeParts(a.getLeft(), into);
+                parameterFreeParts(a.getRight(), into);
             }
             default -> {
             }
@@ -75,19 +75,19 @@ public class LambdaExpressionTreeTestCase extends JanitorTest {
 
     private static String render(final ExpressionNode node) {
         return switch (node) {
-            case ParameterNode p -> "$" + p.name() + "#" + p.index();
-            case NameNode n -> n.name();
-            case ConstantNode c -> c.value().janitorClassName() + ":" + c.value().janitorToString();
-            case ListNode l -> l.elements().stream().map(LambdaExpressionTreeTestCase::render).collect(Collectors.joining(", ", "[", "]"));
-            case MemberNode m -> render(m.target()) + (m.guarded() ? "?." : ".") + m.name();
-            case MethodCallNode m -> render(m.target()) + "." + m.name() + m.arguments().stream()
-                    .map(a -> (a.name() == null ? "" : a.name() + "=") + render(a.value())).collect(Collectors.joining(", ", "(", ")"));
-            case FunctionCallNode f -> f.name() + f.arguments().stream().map(a -> render(a.value())).collect(Collectors.joining(", ", "(", ")"));
-            case ComparisonNode c -> "(" + render(c.left()) + " " + c.operator() + " " + render(c.right()) + ")";
-            case LogicNode l -> "(" + render(l.left()) + " " + l.operator() + " " + render(l.right()) + ")";
-            case NotNode n -> "NOT " + render(n.operand());
-            case ArithmeticNode a -> "(" + render(a.left()) + " " + a.operator() + " " + render(a.right()) + ")";
-            case OpaqueNode o -> "?" + o.kind();
+            case ParameterNode p -> "$" + p.getName() + "#" + p.getIndex();
+            case NameNode n -> n.getName();
+            case ConstantNode c -> c.getValue().janitorClassName() + ":" + c.getValue().janitorToString();
+            case ListNode l -> l.getElements().stream().map(LambdaExpressionTreeTestCase::render).collect(Collectors.joining(", ", "[", "]"));
+            case MemberNode m -> render(m.getTarget()) + (m.isGuarded() ? "?." : ".") + m.getName();
+            case MethodCallNode m -> render(m.getTarget()) + "." + m.getName() + m.getArguments().stream()
+                    .map(a -> (a.getName() == null ? "" : a.getName() + "=") + render(a.getValue())).collect(Collectors.joining(", ", "(", ")"));
+            case FunctionCallNode f -> f.getName() + f.getArguments().stream().map(a -> render(a.getValue())).collect(Collectors.joining(", ", "(", ")"));
+            case ComparisonNode c -> "(" + render(c.getLeft()) + " " + c.getOperator() + " " + render(c.getRight()) + ")";
+            case LogicNode l -> "(" + render(l.getLeft()) + " " + l.getOperator() + " " + render(l.getRight()) + ")";
+            case NotNode n -> "NOT " + render(n.getOperand());
+            case ArithmeticNode a -> "(" + render(a.getLeft()) + " " + a.getOperator() + " " + render(a.getRight()) + ")";
+            case OpaqueNode o -> "?" + o.getKind();
         };
     }
 

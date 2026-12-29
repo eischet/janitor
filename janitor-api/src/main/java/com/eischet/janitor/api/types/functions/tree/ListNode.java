@@ -11,11 +11,32 @@ import java.util.List;
 
 /**
  * A list literal, e.g. {@code ["A", "B"]}.
- * @param location where
- * @param elements the elements
  */
-public record ListNode(@Nullable Location location, @NotNull List<ExpressionNode> elements) implements ExpressionNode {
-    public ListNode {
-        elements = List.copyOf(elements);
+public non-sealed class ListNode implements ExpressionNode {
+    private final @Nullable Location location;
+    private final @NotNull List<ExpressionNode> elements;
+
+    /**
+     * @param location where
+     * @param elements the elements
+     */
+    public ListNode(final @Nullable Location location, final @NotNull List<ExpressionNode> elements) {
+        this.location = location;
+        this.elements = List.copyOf(elements);
+    }
+
+    /**
+     * @return where
+     */
+    @Override
+    public @Nullable Location getLocation() {
+        return location;
+    }
+
+    /**
+     * @return the elements
+     */
+    public @NotNull List<ExpressionNode> getElements() {
+        return elements;
     }
 }

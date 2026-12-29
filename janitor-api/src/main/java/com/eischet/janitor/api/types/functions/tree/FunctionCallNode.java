@@ -11,12 +11,42 @@ import java.util.List;
 
 /**
  * A call of a function by name, e.g. {@code max(a, b)}.
- * @param location where
- * @param name the function's name
- * @param arguments the arguments
  */
-public record FunctionCallNode(@Nullable Location location, @NotNull String name, @NotNull List<CallArgument> arguments) implements ExpressionNode {
-    public FunctionCallNode {
-        arguments = List.copyOf(arguments);
+public non-sealed class FunctionCallNode implements ExpressionNode {
+    private final @Nullable Location location;
+    private final @NotNull String name;
+    private final @NotNull List<CallArgument> arguments;
+
+    /**
+     * @param location where
+     * @param name the function's name
+     * @param arguments the arguments
+     */
+    public FunctionCallNode(final @Nullable Location location, final @NotNull String name, final @NotNull List<CallArgument> arguments) {
+        this.location = location;
+        this.name = name;
+        this.arguments = List.copyOf(arguments);
+    }
+
+    /**
+     * @return where
+     */
+    @Override
+    public @Nullable Location getLocation() {
+        return location;
+    }
+
+    /**
+     * @return the function's name
+     */
+    public @NotNull String getName() {
+        return name;
+    }
+
+    /**
+     * @return the arguments
+     */
+    public @NotNull List<CallArgument> getArguments() {
+        return arguments;
     }
 }

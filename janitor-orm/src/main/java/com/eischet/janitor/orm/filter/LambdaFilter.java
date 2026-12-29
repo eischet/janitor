@@ -91,13 +91,13 @@ public class LambdaFilter {
 
     private @NotNull FilterExpression convert(final @NotNull ExpressionNode node, final boolean negated) throws JanitorRuntimeException {
         return switch (node) {
-            case NotNode not -> convert(not.operand(), !negated);
+            case NotNode not -> convert(not.getOperand(), !negated);
             case LogicNode logic -> {
                 // De Morgan: not (a and b) == (not a) or (not b)
-                final boolean and = (logic.operator() == LogicOperator.AND) != negated;
+                final boolean and = (logic.getOperator() == LogicOperator.AND) != negated;
                 final List<FilterExpression> parts = new ArrayList<>();
-                addFlattened(parts, convert(logic.left(), negated), and);
-                addFlattened(parts, convert(logic.right(), negated), and);
+                addFlattened(parts, convert(logic.getLeft(), negated), and);
+                addFlattened(parts, convert(logic.getRight(), negated), and);
                 final @Nullable FilterExpression emptiness = emptiness(parts, and);
                 if (emptiness != null) {
                     yield emptiness;
@@ -124,17 +124,17 @@ public class LambdaFilter {
     }
 
     private @NotNull FilterExpression comparison(final @NotNull ComparisonNode comparison, final boolean negated) throws JanitorRuntimeException {
-        ComparisonOperator operator = comparison.operator();
-        ExpressionNode fieldSide = comparison.left();
-        ExpressionNode valueSide = comparison.right();
+        ComparisonOperator operator = comparison.getOperator();
+        ExpressionNode fieldSide = comparison.getLeft();
+        ExpressionNode valueSide = comparison.getRight();
         if (!fieldSide.usesParameters() && valueSide.usesParameters() && (operator == ComparisonOperator.IN || operator == ComparisonOperator.NOT_IN)) {
             // "FOO" in item.name is a substring test, like item.name.contains("FOO")
             return textIn(comparison, operator == ComparisonOperator.NOT_IN != negated);
         }
         if (!fieldSide.usesParameters() && valueSide.usesParameters()) {
             // "FOO" == item.code, or 0 < item.stock
-            fieldSide = comparison.right();
-            valueSide = comparison.left();
+            fieldSide = comparison.getRight();
+            valueSide = comparison.getLeft();
             operator = switch (operator) {
                 case LESS_THAN -> ComparisonOperator.GREATER_THAN;
                 case LESS_THAN_OR_EQUALS -> ComparisonOperator.GREATER_THAN_OR_EQUALS;
@@ -166,26 +166,26 @@ public class LambdaFilter {
     }
 
     private static boolean isDateCall(final @NotNull MethodCallNode call) {
-        return call.name().equals("date") && call.arguments().isEmpty() && call.target() instanceof MemberNode;
+        return call.getName().equals("date") && call.getArguments().isEmpty() && call.getTarget() instanceof MemberNode;
     }
 
     /**
      * Returns the pseudo field for the date of a date-time field, e.g. "createdDate@date" for {@code item.createdDate.date()}.
      */
     private @NotNull String dateField(final @NotNull MethodCallNode call) {
-        final String path = path((MemberNode) call.target()) + "@date";
+        final String path = path((MemberNode) call.getTarget()) + "@date";
         if (!isField.test(path)) {
-            throw unsupported(call, "the date of '" + path((MemberNode) call.target()) + "' cannot be used in a filter, there is no field '" + path + "'");
+            throw unsupported(call, "the date of '" + path((MemberNode) call.getTarget()) + "' cannot be used in a filter, there is no field '" + path + "'");
         }
         return path;
     }
 
     private @NotNull FilterExpression textIn(final @NotNull ComparisonNode comparison, final boolean negated) throws JanitorRuntimeException {
-        if (!(comparison.right() instanceof MemberNode member)) {
-            throw unsupported(comparison.right(), "expected a property of the parameter, like 'item.name'");
+        if (!(comparison.getRight() instanceof MemberNode member)) {
+            throw unsupported(comparison.getRight(), "expected a property of the parameter, like 'item.name'");
         }
         final String field = field(member);
-        final JanitorObject value = value(comparison.left());
+        final JanitorObject value = value(comparison.getLeft());
         if (!(value instanceof JString string)) {
             throw unsupported(comparison, "'in' with the property on the right side tests for a part of a text and needs a text on the left side, but got " + scriptClassNameOf(value));
         }
@@ -236,34 +236,34 @@ public class LambdaFilter {
     }
 
     private @NotNull FilterExpression methodCall(final @NotNull MethodCallNode call, final boolean negated) throws JanitorRuntimeException {
-        if (call.name().equals("contains") && !call.target().usesParameters() && call.arguments().size() == 1
-            && call.arguments().getFirst().name() == null && call.arguments().getFirst().value() instanceof MemberNode member) {
+        if (call.getName().equals("contains") && !call.getTarget().usesParameters() && call.getArguments().size() == 1
+            && call.getArguments().getFirst().getName() == null && call.getArguments().getFirst().getValue() instanceof MemberNode member) {
             // ["A", "B"].contains(item.code) is the method form of item.code in ["A", "B"]
-            return in(field(member), value(call.target()), negated, call);
+            return in(field(member), value(call.getTarget()), negated, call);
         }
-        if (!(call.target() instanceof MemberNode member)) {
+        if (!(call.getTarget() instanceof MemberNode member)) {
             throw unsupported(call, "expected a method call on a property of the parameter, like 'item.name.startsWith(\"A\")'");
         }
-        if (call.arguments().size() != 1 || call.arguments().getFirst().name() != null) {
-            throw unsupported(call, "'" + call.name() + "' needs exactly one argument in a filter");
+        if (call.getArguments().size() != 1 || call.getArguments().getFirst().getName() != null) {
+            throw unsupported(call, "'" + call.getName() + "' needs exactly one argument in a filter");
         }
         final String field = field(member);
-        final JanitorObject value = value(call.arguments().getFirst().value());
+        final JanitorObject value = value(call.getArguments().getFirst().getValue());
         if (!(value instanceof JString string)) {
-            throw unsupported(call, "'" + call.name() + "' needs a text argument in a filter, but got " + scriptClassNameOf(value));
+            throw unsupported(call, "'" + call.getName() + "' needs a text argument in a filter, but got " + scriptClassNameOf(value));
         }
         final String text = string.janitorGetHostValue();
-        return switch (call.name()) {
+        return switch (call.getName()) {
             case "contains" -> text(field, negated ? FilterOperator.DOESNOTCONTAIN : FilterOperator.CONTAINS, text, false);
             case "containsIgnoreCase" -> text(field, negated ? FilterOperator.DOESNOTCONTAIN : FilterOperator.CONTAINS, text, true);
             case "startsWith", "startsWithIgnoreCase", "endsWith", "endsWithIgnoreCase" -> {
                 if (negated) {
-                    throw unsupported(call, "there is no negated form of '" + call.name() + "' in a filter");
+                    throw unsupported(call, "there is no negated form of '" + call.getName() + "' in a filter");
                 }
-                final FilterOperator operator = call.name().startsWith("startsWith") ? FilterOperator.STARTSWITH : FilterOperator.ENDSWITH;
-                yield text(field, operator, text, call.name().endsWith("IgnoreCase"));
+                final FilterOperator operator = call.getName().startsWith("startsWith") ? FilterOperator.STARTSWITH : FilterOperator.ENDSWITH;
+                yield text(field, operator, text, call.getName().endsWith("IgnoreCase"));
             }
-            default -> throw unsupported(call, "the method '" + call.name() + "' cannot be used in a filter");
+            default -> throw unsupported(call, "the method '" + call.getName() + "' cannot be used in a filter");
         };
     }
 
@@ -337,9 +337,9 @@ public class LambdaFilter {
     }
 
     private @NotNull String path(final @NotNull MemberNode member) {
-        return switch (member.target()) {
-            case ParameterNode ignored -> member.name();
-            case MemberNode parent -> path(parent) + "." + member.name();
+        return switch (member.getTarget()) {
+            case ParameterNode ignored -> member.getName();
+            case MemberNode parent -> path(parent) + "." + member.getName();
             default -> throw unsupported(member, "expected a property of the parameter, like 'item.code' or 'item.product.code'");
         };
     }
@@ -356,7 +356,7 @@ public class LambdaFilter {
     }
 
     private static String where(final @NotNull ExpressionNode node) {
-        return node.location() == null ? "" : " (line " + node.location().getLine() + ")";
+        return node.getLocation() == null ? "" : " (line " + node.getLocation().getLine() + ")";
     }
 
 }
