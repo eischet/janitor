@@ -124,6 +124,9 @@
 - Changed: `@now` and `@today` are the time and date of the script's time zone. Before, they were those of the Java VM's
   default zone, even if the host had set another one with `DateTimeUtils.setTimeZoneSource`, so `@now.epoch` was off by the
   difference.
+- Changed: filters that become SQL (`dao.select(lambda)`, filter expressions, REST filters) find rows without a value with
+  "not equal" (`!=`, `not in`, `neq`) and "does not contain" (`!~ "*x*"`, `doesnotcontain`), like the same filter over a list
+  in a script. Before, they followed the rules of SQL and skipped these rows. This includes negations like `not (x == 1)`.
 
 # 0.9.82, 2026-12-02 (internal release only)
 

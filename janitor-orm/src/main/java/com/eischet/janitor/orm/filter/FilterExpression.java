@@ -796,8 +796,8 @@ public class FilterExpression extends JanitorComposed<FilterExpression> {
 
     /**
      * Returns the opposite of this expression: groups are negated by De Morgan's laws, and each comparison by its opposite
-     * operator, e.g. "eq" by "neq" and "contains" by "doesnotcontain". Like the expression, its negation follows the rules
-     * of SQL for null: the negation of {@code status eq "o"} does not find rows without a status.
+     * operator, e.g. "eq" by "neq" and "contains" by "doesnotcontain". As in a script, a row without a value is not equal to
+     * a value and does not contain a text: the negation of {@code status eq "o"} finds rows without a status.
      * @return a new expression
      * @throws MalformedExpression if the expression is incomplete or has no negated form, like "startswith" and "endswith"
      */

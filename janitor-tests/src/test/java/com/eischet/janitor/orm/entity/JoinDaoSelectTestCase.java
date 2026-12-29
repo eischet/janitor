@@ -317,8 +317,8 @@ class JoinDaoSelectTestCase extends JanitorTest {
     @Test
     void usesPropertiesThatStandForAFilter() throws Exception {
         assertEquals(List.of("RED/ALICE", "BLUE/BOB"), pairs(run("return memberships.select(m -> m.lead);")));
-        assertEquals(List.of("RED/BOB"), pairs(run("return memberships.select(m -> not m.lead);"))); // SQL: no role is not "not lead"
-        assertEquals(List.of("RED/BOB"), pairs(run("return memberships.select(m -> m.lead == false);")));
+        assertEquals(List.of("RED/BOB", "BLUE/CAROL"), pairs(run("return memberships.select(m -> not m.lead);"))); // as in a script: without a role, not a lead
+        assertEquals(List.of("RED/BOB", "BLUE/CAROL"), pairs(run("return memberships.select(m -> m.lead == false);")));
         assertEquals(List.of("RED/ALICE", "BLUE/BOB"), pairs(run("return memberships.select(m -> m.lead != false);")));
         assertEquals(List.of("RED/BOB"), pairs(run("return memberships.select(m -> m.member.bob and not m.lead);")));
         assertEquals(List.of("RED/ALICE", "BLUE/BOB", "BLUE/CAROL"), pairs(run("return memberships.select(m -> m.leadOrBlue);")));
@@ -347,7 +347,7 @@ class JoinDaoSelectTestCase extends JanitorTest {
 
     @Test
     void usesPropertiesThatStandForAFilterInMaps() throws Exception {
-        assertEquals(List.of("RED/BOB"), pairs(run("return memberships.select({field: \"lead\", operator: \"eq\", valueBoolean: false});")));
+        assertEquals(List.of("RED/BOB", "BLUE/CAROL"), pairs(run("return memberships.select({field: \"lead\", operator: \"eq\", valueBoolean: false});")));
         assertEquals(List.of("RED/BOB", "BLUE/BOB"), pairs(run("return memberships.select({field: \"member.bob\", operator: \"neq\", valueBoolean: false});")));
     }
 

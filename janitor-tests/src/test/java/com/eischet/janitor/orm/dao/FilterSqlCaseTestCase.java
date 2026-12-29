@@ -34,7 +34,7 @@ public class FilterSqlCaseTestCase {
         assertEquals(CASE_SENSITIVE + " like ? escape '\\'", sql(mssql, FilterOperator.CONTAINS, false));
         assertEquals(CASE_SENSITIVE + " like ? escape '\\'", sql(mssql, FilterOperator.STARTSWITH, false));
         assertEquals(CASE_SENSITIVE + " like ? escape '\\'", sql(mssql, FilterOperator.ENDSWITH, false));
-        assertEquals(CASE_SENSITIVE + " not like ? escape '\\'", sql(mssql, FilterOperator.DOESNOTCONTAIN, false));
+        assertEquals("(name is null or " + CASE_SENSITIVE + " not like ? escape '\\')", sql(mssql, FilterOperator.DOESNOTCONTAIN, false));
         assertEquals(CASE_SENSITIVE + " = ?", sql(mssql, FilterOperator.EQ, false));
     }
 

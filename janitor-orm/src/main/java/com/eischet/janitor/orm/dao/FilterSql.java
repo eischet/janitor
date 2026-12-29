@@ -122,7 +122,8 @@ class FilterSql {
             }
             case NEQ -> {
                 prepperConsumer.accept(simpleEquality);
-                yield left + " != " + right;
+                // like a filter over a list in memory: a row without a value is not equal to the value
+                yield "(" + quotedColumn + " is null or " + left + " != " + right + ")";
             }
             case LT -> {
                 prepperConsumer.accept(simpleEquality);
@@ -154,7 +155,8 @@ class FilterSql {
             }
             case DOESNOTCONTAIN -> {
                 prepperConsumer.accept(GenericDao.PREP_CONTAINS_STRING.getPrepper(filterExpression));
-                yield dialect.likeCondition(column, true, foldColumn);
+                // like a filter over a list in memory: a row without a value does not contain the text
+                yield "(" + quotedColumn + " is null or " + dialect.likeCondition(column, true, foldColumn) + ")";
             }
             case ISNULL -> quotedColumn + " is null";
             case ISNOTNULL -> quotedColumn + " is not null";

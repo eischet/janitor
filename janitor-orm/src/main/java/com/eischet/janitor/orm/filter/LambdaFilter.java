@@ -53,7 +53,8 @@ import static com.eischet.janitor.api.util.ObjectUtilities.scriptClassNameOf;
  * rewrites them when it builds the query.
  * Anything else is rejected with a {@link MalformedExpression}, instead of being evaluated in memory.
  * {@link FilterExpressionCode} turns a filter expression back into such a lambda.
- * Note that the query follows the rules of SQL for null: e.g. {@code item.code != "FOO"} does not find items without a code.
+ * The query finds what the lambda finds as a filter over a list: {@code item.code != "FOO"} and {@code item.code !~ "*FOO*"}
+ * also find items without a code. Comparisons with {@code <} and {@code >} skip items without a value, where a script fails.
  * </p>
  */
 public class LambdaFilter {
