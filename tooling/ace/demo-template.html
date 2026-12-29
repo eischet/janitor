@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Janitor template ACE modes</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; }
+        header { padding: 8px 12px; }
+        #editor { position: absolute; top: 40px; bottom: 0; left: 0; right: 0; }
+    </style>
+</head>
+<body>
+<header>
+    Janitor template ACE mode, host <span id="host"></span>, ACE <span id="version"></span>.
+    Other hosts: <code>demo-template.html?host=text</code>, versions: <code>&amp;ace=1.4.7</code>, theme: <code>&amp;theme=monokai</code>
+</header>
+<div id="editor">&lt;%-- A template comment
+     spanning lines; it leaves no trace in the output. --%&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="${language}"&gt;
+&lt;body class="mail &lt;%= if urgent then 'urgent' else "normal" %&gt;"&gt;
+&lt;p&gt;Hello ${ person.name },&lt;/p&gt;
+&lt;% if (tickets.isEmpty()) { %&gt;
+    &lt;p&gt;Nothing to do. Costs: 5 $ {not code}, ${} is text.&lt;/p&gt;
+&lt;% } else { %&gt;
+    &lt;ul&gt;
+    &lt;% for (ticket in tickets) {
+           // a comment of the code
+           due = ticket.logged + @3d;
+    %&gt;
+        &lt;li title='${ticket.title}'&gt;&lt;%= ticket.ref %&gt;: ${ticket.title.toUpperCase()} (&lt;%= due.format("dd.MM.yyyy") %&gt;)&lt;/li&gt;
+    &lt;% } %&gt;
+    &lt;/ul&gt;
+&lt;% } %&gt;
+&lt;!-- an HTML comment stays in the output: ${count} --&gt;
+&lt;style&gt;p { color: ${color}; }&lt;/style&gt;
+&lt;script&gt;var count = ${count}; // code of the host&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</div>
+
+<script>
+    (function () {
+        var params = new URLSearchParams(location.search);
+        var version = params.get("ace") || "1.45.2";
+        var theme = params.get("theme") || "eclipse";
+        var host = params.get("host") === "text" ? "text" : "html";
+        var base = "https://cdn.jsdelivr.net/npm/ace-builds@" + version + "/src-min-noconflict/";
+        document.getElementById("version").textContent = version;
+        document.getElementById("host").textContent = host;
+
+        function load(src, then) {
+            var script = document.createElement("script");
+            script.src = src;
+            script.onload = then;
+            document.head.appendChild(script);
+        }
+
+        // ACE does not load the files a mode depends on, so they come first
+        var files = ["mode-janitor.js"];
+        if (host === "html") {
+            files.push(base + "mode-html.js");
+        }
+        files.push("mode-janitor_template.js");
+
+        function loadAll(index, then) {
+            if (index === files.length) {
+                then();
+            } else {
+                load(files[index], function () {
+                    loadAll(index + 1, then);
+                });
+            }
+        }
+
+        load(base + "ace.js", function () {
+            ace.config.set("basePath", base);
+            loadAll(0, function () {
+                var editor = ace.edit("editor");
+                editor.setTheme("ace/theme/" + theme);
+                editor.session.setMode(host === "html" ? "ace/mode/janitor_template_html" : "ace/mode/janitor_template");
+                window.editor = editor;
+            });
+        });
+    })();
+</script>
+</body>
+</html>

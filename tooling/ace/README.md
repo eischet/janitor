@@ -17,6 +17,22 @@ Tested with ACE 1.4.7 and 1.45.2. demo.html shows the mode with all kinds of tok
 
 When the grammar changes, update the highlighting rules and the sample code in demo.html.
 
+## Templates
+
+The file mode-janitor_template.js implements modes for Janitor templates (`com.eischet.janitor.template.TemplateParser`): text of
+a host language with Janitor code in `<% statements %>`, `<%= expressions %>` and `${expressions}`, and comments in `<%-- --%>`.
+
+* `ace/mode/janitor_template`: plain text as the host
+* `ace/mode/janitor_template_html`: HTML as the host; the code is found anywhere, e.g. in attribute values, styles and scripts
+
+Inside the code, highlighting, comment toggling and indentation are those of the Janitor mode. The embedding is a function
+(`embedJanitor` in `ace/mode/janitor_template_embedding`) that works on the highlighting rules of any host language, so a mode for
+another host takes a few lines.
+
+Both modes need mode-janitor.js, the HTML mode needs ACE's mode-html.js as well. ACE does not load the files a mode depends on:
+load them, then mode-janitor_template.js, before selecting a mode; the head of the file shows how. demo-template.html shows both
+modes (demo-template.html?host=text for plain text).
+
 
 # Further Reading
 
