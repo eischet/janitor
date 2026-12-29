@@ -14,11 +14,11 @@ import com.eischet.janitor.api.types.functions.JCallArgs;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
 
-import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 /** Operations for binary objects. */
 public class JBinaryClass {
@@ -87,7 +87,7 @@ public class JBinaryClass {
         }
         try {
             final byte[] hash = MessageDigest.getInstance(type).digest(self.janitorGetHostValue());
-            return process.getBuiltins().string(new BigInteger(1, hash).toString(16));
+            return process.getBuiltins().string(HexFormat.of().formatHex(hash));
         } catch (RuntimeException | NoSuchAlgorithmException e) {
             throw new JanitorNativeException(process, "Error calculating '" + type + "' hash of JBinary with " + self.janitorGetHostValue().length + " bytes", e);
         }
@@ -128,7 +128,7 @@ public class JBinaryClass {
         binaryDispatcher.addIntegerProperty("length", wrapper -> wrapper.janitorGetHostValue().length)
                 .setMetaData(Janitor.MetaData.HELP, "length: The number of bytes, same as size().");
         binaryDispatcher.addMethod("sha256", JBinaryClass::__sha256)
-                .setMetaData(Janitor.MetaData.HELP, "sha256(): Returns the SHA-256 hash of the bytes as a lower case hex string, without leading zeros; an empty string for no bytes.");
+                .setMetaData(Janitor.MetaData.HELP, "sha256(): Returns the SHA-256 hash of the bytes as a lower case hex string of 64 digits; an empty string for no bytes.");
     }
 
 }

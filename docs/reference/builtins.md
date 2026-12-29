@@ -493,7 +493,7 @@ hello
 | `decode(charset)` | method | Decodes the bytes to a string with the named character set, UTF-8 if none is given. |
 | `encodeBase64()` | method | Returns the bytes as a Base64 string. |
 | `length` | property, int, read-only | The number of bytes, same as size(). |
-| `sha256()` | method | Returns the SHA-256 hash of the bytes as a lower case hex string, without leading zeros; an empty string for no bytes. |
+| `sha256()` | method | Returns the SHA-256 hash of the bytes as a lower case hex string of 64 digits; an empty string for no bytes. |
 | `size()` | method | Returns the number of bytes. |
 | `string` | property, string, read-only | The bytes decoded with the JVM's default character set; prefer decode(). |
 | `toString(charset)` | method | Same as decode(charset). |

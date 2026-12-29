@@ -117,6 +117,8 @@
   Shifting by less than 0 or more than 63 positions is an error.
 - `dir()` without a value lists the names of the variables in the current scope, like in Python. This was an error.
 - `help()` without a value returns the HELP texts of the built-in functions, including those of the host. This was an error.
+- Fixed: `sha256()` of binary values left out leading zeros, so about one in 16 checksums was shorter than 64 digits and
+  did not match the checksums of other programs. Checksums stored by scripts before may have to be padded with zeros.
 
 # 0.9.82, 2026-12-02 (internal release only)
 
