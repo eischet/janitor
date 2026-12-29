@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Objects;
 
 /**
  * Operations for string objects.
@@ -102,10 +103,36 @@ public class JStringClass {
     }
 
     /** Only %s asks for the text, which is an error if a container contains itself. */
-    private record ScriptText(JanitorObject object) {
+    private static class ScriptText {
+        private final JanitorObject object;
+
+        ScriptText(final JanitorObject object) {
+            this.object = object;
+        }
+
+        public JanitorObject getObject() {
+            return object;
+        }
+
         @Override
         public @NotNull String toString() {
             return object.janitorToString();
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ScriptText that)) {
+                return false;
+            }
+            return Objects.equals(object, that.object);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(object);
         }
     }
 

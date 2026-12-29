@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Objects;
 
 /**
  * Collects syntax errors from the ANTLR lexer and parser, and words them for people who do not know the grammar: "unexpected 'bar'
@@ -37,7 +38,55 @@ public class JanitorANTLRErrorListener extends BaseErrorListener implements ANTL
     private @Nullable List<Problem> problems;
 
     /** A problem at a position: lines start at 1, columns at 0, the end column is exclusive. */
-    private record Problem(int line, int column, int endColumn, String message) {
+    private static class Problem {
+        private final int line;
+        private final int column;
+        private final int endColumn;
+        private final String message;
+
+        Problem(final int line, final int column, final int endColumn, final String message) {
+            this.line = line;
+            this.column = column;
+            this.endColumn = endColumn;
+            this.message = message;
+        }
+
+        public int getLine() {
+            return line;
+        }
+
+        public int getColumn() {
+            return column;
+        }
+
+        public int getEndColumn() {
+            return endColumn;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Problem that)) {
+                return false;
+            }
+            return line == that.line && column == that.column && endColumn == that.endColumn && Objects.equals(message, that.message);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(line, column, endColumn, message);
+        }
+
+        @Override
+        public String toString() {
+            return "Problem[line=" + line + ", column=" + column + ", endColumn=" + endColumn + ", message=" + message + "]";
+        }
     }
 
     public JanitorANTLRErrorListener(final String source) {
@@ -201,18 +250,18 @@ public class JanitorANTLRErrorListener extends BaseErrorListener implements ANTL
             final List<Problem> all = new ArrayList<>();
             if (!reported.isEmpty()) {
                 for (final BracketCheck.Problem bracket : BracketCheck.check(source)) {
-                    all.add(new Problem(bracket.line(), bracket.column(), bracket.column() + 1, bracket.message()));
+                    all.add(new Problem(bracket.getLine(), bracket.getColumn(), bracket.getColumn() + 1, bracket.getMessage()));
                 }
             }
             all.addAll(reported);
             final Set<Integer> lines = new HashSet<>();
             final List<Problem> result = new ArrayList<>();
             for (final Problem problem : all) {
-                if (lines.add(problem.line())) {
+                if (lines.add(problem.getLine())) {
                     result.add(problem);
                 }
             }
-            result.sort(Comparator.comparingInt(Problem::line).thenComparingInt(Problem::column));
+            result.sort(Comparator.comparingInt(Problem::getLine).thenComparingInt(Problem::getColumn));
             problems = result;
         }
         return problems;
@@ -223,7 +272,7 @@ public class JanitorANTLRErrorListener extends BaseErrorListener implements ANTL
      */
     public List<ScriptDiagnostic> getDiagnostics() {
         return problems().stream()
-                .map(p -> ScriptDiagnostic.error(p.line(), p.column(), p.line(), p.endColumn(), p.message()))
+                .map(p -> ScriptDiagnostic.error(p.getLine(), p.getColumn(), p.getLine(), p.getEndColumn(), p.getMessage()))
                 .toList();
     }
 
@@ -234,11 +283,11 @@ public class JanitorANTLRErrorListener extends BaseErrorListener implements ANTL
         final @Unmodifiable List<String> lines = List.of(source.split("\r?\n\r?"));
         final List<String> issues = new ArrayList<>();
         for (final Problem problem : problems()) {
-            final String errorLine = ScriptSource.getLine(lines, problem.line());
+            final String errorLine = ScriptSource.getLine(lines, problem.getLine());
             if (errorLine != null && !errorLine.isBlank()) {
-                issues.add("line %s:%s --> %s \n    %s".formatted(problem.line(), problem.column(), problem.message(), errorLine));
+                issues.add("line %s:%s --> %s \n    %s".formatted(problem.getLine(), problem.getColumn(), problem.getMessage(), errorLine));
             } else {
-                issues.add("line %s:%s --> %s".formatted(problem.line(), problem.column(), problem.message()));
+                issues.add("line %s:%s --> %s".formatted(problem.getLine(), problem.getColumn(), problem.getMessage()));
             }
         }
         return issues;

@@ -39,11 +39,11 @@ public class EnetScene extends JanitorComposed<EnetScene> {
     }
 
     public @NotNull String getId() {
-        return scene.id();
+        return scene.getId();
     }
 
     public @NotNull String getName() {
-        return scene.name();
+        return scene.getName();
     }
 
     @Override

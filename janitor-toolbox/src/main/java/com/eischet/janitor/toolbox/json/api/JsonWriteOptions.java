@@ -10,13 +10,60 @@ import java.util.Objects;
 
 /**
  * Immutable options that control how a {@link JsonOutputStream} writes JSON.
- * @param indent one indentation step, e.g. two spaces; the empty string produces compact output
- * @param nonFinite how NaN and infinite numbers are written
- * @param empty which values the {@code pair(...)} and {@code optional(...)} helpers leave out
- * @param omitConfidential true to leave out fields marked as confidential, e.g. passwords, when writing objects; this is up to the
- *                         writers, the stream itself does not know which fields are confidential
  */
-public record JsonWriteOptions(@NotNull String indent, @NotNull NonFinitePolicy nonFinite, @NotNull EmptyPolicy empty, boolean omitConfidential) {
+public class JsonWriteOptions {
+    private final @NotNull String indent;
+    private final @NotNull NonFinitePolicy nonFinite;
+    private final @NotNull EmptyPolicy empty;
+    private final boolean omitConfidential;
+
+    /**
+     * @param indent one indentation step, e.g. two spaces; the empty string produces compact output
+     * @param nonFinite how NaN and infinite numbers are written
+     * @param empty which values the {@code pair(...)} and {@code optional(...)} helpers leave out
+     * @param omitConfidential true to leave out fields marked as confidential, e.g. passwords, when writing objects; this is up to the writers, the stream itself does not know which fields are confidential
+     */
+    public JsonWriteOptions(final @NotNull String indent,
+                            final @NotNull NonFinitePolicy nonFinite,
+                            final @NotNull EmptyPolicy empty,
+                            final boolean omitConfidential) {
+        Objects.requireNonNull(indent, "indent");
+        Objects.requireNonNull(nonFinite, "nonFinite");
+        Objects.requireNonNull(empty, "empty");
+    
+        this.indent = indent;
+        this.nonFinite = nonFinite;
+        this.empty = empty;
+        this.omitConfidential = omitConfidential;
+    }
+
+    /**
+     * @return one indentation step, e.g. two spaces; the empty string produces compact output
+     */
+    public @NotNull String getIndent() {
+        return indent;
+    }
+
+    /**
+     * @return how NaN and infinite numbers are written
+     */
+    public @NotNull NonFinitePolicy getNonFinite() {
+        return nonFinite;
+    }
+
+    /**
+     * @return which values the {@code pair(...)} and {@code optional(...)} helpers leave out
+     */
+    public @NotNull EmptyPolicy getEmpty() {
+        return empty;
+    }
+
+    /**
+     * @return true to leave out fields marked as confidential, e.g. passwords, when writing objects; this is up to the writers, the stream itself does not know which fields are confidential
+     */
+    public boolean isOmitConfidential() {
+        return omitConfidential;
+    }
 
     /** Compact output, failing on NaN and infinite numbers, writing all values, including confidential ones. */
     public static final JsonWriteOptions COMPACT = new JsonWriteOptions("", NonFinitePolicy.FAIL, EmptyPolicy.WRITE, false);
@@ -42,19 +89,6 @@ public record JsonWriteOptions(@NotNull String indent, @NotNull NonFinitePolicy 
         OMIT_NULL,
         /** Like OMIT_NULL, but empty strings are left out, too. */
         OMIT_EMPTY
-    }
-
-    /**
-     * Creates options.
-     * @param indent one indentation step; the empty string produces compact output
-     * @param nonFinite how NaN and infinite numbers are written
-     * @param empty which values the helpers leave out
-     * @param omitConfidential true to leave out confidential fields
-     */
-    public JsonWriteOptions {
-        Objects.requireNonNull(indent, "indent");
-        Objects.requireNonNull(nonFinite, "nonFinite");
-        Objects.requireNonNull(empty, "empty");
     }
 
     /**
@@ -119,4 +153,27 @@ public record JsonWriteOptions(@NotNull String indent, @NotNull NonFinitePolicy 
         };
     }
 
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof JsonWriteOptions that)) {
+            return false;
+        }
+        return Objects.equals(indent, that.indent)
+                && Objects.equals(nonFinite, that.nonFinite)
+                && Objects.equals(empty, that.empty)
+                && omitConfidential == that.omitConfidential;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(indent, nonFinite, empty, omitConfidential);
+    }
+
+    @Override
+    public String toString() {
+        return "JsonWriteOptions[indent=" + indent + ", nonFinite=" + nonFinite + ", empty=" + empty + ", omitConfidential=" + omitConfidential + "]";
+    }
 }

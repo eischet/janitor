@@ -150,10 +150,10 @@ public class OrmRestHandler<U> {
             if (isConstraintViolation(e)) {
                 return problem(409, "The request conflicts with existing data.", Map.of());
             }
-            log.warn("database error while handling {} {}: {}", request.method(), request.path(), e.getMessage());
+            log.warn("database error while handling {} {}: {}", request.getMethod(), request.getPath(), e.getMessage());
             return problem(500, "A database error occurred.", Map.of());
         } catch (RuntimeException e) {
-            log.warn("error while handling {} {}: {}", request.method(), request.path(), e);
+            log.warn("error while handling {} {}: {}", request.getMethod(), request.getPath(), e);
             return problem(500, "An internal error occurred.", Map.of());
         }
     }
@@ -162,7 +162,7 @@ public class OrmRestHandler<U> {
 
     private RestResponse route(final RestRequest<U> request) throws DatabaseError, JsonException {
         final List<String> segments = new ArrayList<>();
-        for (final String segment : request.path().split("/")) {
+        for (final String segment : request.getPath().split("/")) {
             if (!segment.isEmpty()) {
                 segments.add(segment);
             }
@@ -172,7 +172,7 @@ public class OrmRestHandler<U> {
         }
         if (segments.size() == 1 && segments.get(0).equals("openapi.json")) {
             requireMethod(request, List.of("GET"));
-            if (!policy.permitsApiDescription(request.user())) {
+            if (!policy.permitsApiDescription(request.getUser())) {
                 throw denial(request, null);
             }
             return new RestResponse(200, JSON, Map.of(), openApi());
@@ -180,7 +180,7 @@ public class OrmRestHandler<U> {
         final ApiJoin join = segments.size() == 1 ? model.findJoin(segments.get(0)) : null;
         if (join != null) {
             requireMethod(request, allowed(join::allows, RestOperation.LIST, "GET", RestOperation.CREATE, "POST", RestOperation.DELETE, "DELETE"));
-            return switch (request.method()) {
+            return switch (request.getMethod()) {
                 case "POST" -> mergeJoin(request, join);
                 case "DELETE" -> deleteJoin(request, join);
                 default -> listJoin(request, join);
@@ -192,7 +192,7 @@ public class OrmRestHandler<U> {
         }
         if (segments.size() == 1) {
             requireMethod(request, allowed(entity::allows, RestOperation.LIST, "GET", RestOperation.CREATE, "POST"));
-            return request.method().equals("POST") ? create(request, entity, null) : list(request, entity, RestOperation.LIST, listParametersFromQuery(request), null);
+            return request.getMethod().equals("POST") ? create(request, entity, null) : list(request, entity, RestOperation.LIST, listParametersFromQuery(request), null);
         }
         if (segments.size() == 2 && segments.get(1).equals("search")) {
             requireMethod(request, allowed(entity::allows, RestOperation.SEARCH, "POST"));
@@ -201,25 +201,25 @@ public class OrmRestHandler<U> {
         if (segments.size() == 2) {
             requireMethod(request, allowed(entity::allows, RestOperation.GET, "GET", RestOperation.UPDATE, "PUT", RestOperation.UPDATE, "PATCH", RestOperation.DELETE, "DELETE"));
             final long id = parseId(segments.get(1));
-            return switch (request.method()) {
+            return switch (request.getMethod()) {
                 case "PUT" -> update(request, entity, id, true);
                 case "PATCH" -> update(request, entity, id, false);
                 case "DELETE" -> delete(request, entity, id);
-                default -> get(request, entity, entity.idField(), id);
+                default -> get(request, entity, entity.getIdField(), id);
             };
         }
         if (segments.size() == 3 && segments.get(1).equals("by-key") && entity.hasKey()) {
             requireMethod(request, allowed(entity::allows, RestOperation.GET, "GET"));
-            return get(request, entity, entity.keyField(), segments.get(2));
+            return get(request, entity, entity.getKeyField(), segments.get(2));
         }
         if (segments.size() == 3 && !segments.get(1).equals("by-key")) {
             final ApiSubresource sub = model.findSubresource(entity, segments.get(2));
             if (sub != null) {
-                requireMethod(request, allowed(sub.child()::allows, RestOperation.LIST, "GET", RestOperation.CREATE, "POST"));
+                requireMethod(request, allowed(sub.getChild()::allows, RestOperation.LIST, "GET", RestOperation.CREATE, "POST"));
                 final long parentId = parseId(segments.get(1));
-                return request.method().equals("POST")
-                        ? create(request, sub.child(), new Scope(sub, parentId))
-                        : list(request, sub.child(), RestOperation.LIST, listParametersFromQuery(request), new Scope(sub, parentId));
+                return request.getMethod().equals("POST")
+                        ? create(request, sub.getChild(), new Scope(sub, parentId))
+                        : list(request, sub.getChild(), RestOperation.LIST, listParametersFromQuery(request), new Scope(sub, parentId));
             }
             final ApiLink link = model.findLink(entity, segments.get(2));
             if (link != null) {
@@ -233,7 +233,7 @@ public class OrmRestHandler<U> {
                 requireMethod(request, allowed(link::allows, RestOperation.GET, "GET", RestOperation.CREATE, "PUT", RestOperation.DELETE, "DELETE"));
                 final long parentId = parseId(segments.get(1));
                 final long otherId = parseId(segments.get(3));
-                return switch (request.method()) {
+                return switch (request.getMethod()) {
                     case "PUT" -> putLink(request, link, parentId, otherId);
                     case "DELETE" -> deleteLink(request, link, parentId, otherId);
                     default -> getLink(request, link, parentId, otherId);
@@ -244,7 +244,43 @@ public class OrmRestHandler<U> {
     }
 
     /** The parent that a request for the entities below it is about. */
-    private record Scope(ApiSubresource subresource, long parentId) {
+    private static class Scope {
+        private final ApiSubresource subresource;
+        private final long parentId;
+
+        Scope(final ApiSubresource subresource, final long parentId) {
+            this.subresource = subresource;
+            this.parentId = parentId;
+        }
+
+        public ApiSubresource getSubresource() {
+            return subresource;
+        }
+
+        public long getParentId() {
+            return parentId;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Scope that)) {
+                return false;
+            }
+            return Objects.equals(subresource, that.subresource) && parentId == that.parentId;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(subresource, parentId);
+        }
+
+        @Override
+        public String toString() {
+            return "Scope[subresource=" + subresource + ", parentId=" + parentId + "]";
+        }
     }
 
     /**
@@ -252,21 +288,21 @@ public class OrmRestHandler<U> {
      * else it is "not found".
      */
     private void requireParent(final RestRequest<U> request, final DatabaseConnection conn, final Scope scope) throws DatabaseError {
-        final ApiEntity parent = scope.subresource().parent();
-        if (loadVisible(request, conn, parent, scope.parentId()) == null) {
-            throw rollback(404, "There is no such " + parent.className() + ".", Map.of());
+        final ApiEntity parent = scope.getSubresource().getParent();
+        if (loadVisible(request, conn, parent, scope.getParentId()) == null) {
+            throw rollback(404, "There is no such " + parent.getClassName() + ".", Map.of());
         }
     }
 
     /** The {@code Location} of an entity that was created, relative to the request: the entity is always at its own path, whatever the request was. */
     private static String locationOf(final RestRequest<?> request, final ApiEntity entity, final long id) {
         int depth = 0;
-        for (final String segment : request.path().split("/")) {
+        for (final String segment : request.getPath().split("/")) {
             if (!segment.isEmpty()) {
                 depth++;
             }
         }
-        return "../".repeat(Math.max(0, depth - 1)) + entity.path() + "/" + id;
+        return "../".repeat(Math.max(0, depth - 1)) + entity.getPath() + "/" + id;
     }
 
     /** The methods of a route that the entity offers: operation and method alternate in the arguments. */
@@ -284,8 +320,8 @@ public class OrmRestHandler<U> {
         if (allowed.isEmpty()) {
             throw new RestException(404, "There is no such resource.");
         }
-        if (!allowed.contains(request.method())) {
-            throw new RestException(405, "Method " + request.method() + " is not allowed here.", Map.of("Allow", String.join(", ", allowed)));
+        if (!allowed.contains(request.getMethod())) {
+            throw new RestException(405, "Method " + request.getMethod() + " is not allowed here.", Map.of("Allow", String.join(", ", allowed)));
         }
     }
 
@@ -307,7 +343,7 @@ public class OrmRestHandler<U> {
     }
 
     private void authorize(final RestRequest<U> request, final ApiEntity entity, final RestOperation operation) {
-        if (!policy.permits(request.user(), entity, operation)) {
+        if (!policy.permits(request.getUser(), entity, operation)) {
             throw denial(request, policy.securityFor(entity, operation));
         }
     }
@@ -319,7 +355,7 @@ public class OrmRestHandler<U> {
      * @param needed what the description says that the operation takes; null for the default of the description
      */
     private RestException denial(final RestRequest<U> request, final @Nullable List<ApiSecurityRequirement> needed) {
-        if (request.user() != null) {
+        if (request.getUser() != null) {
             return new RestException(403, "This request is not permitted.");
         }
         final String challenge = challengeFor(needed);
@@ -328,13 +364,13 @@ public class OrmRestHandler<U> {
 
     /** The value of {@code WWW-Authenticate} for the schemes that an operation needs (or, if none are named, all that are declared), or null if there is none. */
     private @Nullable String challengeFor(final @Nullable List<ApiSecurityRequirement> needed) {
-        final List<ApiSecurityRequirement> effective = needed != null && !needed.isEmpty() ? needed : options.security();
+        final List<ApiSecurityRequirement> effective = needed != null && !needed.isEmpty() ? needed : options.getSecurity();
         final Set<String> named = new HashSet<>();
         for (final ApiSecurityRequirement requirement : effective) {
-            named.addAll(requirement.schemes().keySet());
+            named.addAll(requirement.getSchemes().keySet());
         }
         final Set<String> challenges = new LinkedHashSet<>();
-        options.securitySchemes().forEach((name, scheme) -> {
+        options.getSecuritySchemes().forEach((name, scheme) -> {
             if ((named.isEmpty() || named.contains(name)) && scheme.challenge() != null) {
                 challenges.add(scheme.challenge());
             }
@@ -344,8 +380,85 @@ public class OrmRestHandler<U> {
 
     // --- lists ---
 
-    private record ListParameters(@Nullable String filterJson, @Nullable FilterExpression filter, @Nullable String sort, @Nullable List<String> sortKeys, int page, @Nullable Integer size,
-                                  boolean includeDiscontinued) {
+    private static class ListParameters {
+        private final @Nullable String filterJson;
+        private final @Nullable FilterExpression filter;
+        private final @Nullable String sort;
+        private final @Nullable List<String> sortKeys;
+        private final int page;
+        private final @Nullable Integer size;
+        private final boolean includeDiscontinued;
+
+        ListParameters(final @Nullable String filterJson,
+                       final @Nullable FilterExpression filter,
+                       final @Nullable String sort,
+                       final @Nullable List<String> sortKeys,
+                       final int page,
+                       final @Nullable Integer size,
+                       final boolean includeDiscontinued) {
+            this.filterJson = filterJson;
+            this.filter = filter;
+            this.sort = sort;
+            this.sortKeys = sortKeys;
+            this.page = page;
+            this.size = size;
+            this.includeDiscontinued = includeDiscontinued;
+        }
+
+        public @Nullable String getFilterJson() {
+            return filterJson;
+        }
+
+        public @Nullable FilterExpression getFilter() {
+            return filter;
+        }
+
+        public @Nullable String getSort() {
+            return sort;
+        }
+
+        public @Nullable List<String> getSortKeys() {
+            return sortKeys;
+        }
+
+        public int getPage() {
+            return page;
+        }
+
+        public @Nullable Integer getSize() {
+            return size;
+        }
+
+        public boolean isIncludeDiscontinued() {
+            return includeDiscontinued;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ListParameters that)) {
+                return false;
+            }
+            return Objects.equals(filterJson, that.filterJson)
+                    && Objects.equals(filter, that.filter)
+                    && Objects.equals(sort, that.sort)
+                    && Objects.equals(sortKeys, that.sortKeys)
+                    && page == that.page
+                    && Objects.equals(size, that.size)
+                    && includeDiscontinued == that.includeDiscontinued;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(filterJson, filter, sort, sortKeys, page, size, includeDiscontinued);
+        }
+
+        @Override
+        public String toString() {
+            return "ListParameters[filterJson=" + filterJson + ", filter=" + filter + ", sort=" + sort + ", sortKeys=" + sortKeys + ", page=" + page + ", size=" + size + ", includeDiscontinued=" + includeDiscontinued + "]";
+        }
     }
 
     private ListParameters listParametersFromQuery(final RestRequest<U> request) {
@@ -365,7 +478,7 @@ public class OrmRestHandler<U> {
     }
 
     private ListParameters listParametersFromBody(final RestRequest<U> request) throws JsonException {
-        final String body = request.body();
+        final String body = request.getBody();
         if (body == null || body.isBlank()) {
             return new ListParameters(null, null, null, null, 0, null, false);
         }
@@ -428,27 +541,27 @@ public class OrmRestHandler<U> {
     private RestResponse list(final RestRequest<U> request, final ApiEntity entity, final RestOperation operation, final ListParameters parameters, final @Nullable Scope scope) throws DatabaseError, JsonException {
         authorize(request, entity, operation);
         if (scope != null) {
-            authorize(request, scope.subresource().parent(), RestOperation.GET);
+            authorize(request, scope.getSubresource().getParent(), RestOperation.GET);
         }
-        final Set<String> denied = policy.deniedFields(request.user(), entity);
-        final int size = pageSize(entity, parameters.size());
-        if (parameters.page() < 0) {
+        final Set<String> denied = policy.deniedFields(request.getUser(), entity);
+        final int size = pageSize(entity, parameters.getSize());
+        if (parameters.getPage() < 0) {
             throw new RestException(400, "'page' must not be negative.");
         }
-        FilterExpression expression = combine(entity, clientFilter(entity, parameters, denied), policy.restriction(request.user(), entity));
-        final @Nullable FilterExpression activeOnly = parameters.includeDiscontinued() ? null : policy.activeOnly(request.user(), entity);
+        FilterExpression expression = combine(entity, clientFilter(entity, parameters, denied), policy.restriction(request.getUser(), entity));
+        final @Nullable FilterExpression activeOnly = parameters.isIncludeDiscontinued() ? null : policy.activeOnly(request.getUser(), entity);
         if (activeOnly != null) {
             // not subject to FILTERABLE: it is the policy's own condition, like the restriction
             expression = FilterExpression.and(List.of(expression, activeOnly));
         }
         if (scope != null) {
             // not subject to FILTERABLE: it is the API's own condition
-            expression = FilterExpression.and(List.of(expression, FilterExpression.from(scope.subresource().field().name(), FilterOperator.EQ, scope.parentId())));
+            expression = FilterExpression.and(List.of(expression, FilterExpression.from(scope.getSubresource().getField().getName(), FilterOperator.EQ, scope.getParentId())));
         }
         final FilterExpression finalExpression = expression;
-        final FilterQuery query = new FilterQuery(expression).withPage(parameters.page(), size);
+        final FilterQuery query = new FilterQuery(expression).withPage(parameters.getPage(), size);
         applySort(entity, parameters, denied, query);
-        if (policy.checksEachEntity(request.user(), entity)) {
+        if (policy.checksEachEntity(request.getUser(), entity)) {
             return scan(request, entity, parameters, denied, size, finalExpression, scope);
         }
         final Dao<OrmEntity> dao = daoOf(entity);
@@ -459,7 +572,7 @@ public class OrmRestHandler<U> {
             final int total = dao.countByFilter(conn, finalExpression);
             final List<OrmEntity> found = dao.findByFilter(conn, query);
             final List<Object> items = new ArrayList<>(toTrees(conn, entity, found, denied, false));
-            return JsonTree.toJson(JsonTree.object("items", items, "total", (long) total, "page", (long) parameters.page(), "size", (long) size));
+            return JsonTree.toJson(JsonTree.object("items", items, "total", (long) total, "page", (long) parameters.getPage(), "size", (long) size));
         });
         return new RestResponse(200, JSON, Map.of(), json);
     }
@@ -470,7 +583,7 @@ public class OrmRestHandler<U> {
      */
     private RestResponse scan(final RestRequest<U> request, final ApiEntity entity, final ListParameters parameters, final Set<String> denied, final int size,
                               final FilterExpression expression, final @Nullable Scope scope) throws DatabaseError {
-        final int limit = Math.max(1, policy.scanLimit(request.user(), entity));
+        final int limit = Math.max(1, policy.scanLimit(request.getUser(), entity));
         final FilterQuery query = new FilterQuery(expression).withMaxRows(limit + 1);
         applySort(entity, parameters, denied, query);
         final Dao<OrmEntity> dao = daoOf(entity);
@@ -482,18 +595,18 @@ public class OrmRestHandler<U> {
             final boolean truncated = candidates.size() > limit;
             final List<OrmEntity> visible = new ArrayList<>();
             for (final OrmEntity candidate : truncated ? candidates.subList(0, limit) : candidates) {
-                final OrmEntity shown = policy.reveal(request.user(), entity, candidate, conn);
+                final OrmEntity shown = policy.reveal(request.getUser(), entity, candidate, conn);
                 if (shown != null) {
                     visible.add(shown);
                 }
             }
-            final long start = Math.min((long) parameters.page() * size, visible.size());
+            final long start = Math.min((long) parameters.getPage() * size, visible.size());
             final List<OrmEntity> slice = visible.subList((int) start, (int) Math.min(start + size, visible.size()));
             try {
                 return JsonTree.toJson(JsonTree.object("items", new ArrayList<Object>(toTrees(conn, entity, slice, denied, false)), "total", (long) visible.size(),
-                        "page", (long) parameters.page(), "size", (long) size, "truncated", truncated));
+                        "page", (long) parameters.getPage(), "size", (long) size, "truncated", truncated));
             } catch (JsonException e) {
-                throw new DatabaseError("cannot write " + entity.className() + " as JSON", e);
+                throw new DatabaseError("cannot write " + entity.getClassName() + " as JSON", e);
             }
         });
         return new RestResponse(200, JSON, Map.of(), json);
@@ -501,19 +614,19 @@ public class OrmRestHandler<U> {
 
     private static int pageSize(final ApiEntity entity, final @Nullable Integer requested) {
         if (requested == null) {
-            return Math.min(OrmApiModel.DEFAULT_PAGE_SIZE, entity.maxPageSize());
+            return Math.min(OrmApiModel.DEFAULT_PAGE_SIZE, entity.getMaxPageSize());
         }
         if (requested < 1) {
             throw new RestException(400, "'size' must be at least 1.");
         }
-        return Math.min(requested, entity.maxPageSize());
+        return Math.min(requested, entity.getMaxPageSize());
     }
 
     private @Nullable FilterExpression clientFilter(final ApiEntity entity, final ListParameters parameters, final Set<String> denied) {
-        if (parameters.filterJson() == null || parameters.filterJson().isBlank()) {
+        if (parameters.getFilterJson() == null || parameters.getFilterJson().isBlank()) {
             return null;
         }
-        final FilterExpression filter = FilterExpression.fromJson(parameters.filterJson());
+        final FilterExpression filter = FilterExpression.fromJson(parameters.getFilterJson());
         validateFilter(entity, filter, denied);
         return filter;
     }
@@ -534,7 +647,7 @@ public class OrmRestHandler<U> {
             throw new RestException(400, "Cannot filter by '" + filter.getField() + "': fields of related entities cannot be used in filters.");
         }
         final ApiField field = filter.getField() == null ? null : entity.field(filter.getField());
-        if (field == null || !field.filterable() || denied.contains(field.name())) {
+        if (field == null || !field.isFilterable() || denied.contains(field.getName())) {
             throw new RestException(400, "Cannot filter by '" + filter.getField() + "'.");
         }
     }
@@ -549,22 +662,22 @@ public class OrmRestHandler<U> {
         if (restriction != null) {
             return restriction;
         }
-        return new FilterExpression(entity.idField(), FilterOperator.ISNOTNULL); // the DAO always needs a condition: this one matches everything
+        return new FilterExpression(entity.getIdField(), FilterOperator.ISNOTNULL); // the DAO always needs a condition: this one matches everything
     }
 
     private static void applySort(final ApiEntity entity, final ListParameters parameters, final Set<String> denied, final FilterQuery query) {
         final List<String> keys = new ArrayList<>();
         boolean fromClient = false;
-        if (parameters.sortKeys() != null && !parameters.sortKeys().isEmpty()) {
-            keys.addAll(parameters.sortKeys());
+        if (parameters.getSortKeys() != null && !parameters.getSortKeys().isEmpty()) {
+            keys.addAll(parameters.getSortKeys());
             fromClient = true;
-        } else if (parameters.sort() != null && !parameters.sort().isBlank()) {
-            for (final String key : parameters.sort().split(",")) {
+        } else if (parameters.getSort() != null && !parameters.getSort().isBlank()) {
+            for (final String key : parameters.getSort().split(",")) {
                 keys.add(key);
             }
             fromClient = true;
-        } else if (entity.defaultSort() != null) {
-            for (final String key : entity.defaultSort().split(",")) {
+        } else if (entity.getDefaultSort() != null) {
+            for (final String key : entity.getDefaultSort().split(",")) {
                 keys.add(key);
             }
         }
@@ -576,7 +689,7 @@ public class OrmRestHandler<U> {
             final boolean descending = key.startsWith("-");
             final String name = descending || key.startsWith("+") ? key.substring(1).trim() : key;
             final ApiField field = entity.field(name);
-            if (field == null || !field.sortable() || denied.contains(name)) {
+            if (field == null || !field.isSortable() || denied.contains(name)) {
                 if (fromClient) {
                     throw new RestException(400, "Cannot sort by '" + name + "'.");
                 }
@@ -594,8 +707,8 @@ public class OrmRestHandler<U> {
 
     private RestResponse get(final RestRequest<U> request, final ApiEntity entity, final String lookupField, final Object lookupValue) throws DatabaseError, JsonException {
         authorize(request, entity, RestOperation.GET);
-        final Set<String> denied = policy.deniedFields(request.user(), entity);
-        final FilterExpression restriction = policy.restriction(request.user(), entity);
+        final Set<String> denied = policy.deniedFields(request.getUser(), entity);
+        final FilterExpression restriction = policy.restriction(request.getUser(), entity);
         final Dao<OrmEntity> dao = daoOf(entity);
         final OrmEntity found = collection.getDataManager().callTransaction(conn -> {
             final OrmEntity candidate;
@@ -611,7 +724,7 @@ public class OrmRestHandler<U> {
             return candidate == null ? null : reveal(request, conn, entity, candidate);
         });
         if (found == null) {
-            throw new RestException(404, "There is no such " + entity.className() + ".");
+            throw new RestException(404, "There is no such " + entity.getClassName() + ".");
         }
         final Map<String, String> headers = validatorHeaders(entity, found);
         if (notModified(request, versionOf(entity, found), modifiedOf(entity, found))) {
@@ -621,11 +734,11 @@ public class OrmRestHandler<U> {
     }
 
     private @Nullable Long versionOf(final ApiEntity entity, final OrmEntity found) {
-        return entity.versionField() == null ? null : longOf(valueOf(entity, entity.versionField(), found));
+        return entity.getVersionField() == null ? null : longOf(valueOf(entity, entity.getVersionField(), found));
     }
 
     private @Nullable LocalDateTime modifiedOf(final ApiEntity entity, final OrmEntity found) {
-        return entity.modifiedField() == null ? null : valueOf(entity, entity.modifiedField(), found) instanceof LocalDateTime m ? m : null;
+        return entity.getModifiedField() == null ? null : valueOf(entity, entity.getModifiedField(), found) instanceof LocalDateTime m ? m : null;
     }
 
     /** The {@code ETag} (from the version) and {@code Last-Modified} (from the modification date) headers of an entity, as far as it has them. */
@@ -646,37 +759,37 @@ public class OrmRestHandler<U> {
         try {
             return new RestResponse(status, JSON, headers, JsonTree.toJson(toTrees(conn, entity, List.of(found), denied, true).get(0)));
         } catch (JsonException e) {
-            throw new DatabaseError("cannot write " + entity.className() + " as JSON", e);
+            throw new DatabaseError("cannot write " + entity.getClassName() + " as JSON", e);
         }
     }
 
     // --- links ---
 
     private void authorizeLink(final RestRequest<U> request, final ApiLink link, final RestOperation operation) {
-        if (!policy.permitsLink(request.user(), link, operation)) {
+        if (!policy.permitsLink(request.getUser(), link, operation)) {
             throw denial(request, policy.securityForLink(link, operation));
         }
     }
 
     /** The parent that the links belong to has to be visible (inside of its restriction), else it is "not found". */
     private void requireLinkParent(final RestRequest<U> request, final DatabaseConnection conn, final ApiLink link, final long parentId) throws DatabaseError {
-        final ApiEntity parent = link.parent();
+        final ApiEntity parent = link.getParent();
         if (loadVisible(request, conn, parent, parentId) == null) {
-            throw rollback(404, "There is no such " + parent.className() + ".", Map.of());
+            throw rollback(404, "There is no such " + parent.getClassName() + ".", Map.of());
         }
     }
 
     @SuppressWarnings("unchecked")
     private JoinDao<OrmJoined> joinDaoOf(final ApiLink link) {
-        final JoinDao<? extends OrmJoined> dao = collection.getJoinDao(link.className());
+        final JoinDao<? extends OrmJoined> dao = collection.getJoinDao(link.getClassName());
         if (dao == null) {
-            throw new IllegalStateException("no DAO for " + link.className());
+            throw new IllegalStateException("no DAO for " + link.getClassName());
         }
         return (JoinDao<OrmJoined>) dao;
     }
 
     private long otherIdOf(final ApiLink link, final OrmJoined row) {
-        return valueOf(link, link.toField(), row) instanceof ForeignKey<?> reference ? reference.getId() : 0;
+        return valueOf(link, link.getToField(), row) instanceof ForeignKey<?> reference ? reference.getId() : 0;
     }
 
     /**
@@ -684,11 +797,11 @@ public class OrmRestHandler<U> {
      * with one query per few hundred, with one with queries for blocks of ids, since filters have no "in".
      */
     private Map<Long, OrmEntity> visibleOthers(final RestRequest<U> request, final DatabaseConnection conn, final ApiLink link, final Collection<Long> ids) throws DatabaseError {
-        final Map<Long, OrmEntity> result = loadOthers(conn, link, ids, policy.restriction(request.user(), link.other()));
-        if (policy.checksEachEntity(request.user(), link.other())) {
+        final Map<Long, OrmEntity> result = loadOthers(conn, link, ids, policy.restriction(request.getUser(), link.getOther()));
+        if (policy.checksEachEntity(request.getUser(), link.getOther())) {
             for (final Iterator<Map.Entry<Long, OrmEntity>> it = result.entrySet().iterator(); it.hasNext(); ) {
                 final Map.Entry<Long, OrmEntity> entry = it.next();
-                final OrmEntity shown = policy.reveal(request.user(), link.other(), entry.getValue(), conn);
+                final OrmEntity shown = policy.reveal(request.getUser(), link.getOther(), entry.getValue(), conn);
                 if (shown == null) {
                     it.remove();
                 } else {
@@ -700,7 +813,7 @@ public class OrmRestHandler<U> {
     }
 
     private Map<Long, OrmEntity> loadOthers(final DatabaseConnection conn, final ApiLink link, final Collection<Long> ids, final @Nullable FilterExpression restriction) throws DatabaseError {
-        final Dao<OrmEntity> dao = daoOf(link.other());
+        final Dao<OrmEntity> dao = daoOf(link.getOther());
         final Map<Long, OrmEntity> result = new java.util.LinkedHashMap<>();
         if (ids.isEmpty()) {
             return result;
@@ -715,7 +828,7 @@ public class OrmRestHandler<U> {
         for (int from = 0; from < remaining.size(); from += 100) {
             final List<FilterExpression> alternatives = new ArrayList<>();
             for (final Long id : remaining.subList(from, Math.min(from + 100, remaining.size()))) {
-                alternatives.add(FilterExpression.from(link.other().idField(), FilterOperator.EQ, id));
+                alternatives.add(FilterExpression.from(link.getOther().getIdField(), FilterOperator.EQ, id));
             }
             final FilterExpression expression = FilterExpression.and(List.of(FilterExpression.or(alternatives), restriction));
             for (final OrmEntity other : dao.findByFilter(conn, new FilterQuery(expression))) {
@@ -730,7 +843,7 @@ public class OrmRestHandler<U> {
         if (visibleOthers(request, conn, link, List.of(otherId)).isEmpty()) {
             return null;
         }
-        for (final OrmJoined row : joinDaoOf(link).findByColumnValue(conn, link.fromColumn(), parentId)) {
+        for (final OrmJoined row : joinDaoOf(link).findByColumnValue(conn, link.getFromColumn(), parentId)) {
             if (otherIdOf(link, row) == otherId) {
                 return row;
             }
@@ -747,10 +860,10 @@ public class OrmRestHandler<U> {
         if (page < 0) {
             throw new RestException(400, "'page' must not be negative.");
         }
-        final int size = pageSize(link.other(), parseOptionalInt(request.param("size"), "size"));
+        final int size = pageSize(link.getOther(), parseOptionalInt(request.param("size"), "size"));
         final String json = collection.getDataManager().callTransaction(conn -> {
             requireLinkParent(request, conn, link, parentId);
-            final List<OrmJoined> rows = joinDaoOf(link).findByColumnValue(conn, link.fromColumn(), parentId);
+            final List<OrmJoined> rows = joinDaoOf(link).findByColumnValue(conn, link.getFromColumn(), parentId);
             final Map<Long, OrmEntity> others = visibleOthers(request, conn, link, rows.stream().map(row -> otherIdOf(link, row)).toList());
             final List<OrmJoined> visible = new ArrayList<>(rows.stream().filter(row -> others.containsKey(otherIdOf(link, row))).toList());
             visible.sort(Comparator.<OrmJoined, String>comparing(row -> others.get(otherIdOf(link, row)).coalesceKey()).thenComparingLong(row -> otherIdOf(link, row)));
@@ -775,12 +888,12 @@ public class OrmRestHandler<U> {
 
     private RestResponse putLink(final RestRequest<U> request, final ApiLink link, final long parentId, final long otherId) throws DatabaseError, JsonException {
         authorizeLink(request, link, RestOperation.CREATE);
-        final String text = request.body() == null || request.body().isBlank() ? "{}" : request.body();
-        final WriteBody body = parseBodyText(text, link, Set.of(), true, Map.of(link.fromField(), parentId, link.toField(), otherId));
+        final String text = request.getBody() == null || request.getBody().isBlank() ? "{}" : request.getBody();
+        final WriteBody body = parseBodyText(text, link, Set.of(), true, Map.of(link.getFromField(), parentId, link.getToField(), otherId));
         return collection.getDataManager().callTransaction(conn -> {
             requireLinkParent(request, conn, link, parentId);
             if (visibleOthers(request, conn, link, List.of(otherId)).isEmpty()) {
-                throw rollback(404, "There is no such " + link.other().className() + ".", Map.of());
+                throw rollback(404, "There is no such " + link.getOther().getClassName() + ".", Map.of());
             }
             final OrmJoined existing = findLink(request, conn, link, parentId, otherId);
             final OrmJoined row = existing != null ? existing : newJoin(link);
@@ -791,8 +904,8 @@ public class OrmRestHandler<U> {
             } catch (RestException e) {
                 throw new Rollback(e);
             }
-            checkReferences(conn, link, row, body.written());
-            runHook(() -> policy.beforeLinkWrite(request.user(), link, RestOperation.CREATE, row, conn));
+            checkReferences(conn, link, row, body.getWritten());
+            runHook(() -> policy.beforeLinkWrite(request.getUser(), link, RestOperation.CREATE, row, conn));
             if (existing != null) {
                 joinDaoOf(link).update(conn, row);
             } else {
@@ -811,7 +924,7 @@ public class OrmRestHandler<U> {
             if (row == null) {
                 throw rollback(404, "There is no such link.", Map.of());
             }
-            runHook(() -> policy.beforeLinkWrite(request.user(), link, RestOperation.DELETE, row, conn));
+            runHook(() -> policy.beforeLinkWrite(request.getUser(), link, RestOperation.DELETE, row, conn));
             joinDaoOf(link).delete(conn, row);
             return RestResponse.empty(204, Map.of());
         });
@@ -819,30 +932,30 @@ public class OrmRestHandler<U> {
 
     @SuppressWarnings("unchecked")
     private OrmJoined newJoin(final ApiLink link) {
-        return ((OrmDispatchTable<OrmJoined, Uplink>) link.table()).createNewInstance((Uplink) collection);
+        return ((OrmDispatchTable<OrmJoined, Uplink>) link.getTable()).createNewInstance((Uplink) collection);
     }
 
     private RestResponse linkResponse(final DatabaseConnection conn, final ApiLink link, final OrmJoined row, final int status) throws DatabaseError {
         try {
             return new RestResponse(status, JSON, Map.of(), JsonTree.toJson(toTrees(conn, link, List.of(row), Set.of(), true).get(0)));
         } catch (JsonException e) {
-            throw new DatabaseError("cannot write " + link.className() + " as JSON", e);
+            throw new DatabaseError("cannot write " + link.getClassName() + " as JSON", e);
         }
     }
 
     // --- join records at a path of their own ---
 
     private void authorizeJoin(final RestRequest<U> request, final ApiJoin join, final RestOperation operation) {
-        if (!policy.permitsJoin(request.user(), join, operation)) {
+        if (!policy.permitsJoin(request.getUser(), join, operation)) {
             throw denial(request, null);
         }
     }
 
     @SuppressWarnings("unchecked")
     private JoinDao<OrmJoined> joinDaoOf(final ApiJoin join) {
-        final JoinDao<? extends OrmJoined> dao = collection.getJoinDao(join.className());
+        final JoinDao<? extends OrmJoined> dao = collection.getJoinDao(join.getClassName());
         if (dao == null) {
-            throw new IllegalStateException("no DAO for " + join.className());
+            throw new IllegalStateException("no DAO for " + join.getClassName());
         }
         return (JoinDao<OrmJoined>) dao;
     }
@@ -852,7 +965,7 @@ public class OrmRestHandler<U> {
      */
     private static Map<String, String> criteriaOf(final RestRequest<?> request, final ApiJoin join) {
         final Map<String, String> criteria = new java.util.LinkedHashMap<>();
-        for (final Map.Entry<String, List<String>> entry : request.query().entrySet()) {
+        for (final Map.Entry<String, List<String>> entry : request.getQuery().entrySet()) {
             if (entry.getKey().equals("page") || entry.getKey().equals("size") || entry.getValue().isEmpty()) {
                 continue;
             }
@@ -871,7 +984,7 @@ public class OrmRestHandler<U> {
         try {
             return Long.parseLong(value);
         } catch (NumberFormatException ignored) {
-            final Dao<? extends OrmEntity> dao = collection.getDao(field.referencedEntity());
+            final Dao<? extends OrmEntity> dao = collection.getDao(field.getReferencedEntity());
             final OrmEntity found = dao == null ? null : dao.findByKey(conn, value);
             return found == null ? -1 : found.getId();
         }
@@ -880,7 +993,7 @@ public class OrmRestHandler<U> {
     private boolean matches(final DatabaseConnection conn, final ApiJoin join, final OrmJoined row, final Map<String, String> criteria) throws DatabaseError {
         for (final Map.Entry<String, String> criterion : criteria.entrySet()) {
             final ApiField field = Objects.requireNonNull(join.field(criterion.getKey()));
-            final Object value = valueOf(join, field.name(), row);
+            final Object value = valueOf(join, field.getName(), row);
             if (field.isReference()) {
                 if (!(value instanceof ForeignKey<?> reference) || reference.isNull() || reference.getId() != referencedId(conn, field, criterion.getValue())) {
                     return false;
@@ -896,11 +1009,11 @@ public class OrmRestHandler<U> {
      * Whether the caller may see what a join record refers to, as far as the API offers it.
      */
     private boolean visible(final RestRequest<U> request, final DatabaseConnection conn, final ApiJoin join, final OrmJoined row) throws DatabaseError {
-        for (final ApiField field : join.fields()) {
-            if (!field.isReference() || !(valueOf(join, field.name(), row) instanceof ForeignKey<?> reference) || reference.isNull()) {
+        for (final ApiField field : join.getFields()) {
+            if (!field.isReference() || !(valueOf(join, field.getName(), row) instanceof ForeignKey<?> reference) || reference.isNull()) {
                 continue;
             }
-            final ApiEntity target = model.getEntities().stream().filter(entity -> entity.className().equals(field.referencedEntity())).findFirst().orElse(null);
+            final ApiEntity target = model.getEntities().stream().filter(entity -> entity.getClassName().equals(field.getReferencedEntity())).findFirst().orElse(null);
             if (target != null && loadVisible(request, conn, target, reference.getId()) == null) {
                 return false;
             }
@@ -913,7 +1026,7 @@ public class OrmRestHandler<U> {
      */
     private List<OrmJoined> findJoined(final RestRequest<U> request, final DatabaseConnection conn, final ApiJoin join, final Map<String, String> criteria) throws DatabaseError {
         ApiField anchor = null;
-        for (final String keyField : join.keyFields()) {
+        for (final String keyField : join.getKeyFields()) {
             final ApiField field = join.field(keyField);
             if (field != null && field.isReference() && criteria.containsKey(keyField)) {
                 anchor = field;
@@ -921,15 +1034,15 @@ public class OrmRestHandler<U> {
             }
         }
         if (anchor == null) {
-            throw rollback(400, "Name at least one of " + join.keyFields().stream().filter(name -> Objects.requireNonNull(join.field(name)).isReference()).toList()
+            throw rollback(400, "Name at least one of " + join.getKeyFields().stream().filter(name -> Objects.requireNonNull(join.field(name)).isReference()).toList()
                                 + ", by id or key.", Map.of());
         }
-        final long anchorId = referencedId(conn, anchor, criteria.get(anchor.name()));
+        final long anchorId = referencedId(conn, anchor, criteria.get(anchor.getName()));
         final List<OrmJoined> result = new ArrayList<>();
         if (anchorId < 0) {
             return result;
         }
-        for (final OrmJoined row : joinDaoOf(join).findByColumnValue(conn, anchor.column(), anchorId)) {
+        for (final OrmJoined row : joinDaoOf(join).findByColumnValue(conn, anchor.getColumn(), anchorId)) {
             if (matches(conn, join, row, criteria) && visible(request, conn, join, row)) {
                 result.add(row);
             }
@@ -957,7 +1070,7 @@ public class OrmRestHandler<U> {
                 return JsonTree.toJson(JsonTree.object("items", new ArrayList<Object>(toTrees(conn, join, slice, Set.of(), true)), "total", (long) rows.size(),
                         "page", (long) page, "size", (long) size));
             } catch (JsonException e) {
-                throw new DatabaseError("cannot write " + join.className() + " as JSON", e);
+                throw new DatabaseError("cannot write " + join.getClassName() + " as JSON", e);
             }
         });
         return new RestResponse(200, JSON, Map.of(), json);
@@ -978,22 +1091,22 @@ public class OrmRestHandler<U> {
             } catch (RestException e) {
                 throw new Rollback(e);
             }
-            for (final String keyField : join.keyFields()) {
+            for (final String keyField : join.getKeyFields()) {
                 final Object value = valueOf(join, keyField, row);
                 if (value == null || value instanceof ForeignKey<?> reference && reference.isNull()) {
-                    throw rollback(400, "Missing property '" + keyField + "': the key of the record is " + join.keyFields() + ".", Map.of());
+                    throw rollback(400, "Missing property '" + keyField + "': the key of the record is " + join.getKeyFields() + ".", Map.of());
                 }
             }
-            checkReferences(conn, join, row, body.written());
+            checkReferences(conn, join, row, body.getWritten());
             if (!visible(request, conn, join, row)) {
                 throw rollback(404, "The record refers to something that does not exist.", Map.of());
             }
-            runHook(() -> policy.beforeJoinWrite(request.user(), join, RestOperation.CREATE, row, conn));
+            runHook(() -> policy.beforeJoinWrite(request.getUser(), join, RestOperation.CREATE, row, conn));
             joinDaoOf(join).merge(conn, row);
             try {
                 return new RestResponse(200, JSON, Map.of(), JsonTree.toJson(toTrees(conn, join, List.of(row), Set.of(), true).get(0)));
             } catch (JsonException e) {
-                throw new DatabaseError("cannot write " + join.className() + " as JSON", e);
+                throw new DatabaseError("cannot write " + join.getClassName() + " as JSON", e);
             }
         });
     }
@@ -1004,8 +1117,8 @@ public class OrmRestHandler<U> {
     private RestResponse deleteJoin(final RestRequest<U> request, final ApiJoin join) throws DatabaseError {
         authorizeJoin(request, join, RestOperation.DELETE);
         final Map<String, String> criteria = criteriaOf(request, join);
-        if (!criteria.keySet().containsAll(join.keyFields())) {
-            throw new RestException(400, "Name the whole key of the record: " + join.keyFields() + ".");
+        if (!criteria.keySet().containsAll(join.getKeyFields())) {
+            throw new RestException(400, "Name the whole key of the record: " + join.getKeyFields() + ".");
         }
         return collection.getDataManager().callTransaction(conn -> {
             final List<OrmJoined> rows = findJoined(request, conn, join, criteria);
@@ -1013,7 +1126,7 @@ public class OrmRestHandler<U> {
                 throw rollback(404, "There is no such record.", Map.of());
             }
             final OrmJoined row = rows.get(0);
-            runHook(() -> policy.beforeJoinWrite(request.user(), join, RestOperation.DELETE, row, conn));
+            runHook(() -> policy.beforeJoinWrite(request.getUser(), join, RestOperation.DELETE, row, conn));
             joinDaoOf(join).delete(conn, row);
             return RestResponse.empty(204, Map.of());
         });
@@ -1025,7 +1138,77 @@ public class OrmRestHandler<U> {
      * What a request wants to write: the JSON with the values that are applied to the entity, the properties that are set to null (the readers
      * of plain properties do not know null, so those are assigned directly), and the names of all properties that are written.
      */
-    private record WriteBody(String json, JMap values, String forcedJson, Set<String> nulls, Set<String> written, @Nullable Object claimed) {
+    private static class WriteBody {
+        private final String json;
+        private final JMap values;
+        private final String forcedJson;
+        private final Set<String> nulls;
+        private final Set<String> written;
+        private final @Nullable Object claimed;
+
+        WriteBody(final String json,
+                  final JMap values,
+                  final String forcedJson,
+                  final Set<String> nulls,
+                  final Set<String> written,
+                  final @Nullable Object claimed) {
+            this.json = json;
+            this.values = values;
+            this.forcedJson = forcedJson;
+            this.nulls = nulls;
+            this.written = written;
+            this.claimed = claimed;
+        }
+
+        public String getJson() {
+            return json;
+        }
+
+        public JMap getValues() {
+            return values;
+        }
+
+        public String getForcedJson() {
+            return forcedJson;
+        }
+
+        public Set<String> getNulls() {
+            return nulls;
+        }
+
+        public Set<String> getWritten() {
+            return written;
+        }
+
+        public @Nullable Object getClaimed() {
+            return claimed;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof WriteBody that)) {
+                return false;
+            }
+            return Objects.equals(json, that.json)
+                    && Objects.equals(values, that.values)
+                    && Objects.equals(forcedJson, that.forcedJson)
+                    && Objects.equals(nulls, that.nulls)
+                    && Objects.equals(written, that.written)
+                    && Objects.equals(claimed, that.claimed);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(json, values, forcedJson, nulls, written, claimed);
+        }
+
+        @Override
+        public String toString() {
+            return "WriteBody[json=" + json + ", values=" + values + ", forcedJson=" + forcedJson + ", nulls=" + nulls + ", written=" + written + ", claimed=" + claimed + "]";
+        }
     }
 
     /**
@@ -1036,13 +1219,13 @@ public class OrmRestHandler<U> {
         if (claimed == null) {
             return;
         }
-        final ApiEntity parent = scope.subresource().parent();
-        final OrmEntity found = load(conn, daoOf(parent), parent.idField(), scope.parentId(), null);
+        final ApiEntity parent = scope.getSubresource().getParent();
+        final OrmEntity found = load(conn, daoOf(parent), parent.getIdField(), scope.getParentId(), null);
         final boolean matches = claimed instanceof Number number
-                ? number.longValue() == scope.parentId()
+                ? number.longValue() == scope.getParentId()
                 : found != null && String.valueOf(claimed).equals(found.getKey());
         if (!matches) {
-            throw rollback(400, "'" + scope.subresource().field().name() + "' must be the " + parent.className() + " that the path is about.", Map.of());
+            throw rollback(400, "'" + scope.getSubresource().getField().getName() + "' must be the " + parent.getClassName() + " that the path is about.", Map.of());
         }
     }
 
@@ -1055,7 +1238,7 @@ public class OrmRestHandler<U> {
      *                 that are not given are set to null; false for POST and PATCH, which leave what is not given as it is
      */
     private WriteBody parseBody(final RestRequest<U> request, final ApiFields entity, final Set<String> denied, final boolean complete, final Map<String, Long> forced) throws JsonException {
-        final String text = request.body();
+        final String text = request.getBody();
         if (text == null || text.isBlank()) {
             throw new RestException(400, "The request needs a JSON object as its body.");
         }
@@ -1078,7 +1261,7 @@ public class OrmRestHandler<U> {
             if (denied.contains(key)) {
                 throw new RestException(400, "Cannot write '" + key + "'.");
             }
-            if (field.readOnly()) {
+            if (field.isReadOnly()) {
                 continue;
             }
             if (forced.containsKey(key)) {
@@ -1088,7 +1271,7 @@ public class OrmRestHandler<U> {
             final JanitorObject value = map.get(keyObject);
             if (value == null || value == Janitor.NULL) {
                 nulls.add(key);
-            } else if (field.columnType() == ColumnTypeHint.DATETIME && !field.isReference() && value instanceof JString dateText) {
+            } else if (field.getColumnType() == ColumnTypeHint.DATETIME && !field.isReference() && value instanceof JString dateText) {
                 kept.put(key, Janitor.string(toLocalDateTime(dateText.janitorGetHostValue())));
             } else {
                 kept.put(key, value);
@@ -1102,15 +1285,15 @@ public class OrmRestHandler<U> {
             written.add(entry.getKey());
         }
         if (complete) {
-            for (final ApiField field : entity.fields()) {
-                if (field.readOnly() || denied.contains(field.name()) || written.contains(field.name())) {
+            for (final ApiField field : entity.getFields()) {
+                if (field.isReadOnly() || denied.contains(field.getName()) || written.contains(field.getName())) {
                     continue;
                 }
-                if (field.required()) {
-                    throw new RestException(400, "Missing property '" + field.name() + "'.");
+                if (field.isRequired()) {
+                    throw new RestException(400, "Missing property '" + field.getName() + "'.");
                 }
-                nulls.add(field.name());
-                written.add(field.name());
+                nulls.add(field.getName());
+                written.add(field.getName());
             }
         }
         return new WriteBody(Janitor.current().writeJson(kept::writeJson), kept, Janitor.current().writeJson(forcedValues::writeJson), nulls, written, claimed);
@@ -1132,18 +1315,18 @@ public class OrmRestHandler<U> {
     private void apply(final RestRequest<U> request, final ApiFields entity, final OrmObject instance, final WriteBody body) throws JsonException {
         final boolean applied;
         try {
-            applied = policy.applyBody(request.user(), entity, instance, body.values());
+            applied = policy.applyBody(request.getUser(), entity, instance, body.getValues());
         } catch (RestRejection e) {
             throw new RestException(e.status(), e.getMessage(), Map.of());
         }
         if (!applied) {
-            ((DispatchTable<OrmObject>) entity.table()).readFromJson(() -> instance, body.json());
+            ((DispatchTable<OrmObject>) entity.getTable()).readFromJson(() -> instance, body.getJson());
         } else {
-            ((DispatchTable<OrmObject>) entity.table()).readFromJson(() -> instance, body.forcedJson()); // what the path says is not up to the host
+            ((DispatchTable<OrmObject>) entity.getTable()).readFromJson(() -> instance, body.getForcedJson()); // what the path says is not up to the host
         }
-        for (final String name : body.nulls()) {
+        for (final String name : body.getNulls()) {
             try {
-                final JanitorObject property = ((AttributeLookupHandler<OrmObject>) entity.table().get(name)).lookupAttribute(instance);
+                final JanitorObject property = ((AttributeLookupHandler<OrmObject>) entity.getTable().get(name)).lookupAttribute(instance);
                 if (!(property instanceof JAssignable assignable)) {
                     throw new RestException(400, "'" + name + "' cannot be set.");
                 }
@@ -1154,10 +1337,10 @@ public class OrmRestHandler<U> {
                 throw new RestException(400, "'" + name + "' must not be null.");
             }
         }
-        for (final String name : body.written()) {
+        for (final String name : body.getWritten()) {
             final ApiField field = entity.field(name);
-            if (field != null && field.maxLength() != null && !field.isReference() && valueOf(entity, name, instance) instanceof String text && text.length() > field.maxLength()) {
-                throw new RestException(400, "'" + name + "' is longer than " + field.maxLength() + " characters.");
+            if (field != null && field.getMaxLength() != null && !field.isReference() && valueOf(entity, name, instance) instanceof String text && text.length() > field.getMaxLength()) {
+                throw new RestException(400, "'" + name + "' is longer than " + field.getMaxLength() + " characters.");
             }
         }
     }
@@ -1167,7 +1350,7 @@ public class OrmRestHandler<U> {
         for (final String name : written) {
             final ApiField field = entity.field(name);
             if (field != null && field.isReference() && valueOf(entity, name, instance) instanceof ForeignKey<?> reference && !reference.isNull() && reference.resolveOrNull(conn) == null) {
-                throw rollback(400, "'" + name + "' refers to a " + field.referencedEntity() + " that does not exist.", Map.of());
+                throw rollback(400, "'" + name + "' refers to a " + field.getReferencedEntity() + " that does not exist.", Map.of());
             }
         }
     }
@@ -1177,7 +1360,7 @@ public class OrmRestHandler<U> {
      * there is none, or it is hidden.
      */
     private @Nullable OrmEntity loadVisible(final RestRequest<U> request, final DatabaseConnection conn, final ApiEntity entity, final long id) throws DatabaseError {
-        final OrmEntity found = load(conn, daoOf(entity), entity.idField(), id, policy.restriction(request.user(), entity));
+        final OrmEntity found = load(conn, daoOf(entity), entity.getIdField(), id, policy.restriction(request.getUser(), entity));
         return found == null ? null : reveal(request, conn, entity, found);
     }
 
@@ -1185,7 +1368,7 @@ public class OrmRestHandler<U> {
      * The entity as the policy shows it, if it checks its kind one by one; else the entity itself.
      */
     private @Nullable OrmEntity reveal(final RestRequest<U> request, final DatabaseConnection conn, final ApiEntity entity, final OrmEntity instance) throws DatabaseError {
-        return policy.checksEachEntity(request.user(), entity) ? policy.reveal(request.user(), entity, instance, conn) : instance;
+        return policy.checksEachEntity(request.getUser(), entity) ? policy.reveal(request.getUser(), entity, instance, conn) : instance;
     }
 
     /** Loads an entity from the database, never from a cache, so that it can be changed without harm; null if there is none, or none that the restriction lets through. */
@@ -1201,7 +1384,7 @@ public class OrmRestHandler<U> {
      * that is still the current one. Entities can also insist on the header, see {@link RestMetaData#REQUIRE_IF_MATCH}.
      */
     private void checkPrecondition(final RestRequest<U> request, final ApiEntity entity, final OrmEntity found) throws DatabaseError {
-        if (entity.versionField() == null) {
+        if (entity.getVersionField() == null) {
             return;
         }
         final Long version = versionOf(entity, found);
@@ -1228,23 +1411,23 @@ public class OrmRestHandler<U> {
     private RestResponse create(final RestRequest<U> request, final ApiEntity entity, final @Nullable Scope scope) throws DatabaseError, JsonException {
         authorize(request, entity, RestOperation.CREATE);
         if (scope != null) {
-            authorize(request, scope.subresource().parent(), RestOperation.GET);
+            authorize(request, scope.getSubresource().getParent(), RestOperation.GET);
         }
-        final Set<String> denied = policy.deniedFields(request.user(), entity);
+        final Set<String> denied = policy.deniedFields(request.getUser(), entity);
         // like a PATCH of a new entity: what the body leaves out keeps the value of the new entity
-        final WriteBody body = parseBody(request, entity, denied, false, scope == null ? Map.of() : Map.of(scope.subresource().field().name(), scope.parentId()));
+        final WriteBody body = parseBody(request, entity, denied, false, scope == null ? Map.of() : Map.of(scope.getSubresource().getField().getName(), scope.getParentId()));
         final Dao<OrmEntity> dao = daoOf(entity);
         final OrmEntity instance = newInstance(entity);
         apply(request, entity, instance, body);
         return collection.getDataManager().callTransaction(conn -> {
             if (scope != null) {
                 requireParent(request, conn, scope);
-                checkClaim(conn, scope, body.claimed());
+                checkClaim(conn, scope, body.getClaimed());
             }
-            checkReferences(conn, entity, instance, body.written());
-            runHook(() -> policy.beforeWrite(request.user(), entity, RestOperation.CREATE, instance, conn));
+            checkReferences(conn, entity, instance, body.getWritten());
+            runHook(() -> policy.beforeWrite(request.getUser(), entity, RestOperation.CREATE, instance, conn));
             final OrmEntity[] stored = new OrmEntity[1];
-            runHook(() -> stored[0] = policy.insert(request.user(), entity, instance, conn));
+            runHook(() -> stored[0] = policy.insert(request.getUser(), entity, instance, conn));
             if (stored[0] == null) {
                 dao.insert(conn, instance);
                 stored[0] = instance;
@@ -1261,14 +1444,14 @@ public class OrmRestHandler<U> {
 
     private RestResponse update(final RestRequest<U> request, final ApiEntity entity, final long id, final boolean replace) throws DatabaseError, JsonException {
         authorize(request, entity, RestOperation.UPDATE);
-        final Set<String> denied = policy.deniedFields(request.user(), entity);
+        final Set<String> denied = policy.deniedFields(request.getUser(), entity);
         final WriteBody body = parseBody(request, entity, denied, replace, Map.of());
-        final FilterExpression restriction = policy.restriction(request.user(), entity);
+        final FilterExpression restriction = policy.restriction(request.getUser(), entity);
         final Dao<OrmEntity> dao = daoOf(entity);
         return collection.getDataManager().callTransaction(conn -> {
-            final OrmEntity found = load(conn, dao, entity.idField(), id, restriction);
+            final OrmEntity found = load(conn, dao, entity.getIdField(), id, restriction);
             if (found == null || reveal(request, conn, entity, found) == null) {
-                throw rollback(404, "There is no such " + entity.className() + ".", Map.of());
+                throw rollback(404, "There is no such " + entity.getClassName() + ".", Map.of());
             }
             checkPrecondition(request, entity, found);
             try {
@@ -1278,8 +1461,8 @@ public class OrmRestHandler<U> {
             } catch (RestException e) {
                 throw new Rollback(e);
             }
-            checkReferences(conn, entity, found, body.written());
-            runHook(() -> policy.beforeWrite(request.user(), entity, RestOperation.UPDATE, found, conn));
+            checkReferences(conn, entity, found, body.getWritten());
+            runHook(() -> policy.beforeWrite(request.getUser(), entity, RestOperation.UPDATE, found, conn));
             dao.update(conn, found);
             final OrmEntity result = loadVisible(request, conn, entity, id);
             if (result == null) {
@@ -1291,15 +1474,15 @@ public class OrmRestHandler<U> {
 
     private RestResponse delete(final RestRequest<U> request, final ApiEntity entity, final long id) throws DatabaseError {
         authorize(request, entity, RestOperation.DELETE);
-        final FilterExpression restriction = policy.restriction(request.user(), entity);
+        final FilterExpression restriction = policy.restriction(request.getUser(), entity);
         final Dao<OrmEntity> dao = daoOf(entity);
         return collection.getDataManager().callTransaction(conn -> {
-            final OrmEntity found = load(conn, dao, entity.idField(), id, restriction);
+            final OrmEntity found = load(conn, dao, entity.getIdField(), id, restriction);
             if (found == null || reveal(request, conn, entity, found) == null) {
-                throw rollback(404, "There is no such " + entity.className() + ".", Map.of());
+                throw rollback(404, "There is no such " + entity.getClassName() + ".", Map.of());
             }
             checkPrecondition(request, entity, found);
-            runHook(() -> policy.beforeWrite(request.user(), entity, RestOperation.DELETE, found, conn));
+            runHook(() -> policy.beforeWrite(request.getUser(), entity, RestOperation.DELETE, found, conn));
             dao.delete(conn, found);
             return RestResponse.empty(204, Map.of());
         });
@@ -1307,7 +1490,7 @@ public class OrmRestHandler<U> {
 
     @SuppressWarnings("unchecked")
     private OrmEntity newInstance(final ApiEntity entity) {
-        return ((EntityDispatchTable<OrmEntity, Uplink>) entity.table()).createNewInstance((Uplink) collection);
+        return ((EntityDispatchTable<OrmEntity, Uplink>) entity.getTable()).createNewInstance((Uplink) collection);
     }
 
     private static boolean isConstraintViolation(final Throwable error) {
@@ -1372,16 +1555,16 @@ public class OrmRestHandler<U> {
 
     @SuppressWarnings("unchecked")
     private Dao<OrmEntity> daoOf(final ApiEntity entity) {
-        final Dao<? extends OrmEntity> dao = collection.getDao(entity.className());
+        final Dao<? extends OrmEntity> dao = collection.getDao(entity.getClassName());
         if (dao == null) {
-            throw new IllegalStateException("no DAO for " + entity.className());
+            throw new IllegalStateException("no DAO for " + entity.getClassName());
         }
         return (Dao<OrmEntity>) dao;
     }
 
     @SuppressWarnings("unchecked")
     private static @Nullable Object valueOf(final ApiFields entity, final String fieldName, final OrmObject instance) {
-        final AttributeLookupHandler<OrmObject> handler = (AttributeLookupHandler<OrmObject>) entity.table().get(fieldName);
+        final AttributeLookupHandler<OrmObject> handler = (AttributeLookupHandler<OrmObject>) entity.getTable().get(fieldName);
         try {
             return unwrap(handler.lookupAttribute(instance));
         } catch (RuntimeException e) {
@@ -1408,9 +1591,9 @@ public class OrmRestHandler<U> {
 
     private @NotNull List<Map<String, Object>> toTrees(final DatabaseConnection conn, final ApiFields entity, final List<? extends OrmObject> instances, final Set<String> denied, final boolean includeLazy) throws DatabaseError {
         final List<ApiField> fields = new ArrayList<>();
-        for (final ApiField field : entity.fields()) {
-            final boolean lazy = Boolean.TRUE.equals(entity.table().getMetaData(field.name(), JanitorOrm.MetaData.LAZY_LOAD));
-            if (!denied.contains(field.name()) && (includeLazy || !lazy)) {
+        for (final ApiField field : entity.getFields()) {
+            final boolean lazy = Boolean.TRUE.equals(entity.getTable().getMetaData(field.getName(), JanitorOrm.MetaData.LAZY_LOAD));
+            if (!denied.contains(field.getName()) && (includeLazy || !lazy)) {
                 fields.add(field);
             }
         }
@@ -1419,8 +1602,8 @@ public class OrmRestHandler<U> {
         for (final OrmObject instance : instances) {
             final Map<String, Object> tree = JsonTree.object();
             for (final ApiField field : fields) {
-                final Object value = valueOf(entity, field.name(), instance);
-                tree.put(field.name(), field.isReference() ? referenceValue(conn, field, value, keysOfTargets) : plainValue(value));
+                final Object value = valueOf(entity, field.getName(), instance);
+                tree.put(field.getName(), field.isReference() ? referenceValue(conn, field, value, keysOfTargets) : plainValue(value));
             }
             trees.add(tree);
         }
@@ -1431,13 +1614,13 @@ public class OrmRestHandler<U> {
     private Map<String, Map<Long, String>> prefetchKeys(final DatabaseConnection conn, final ApiFields entity, final List<ApiField> fields, final List<? extends OrmObject> instances) throws DatabaseError {
         final Map<String, Set<Long>> idsOfTargets = new HashMap<>();
         for (final ApiField field : fields) {
-            if (!field.isReference() || !field.referenceByKey()) {
+            if (!field.isReference() || !field.isReferenceByKey()) {
                 continue;
             }
             for (final OrmObject instance : instances) {
-                final Object value = valueOf(entity, field.name(), instance);
+                final Object value = valueOf(entity, field.getName(), instance);
                 if ((value instanceof ForeignKeyInteger<?> || value instanceof ForeignKeySearchResult<?>) && !((ForeignKey<?>) value).isNull()) {
-                    idsOfTargets.computeIfAbsent(field.referencedEntity(), k -> new HashSet<>()).add(((ForeignKey<?>) value).getId());
+                    idsOfTargets.computeIfAbsent(field.getReferencedEntity(), k -> new HashSet<>()).add(((ForeignKey<?>) value).getId());
                 }
             }
         }
@@ -1462,7 +1645,7 @@ public class OrmRestHandler<U> {
         if (!(value instanceof ForeignKey<?> reference) || reference.isNull()) {
             return null;
         }
-        if (!field.referenceByKey()) {
+        if (!field.isReferenceByKey()) {
             return reference.getId();
         }
         if (reference instanceof ForeignKeyString<?> byKey) {
@@ -1471,7 +1654,7 @@ public class OrmRestHandler<U> {
         if (reference instanceof ForeignKeyIdentity<?> identity && identity.getIdentity().getKey() != null) {
             return identity.getIdentity().getKey();
         }
-        final String prefetched = keysOfTargets.getOrDefault(field.referencedEntity(), Map.of()).get(reference.getId());
+        final String prefetched = keysOfTargets.getOrDefault(field.getReferencedEntity(), Map.of()).get(reference.getId());
         if (prefetched != null) {
             return prefetched;
         }

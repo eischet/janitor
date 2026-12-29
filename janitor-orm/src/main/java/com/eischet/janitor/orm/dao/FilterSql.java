@@ -184,7 +184,7 @@ class FilterSql {
             throw new MalformedExpression("missing column for field '" + field + "' of path '" + path + "'");
         }
         final @Nullable ColumnMapping<?> mapping = mappingForColumn.get(column);
-        final @Nullable String referenceType = mapping == null ? null : mapping.referenceType();
+        final @Nullable String referenceType = mapping == null ? null : mapping.getReferenceType();
         if (referenceType == null) {
             throw new MalformedExpression("field '" + field + "' does not refer to another entity, so the path '" + path + "' is invalid");
         }

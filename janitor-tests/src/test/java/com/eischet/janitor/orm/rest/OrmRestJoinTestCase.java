@@ -77,14 +77,14 @@ public class OrmRestJoinTestCase extends JanitorTest {
     }
 
     private static List<String> values(final RestResponse response, final String name) {
-        final JList items = (JList) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("items"));
+        final JList items = (JList) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("items"));
         return items.stream().map(item -> String.valueOf(((JMap) item).get(Janitor.string(name)).janitorGetHostValue())).sorted().toList();
     }
 
     @Test
     public void recordsAreListedByPartOfTheirKey() {
         final RestResponse byTeam = send("GET", null, "team", "alpha");
-        assertEquals(200, byTeam.status(), byTeam.body());
+        assertEquals(200, byTeam.getStatus(), byTeam.getBody());
         assertEquals(List.of("ann", "bob"), values(byTeam, "member"));
         assertEquals(List.of("dev"), values(send("GET", null, "team", "alpha", "member", "bob"), "role"));
         assertEquals(List.of("lead"), values(send("GET", null, "team", "alpha", "role", "lead"), "role"), "other properties narrow it down");
@@ -93,33 +93,33 @@ public class OrmRestJoinTestCase extends JanitorTest {
 
     @Test
     public void listingNeedsAReferenceOfTheKey() {
-        assertEquals(400, send("GET", null).status());
-        assertEquals(400, send("GET", null, "role", "dev").status());
-        assertEquals(400, send("GET", null, "nope", "x").status());
+        assertEquals(400, send("GET", null).getStatus());
+        assertEquals(400, send("GET", null, "role", "dev").getStatus());
+        assertEquals(400, send("GET", null, "nope", "x").getStatus());
     }
 
     @Test
     public void postMergesARecord() {
         final RestResponse created = send("POST", "{\"team\": \"beta\", \"member\": \"ann\", \"role\": \"guest\"}");
-        assertEquals(200, created.status(), created.body());
+        assertEquals(200, created.getStatus(), created.getBody());
         assertEquals(List.of("guest"), values(send("GET", null, "team", "beta"), "role"));
-        assertEquals(200, send("POST", "{\"team\": \"beta\", \"member\": \"ann\", \"role\": \"lead\"}").status());
+        assertEquals(200, send("POST", "{\"team\": \"beta\", \"member\": \"ann\", \"role\": \"lead\"}").getStatus());
         assertEquals(List.of("lead"), values(send("GET", null, "team", "beta"), "role"), "the same key changes the record");
-        assertEquals(400, send("POST", "{\"team\": \"beta\", \"role\": \"x\"}").status(), "the key is incomplete");
-        assertEquals(400, send("POST", "{\"team\": \"beta\", \"member\": \"nobody\"}").status(), "a reference to something that does not exist");
+        assertEquals(400, send("POST", "{\"team\": \"beta\", \"role\": \"x\"}").getStatus(), "the key is incomplete");
+        assertEquals(400, send("POST", "{\"team\": \"beta\", \"member\": \"nobody\"}").getStatus(), "a reference to something that does not exist");
     }
 
     @Test
     public void deleteNeedsTheWholeKey() {
-        assertEquals(400, send("DELETE", null, "team", "alpha").status());
-        assertEquals(204, send("DELETE", null, "team", "alpha", "member", "bob").status());
+        assertEquals(400, send("DELETE", null, "team", "alpha").getStatus());
+        assertEquals(204, send("DELETE", null, "team", "alpha", "member", "bob").getStatus());
         assertEquals(List.of("ann"), values(send("GET", null, "team", "alpha"), "member"));
-        assertEquals(404, send("DELETE", null, "team", "alpha", "member", "bob").status());
+        assertEquals(404, send("DELETE", null, "team", "alpha", "member", "bob").getStatus());
     }
 
     @Test
     public void theDescriptionHasThePath() {
-        final String description = handler.handle(RestRequest.of("GET", "/openapi.json", null)).body();
+        final String description = handler.handle(RestRequest.of("GET", "/openapi.json", null)).getBody();
         assertTrue(description.contains("\"/memberships\""), description);
         assertTrue(description.contains("mergeMembershipRecord") && description.contains("deleteMembershipRecord"), description);
     }

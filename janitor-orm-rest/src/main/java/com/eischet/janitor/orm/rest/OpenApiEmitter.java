@@ -73,32 +73,32 @@ public class OpenApiEmitter {
     public synchronized @NotNull Map<String, Object> build() {
         usesUnauthorized = false;
         final String restrictions = "Rows and properties can be restricted depending on who is calling; this description shows all of them.";
-        final Map<String, Object> info = JsonTree.object("title", options.title(), "version", options.version(),
-                "description", options.description() == null ? restrictions : options.description() + " " + restrictions);
+        final Map<String, Object> info = JsonTree.object("title", options.getTitle(), "version", options.getVersion(),
+                "description", options.getDescription() == null ? restrictions : options.getDescription() + " " + restrictions);
         final Map<String, Object> document = JsonTree.object("openapi", "3.1.0", "info", info);
-        if (options.serverUrl() != null) {
-            document.put("servers", List.of(JsonTree.object("url", options.serverUrl())));
+        if (options.getServerUrl() != null) {
+            document.put("servers", List.of(JsonTree.object("url", options.getServerUrl())));
         }
         final Map<String, Object> paths = JsonTree.object();
         final Map<String, Object> schemas = JsonTree.object();
         addCommonSchemas(schemas);
         for (final ApiEntity entity : model.getEntities()) {
-            schemas.put(entity.className(), OrmSchemaBuilder.entitySchema(entity));
-            schemas.put(entity.className() + "Page", pageSchema(entity.className()));
+            schemas.put(entity.getClassName(), OrmSchemaBuilder.entitySchema(entity));
+            schemas.put(entity.getClassName() + "Page", pageSchema(entity.getClassName()));
             addPaths(paths, entity);
         }
         for (final ApiSubresource sub : model.getSubresources()) {
             addSubresourcePaths(paths, sub);
         }
         for (final ApiJoin join : model.getJoins()) {
-            schemas.put(join.className() + "Record", OrmSchemaBuilder.entitySchema(join));
-            schemas.put(join.className() + "RecordPage", pageSchema(join.className() + "Record"));
+            schemas.put(join.getClassName() + "Record", OrmSchemaBuilder.entitySchema(join));
+            schemas.put(join.getClassName() + "RecordPage", pageSchema(join.getClassName() + "Record"));
             addJoinPaths(paths, join);
         }
         for (final ApiLink link : model.getLinks()) {
-            if (!schemas.containsKey(link.className())) {
-                schemas.put(link.className(), OrmSchemaBuilder.entitySchema(link));
-                schemas.put(link.className() + "Page", pageSchema(link.className()));
+            if (!schemas.containsKey(link.getClassName())) {
+                schemas.put(link.getClassName(), OrmSchemaBuilder.entitySchema(link));
+                schemas.put(link.getClassName() + "Page", pageSchema(link.getClassName()));
             }
             addLinkPaths(paths, link);
         }
@@ -111,14 +111,14 @@ public class OpenApiEmitter {
                     "content", JsonTree.object(PROBLEM_JSON, JsonTree.object("schema", ref("Problem")))));
         }
         final Map<String, Object> components = JsonTree.object("schemas", schemas, "responses", responses);
-        if (!options.securitySchemes().isEmpty()) {
+        if (!options.getSecuritySchemes().isEmpty()) {
             final Map<String, Object> schemes = JsonTree.object();
-            options.securitySchemes().forEach((name, scheme) -> schemes.put(name, scheme.toTree()));
+            options.getSecuritySchemes().forEach((name, scheme) -> schemes.put(name, scheme.toTree()));
             components.put("securitySchemes", schemes);
         }
         document.put("components", components);
-        if (!options.security().isEmpty()) {
-            document.put("security", options.security().stream().map(ApiSecurityRequirement::toTree).toList());
+        if (!options.getSecurity().isEmpty()) {
+            document.put("security", options.getSecurity().stream().map(ApiSecurityRequirement::toTree).toList());
         }
         return document;
     }
@@ -212,7 +212,7 @@ public class OpenApiEmitter {
         listParameters.add(JsonTree.object(
                 "name", "sort", "in", "query", "required", Boolean.FALSE,
                 "description", "Comma-separated property names; a leading minus sorts descending. Sortable properties: " + sortable + "."
-                        + (entity.defaultSort() == null ? "" : " Default: " + entity.defaultSort() + "."),
+                        + (entity.getDefaultSort() == null ? "" : " Default: " + entity.getDefaultSort() + "."),
                 "schema", JsonTree.object("type", "string")));
         listParameters.add(JsonTree.object(
                 "name", "page", "in", "query", "required", Boolean.FALSE,
@@ -220,8 +220,8 @@ public class OpenApiEmitter {
                 "schema", JsonTree.object("type", "integer", "minimum", 0L, "default", 0L)));
         listParameters.add(JsonTree.object(
                 "name", "size", "in", "query", "required", Boolean.FALSE,
-                "description", "The page size; at most " + entity.maxPageSize() + ".",
-                "schema", JsonTree.object("type", "integer", "minimum", 1L, "maximum", (long) entity.maxPageSize(), "default", (long) OrmApiModel.DEFAULT_PAGE_SIZE)));
+                "description", "The page size; at most " + entity.getMaxPageSize() + ".",
+                "schema", JsonTree.object("type", "integer", "minimum", 1L, "maximum", (long) entity.getMaxPageSize(), "default", (long) OrmApiModel.DEFAULT_PAGE_SIZE)));
         listParameters.add(JsonTree.object(
                 "name", OrmRestHandler.INCLUDE_DISCONTINUED, "in", "query", "required", Boolean.FALSE,
                 "description", DISCONTINUED_DESCRIPTION,
@@ -230,8 +230,8 @@ public class OpenApiEmitter {
     }
 
     private void addPaths(final Map<String, Object> paths, final ApiEntity entity) {
-        final String base = "/" + entity.path();
-        final String name = entity.className();
+        final String base = "/" + entity.getPath();
+        final String name = entity.getClassName();
         final List<Object> listParameters = listParameters(entity);
 
         final Map<String, Object> pageResponse = JsonTree.object("description", "One page of " + name + " entities.",
@@ -285,7 +285,7 @@ public class OpenApiEmitter {
         }
         if (entity.allows(RestOperation.DELETE)) {
             final List<Object> parameters = new ArrayList<>(List.of(idParameter));
-            if (entity.versionField() != null) {
+            if (entity.getVersionField() != null) {
                 parameters.add(ifMatchParameter(entity));
             }
             final Map<String, Object> responses = JsonTree.object("204", JsonTree.object("description", "The entity was deleted."), "403", responseRef("Forbidden"), "404", responseRef("NotFound"), "409", responseRef("Conflict"));
@@ -322,7 +322,7 @@ public class OpenApiEmitter {
             if (own != null) {
                 operation.put("security", own.stream().map(ApiSecurityRequirement::toTree).toList());
             }
-            if (ApiSecurityRequirement.requiresAuthentication(own != null ? own : options.security())) {
+            if (ApiSecurityRequirement.requiresAuthentication(own != null ? own : options.getSecurity())) {
                 ((Map<String, Object>) operation.get("responses")).put("401", responseRef("Unauthorized"));
                 usesUnauthorized = true;
             }
@@ -336,23 +336,23 @@ public class OpenApiEmitter {
 
     /** {@code /parents/{id}/children}: the entities below another entity, listed and created like the ones at their own path. */
     private void addSubresourcePaths(final Map<String, Object> paths, final ApiSubresource sub) {
-        final ApiEntity child = sub.child();
-        final ApiEntity parent = sub.parent();
-        final String name = child.className();
+        final ApiEntity child = sub.getChild();
+        final ApiEntity parent = sub.getParent();
+        final String name = child.getClassName();
         final Map<String, Object> item = JsonTree.object();
         final Map<String, Object> notFound = JsonTree.object("404", responseRef("NotFound"));
         if (child.allows(RestOperation.LIST)) {
             final List<Object> parameters = new ArrayList<>();
-            parameters.add(idParameter("id", "The id of the " + parent.className() + "."));
+            parameters.add(idParameter("id", "The id of the " + parent.getClassName() + "."));
             parameters.addAll(listParameters(child));
             final Map<String, Object> responses = JsonTree.object(
-                    "200", JsonTree.object("description", "One page of the " + name + " entities of the " + parent.className() + ".",
+                    "200", JsonTree.object("description", "One page of the " + name + " entities of the " + parent.getClassName() + ".",
                             "content", JsonTree.object(JSON, JsonTree.object("schema", ref(name + "Page")))),
                     "400", responseRef("BadRequest"), "403", responseRef("Forbidden"));
             responses.putAll(notFound);
             item.put("get", JsonTree.object(
-                    "operationId", "list" + name + "Of" + parent.className(),
-                    "summary", "Lists the " + name + " entities of a " + parent.className(),
+                    "operationId", "list" + name + "Of" + parent.getClassName(),
+                    "summary", "Lists the " + name + " entities of a " + parent.getClassName(),
                     "tags", List.of(name),
                     "parameters", parameters,
                     "responses", responses));
@@ -364,41 +364,41 @@ public class OpenApiEmitter {
             final Map<String, Object> responses = JsonTree.object("201", created, "400", responseRef("BadRequest"), "403", responseRef("Forbidden"), "409", responseRef("Conflict"));
             responses.putAll(notFound);
             item.put("post", JsonTree.object(
-                    "operationId", "create" + name + "In" + parent.className(),
-                    "summary", "Creates a " + name + " in a " + parent.className(),
-                    "description", createNote(child) + " The property '" + sub.field().name() + "' is set from the path; if the body has it, it has to name the same " + parent.className() + ".",
+                    "operationId", "create" + name + "In" + parent.getClassName(),
+                    "summary", "Creates a " + name + " in a " + parent.getClassName(),
+                    "description", createNote(child) + " The property '" + sub.getField().getName() + "' is set from the path; if the body has it, it has to name the same " + parent.getClassName() + ".",
                     "tags", List.of(name),
-                    "parameters", List.of(idParameter("id", "The id of the " + parent.className() + ".")),
+                    "parameters", List.of(idParameter("id", "The id of the " + parent.getClassName() + ".")),
                     "requestBody", entityBody(name),
                     "responses", responses));
         }
         if (!item.isEmpty()) {
             secure(item, method -> security.securityFor(child, method.equals("get") ? RestOperation.LIST : RestOperation.CREATE));
-            paths.put("/" + parent.path() + "/{id}/" + sub.path(), item);
+            paths.put("/" + parent.getPath() + "/{id}/" + sub.getPath(), item);
         }
     }
 
     /** {@code /users/{id}/groups} and {@code /users/{id}/groups/{groupId}}: the records of a join table below the entity at one end. */
     private void addLinkPaths(final Map<String, Object> paths, final ApiLink link) {
-        final String name = link.className();
-        final String base = "/" + link.parent().path() + "/{id}/" + link.path();
-        final String where = link.parent().className() + " to " + link.other().className();
-        final Map<String, Object> parentId = idParameter("id", "The id of the " + link.parent().className() + ".");
-        final Map<String, Object> otherId = idParameter("otherId", "The id of the " + link.other().className() + " at the other end.");
+        final String name = link.getClassName();
+        final String base = "/" + link.getParent().getPath() + "/{id}/" + link.getPath();
+        final String where = link.getParent().getClassName() + " to " + link.getOther().getClassName();
+        final Map<String, Object> parentId = idParameter("id", "The id of the " + link.getParent().getClassName() + ".");
+        final Map<String, Object> otherId = idParameter("otherId", "The id of the " + link.getOther().getClassName() + " at the other end.");
         final Map<String, Object> notFound = JsonTree.object("404", responseRef("NotFound"));
         if (link.allows(RestOperation.LIST)) {
             final List<Object> parameters = new ArrayList<>(List.of(parentId));
             parameters.add(JsonTree.object("name", "page", "in", "query", "required", Boolean.FALSE, "description", "The number of the page, starting at 0.",
                     "schema", JsonTree.object("type", "integer", "minimum", 0L, "default", 0L)));
-            parameters.add(JsonTree.object("name", "size", "in", "query", "required", Boolean.FALSE, "description", "The page size; at most " + link.other().maxPageSize() + ".",
-                    "schema", JsonTree.object("type", "integer", "minimum", 1L, "maximum", (long) link.other().maxPageSize(), "default", (long) OrmApiModel.DEFAULT_PAGE_SIZE)));
+            parameters.add(JsonTree.object("name", "size", "in", "query", "required", Boolean.FALSE, "description", "The page size; at most " + link.getOther().getMaxPageSize() + ".",
+                    "schema", JsonTree.object("type", "integer", "minimum", 1L, "maximum", (long) link.getOther().getMaxPageSize(), "default", (long) OrmApiModel.DEFAULT_PAGE_SIZE)));
             final Map<String, Object> responses = JsonTree.object(
                     "200", JsonTree.object("description", "One page of the links, in the order of the keys of the entities at the other end.",
                             "content", JsonTree.object(JSON, JsonTree.object("schema", ref(name + "Page")))),
                     "400", responseRef("BadRequest"), "403", responseRef("Forbidden"));
             responses.putAll(notFound);
             final Map<String, Object> listItem = JsonTree.object("get", JsonTree.object(
-                    "operationId", "list" + name + "Of" + link.parent().className() + "As" + capitalized(link.path()),
+                    "operationId", "list" + name + "Of" + link.getParent().getClassName() + "As" + capitalized(link.getPath()),
                     "summary", "Lists the links from a " + where,
                     "description", "Links cannot be filtered or sorted.",
                     "tags", List.of(name),
@@ -409,7 +409,7 @@ public class OpenApiEmitter {
         }
         final Map<String, Object> one = JsonTree.object();
         final List<Object> parameters = List.of(parentId, otherId);
-        final String suffix = link.parent().className() + "As" + capitalized(link.path());
+        final String suffix = link.getParent().getClassName() + "As" + capitalized(link.getPath());
         if (link.allows(RestOperation.GET)) {
             final Map<String, Object> responses = JsonTree.object(
                     "200", JsonTree.object("description", "The link.", "content", JsonTree.object(JSON, JsonTree.object("schema", ref(name)))),
@@ -448,14 +448,14 @@ public class OpenApiEmitter {
 
     /** {@code /join-records}: join records at a path of their own, listed by part of their key, merged, deleted by their whole key. */
     private void addJoinPaths(final Map<String, Object> paths, final ApiJoin join) {
-        final String name = join.className() + "Record"; // not the schema of the links, whose references are read-only
-        final List<String> references = join.keyFields().stream().filter(field -> Objects.requireNonNull(join.field(field)).isReference()).toList();
+        final String name = join.getClassName() + "Record"; // not the schema of the links, whose references are read-only
+        final List<String> references = join.getKeyFields().stream().filter(field -> Objects.requireNonNull(join.field(field)).isReference()).toList();
         final Map<String, Object> item = JsonTree.object();
         if (join.allows(RestOperation.LIST)) {
             final List<Object> parameters = new ArrayList<>();
-            for (final ApiField field : join.fields()) {
-                parameters.add(JsonTree.object("name", field.name(), "in", "query", "required", Boolean.FALSE,
-                        "description", field.isReference() ? "The " + field.referencedEntity() + ", by id or key." : "The value of " + field.name() + ".",
+            for (final ApiField field : join.getFields()) {
+                parameters.add(JsonTree.object("name", field.getName(), "in", "query", "required", Boolean.FALSE,
+                        "description", field.isReference() ? "The " + field.getReferencedEntity() + ", by id or key." : "The value of " + field.getName() + ".",
                         "schema", JsonTree.object("type", "string")));
             }
             parameters.add(JsonTree.object("name", "page", "in", "query", "required", Boolean.FALSE, "description", "The number of the page, starting at 0.",
@@ -476,7 +476,7 @@ public class OpenApiEmitter {
             item.put("post", JsonTree.object(
                     "operationId", "merge" + name,
                     "summary", "Creates a " + name + " record, or changes the one with the same key",
-                    "description", "The key of the record is " + join.keyFields() + "; references by id or key. Properties that are missing keep the values of a new record.",
+                    "description", "The key of the record is " + join.getKeyFields() + "; references by id or key. Properties that are missing keep the values of a new record.",
                     "tags", List.of(name),
                     "requestBody", entityBody(name),
                     "responses", JsonTree.object("200", JsonTree.object("description", "The record as it was stored.", "content", JsonTree.object(JSON, JsonTree.object("schema", ref(name)))),
@@ -484,10 +484,10 @@ public class OpenApiEmitter {
         }
         if (join.allows(RestOperation.DELETE)) {
             final List<Object> parameters = new ArrayList<>();
-            for (final String keyField : join.keyFields()) {
+            for (final String keyField : join.getKeyFields()) {
                 final ApiField field = Objects.requireNonNull(join.field(keyField));
                 parameters.add(JsonTree.object("name", keyField, "in", "query", "required", Boolean.TRUE,
-                        "description", field.isReference() ? "The " + field.referencedEntity() + ", by id or key." : "The value of " + keyField + ".",
+                        "description", field.isReference() ? "The " + field.getReferencedEntity() + ", by id or key." : "The value of " + keyField + ".",
                         "schema", JsonTree.object("type", "string")));
             }
             item.put("delete", JsonTree.object(
@@ -500,7 +500,7 @@ public class OpenApiEmitter {
         }
         if (!item.isEmpty()) {
             secure(item, method -> null);
-            paths.put("/" + join.path(), item);
+            paths.put("/" + join.getPath(), item);
         }
     }
 
@@ -520,7 +520,7 @@ public class OpenApiEmitter {
     }
 
     private static void addPreconditionResponses(final ApiEntity entity, final Map<String, Object> responses) {
-        if (entity.versionField() != null) {
+        if (entity.getVersionField() != null) {
             responses.put("412", responseRef("PreconditionFailed"));
             if (entity.requiresIfMatch()) {
                 responses.put("428", responseRef("PreconditionRequired"));
@@ -534,10 +534,10 @@ public class OpenApiEmitter {
         if (created) {
             headers.put("Location", JsonTree.object("description", "Where the new entity is, relative to this request.", "schema", JsonTree.object("type", "string")));
         }
-        if (entity.versionField() != null) {
+        if (entity.getVersionField() != null) {
             headers.put("ETag", JsonTree.object("description", "The version of the entity as stored.", "schema", JsonTree.object("type", "string")));
         }
-        if (entity.modifiedField() != null) {
+        if (entity.getModifiedField() != null) {
             headers.put("Last-Modified", JsonTree.object("description", "When the entity was last modified.", "schema", JsonTree.object("type", "string")));
         }
         return headers;
@@ -545,44 +545,44 @@ public class OpenApiEmitter {
 
     /** Explains which properties of the body count, since the schema is the one of reading. */
     private static String createNote(final ApiEntity entity) {
-        return writeNote(entity) + " Properties that are missing keep the values of a new " + entity.className() + ".";
+        return writeNote(entity) + " Properties that are missing keep the values of a new " + entity.getClassName() + ".";
     }
 
     private static String writeNote(final ApiEntity entity) {
-        return "The body has the properties of " + entity.className() + ". Read-only properties are ignored, so an entity that was read can be sent back. "
+        return "The body has the properties of " + entity.getClassName() + ". Read-only properties are ignored, so an entity that was read can be sent back. "
                 + "Properties that are not part of the API are refused.";
     }
 
     private Map<String, Object> updateOperation(final ApiEntity entity, final String operationId, final String summary, final Map<String, Object> idParameter, final boolean replace) {
         final List<Object> parameters = new ArrayList<>(List.of(idParameter));
-        if (entity.versionField() != null) {
+        if (entity.getVersionField() != null) {
             parameters.add(ifMatchParameter(entity));
         }
         final Map<String, Object> ok = JsonTree.object("description", "The entity, as it was stored.",
                 "headers", writeHeaders(entity, false),
-                "content", JsonTree.object(JSON, JsonTree.object("schema", ref(entity.className()))));
+                "content", JsonTree.object(JSON, JsonTree.object("schema", ref(entity.getClassName()))));
         final Map<String, Object> responses = JsonTree.object("200", ok, "400", responseRef("BadRequest"), "403", responseRef("Forbidden"), "404", responseRef("NotFound"), "409", responseRef("Conflict"));
         addPreconditionResponses(entity, responses);
         return JsonTree.object(
                 "operationId", operationId,
                 "summary", summary,
                 "description", writeNote(entity) + (replace ? " All required properties must be given; nullable ones that are missing are set to null." : " Properties that are missing are left as they are."),
-                "tags", List.of(entity.className()),
+                "tags", List.of(entity.getClassName()),
                 "parameters", parameters,
-                "requestBody", entityBody(entity.className()),
+                "requestBody", entityBody(entity.getClassName()),
                 "responses", responses);
     }
 
     private Map<String, Object> getOperation(final ApiEntity entity, final String operationId, final String summary, final Map<String, Object> parameter) {
         final Map<String, Object> headers = JsonTree.object();
-        if (entity.versionField() != null) {
+        if (entity.getVersionField() != null) {
             headers.put("ETag", JsonTree.object("description", "The version of the entity; send it as If-None-Match to get 304 if unchanged.", "schema", JsonTree.object("type", "string")));
         }
-        if (entity.modifiedField() != null) {
+        if (entity.getModifiedField() != null) {
             headers.put("Last-Modified", JsonTree.object("description", "When the entity was last modified.", "schema", JsonTree.object("type", "string")));
         }
         final Map<String, Object> ok = JsonTree.object("description", "The entity.",
-                "content", JsonTree.object(JSON, JsonTree.object("schema", ref(entity.className()))));
+                "content", JsonTree.object(JSON, JsonTree.object("schema", ref(entity.getClassName()))));
         if (!headers.isEmpty()) {
             ok.put("headers", headers);
         }
@@ -595,24 +595,24 @@ public class OpenApiEmitter {
         return JsonTree.object(
                 "operationId", operationId,
                 "summary", summary,
-                "tags", List.of(entity.className()),
+                "tags", List.of(entity.getClassName()),
                 "parameters", List.of(parameter),
                 "responses", responses);
     }
 
     /** Lazily loaded long texts are not part of lists; says so, or returns null if there are none. */
     private static String lazyNote(final ApiEntity entity) {
-        final String lazy = entity.fields().stream()
-                .filter(field -> Boolean.TRUE.equals(entity.table().getMetaData(field.name(), JanitorOrm.MetaData.LAZY_LOAD)))
-                .map(ApiField::name)
+        final String lazy = entity.getFields().stream()
+                .filter(field -> Boolean.TRUE.equals(entity.getTable().getMetaData(field.getName(), JanitorOrm.MetaData.LAZY_LOAD)))
+                .map(ApiField::getName)
                 .collect(Collectors.joining(", "));
         return lazy.isEmpty() ? null : "The properties " + lazy + " are only included when getting a single entity, not in lists.";
     }
 
     private static String fieldNames(final ApiEntity entity, final boolean filter) {
-        final String names = entity.fields().stream()
-                .filter(field -> filter ? field.filterable() : field.sortable())
-                .map(ApiField::name)
+        final String names = entity.getFields().stream()
+                .filter(field -> filter ? field.isFilterable() : field.isSortable())
+                .map(ApiField::getName)
                 .collect(Collectors.joining(", "));
         return names.isEmpty() ? "none" : names;
     }

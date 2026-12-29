@@ -64,7 +64,7 @@ public class ApplyMethodTestCase extends JanitorTest {
     }
 
     private static boolean hasApply(final GenericDispatchTable<?> table) {
-        return table.getDirectAttributes().stream().anyMatch(attribute -> attribute.name().equals("apply"));
+        return table.getDirectAttributes().stream().anyMatch(attribute -> attribute.getName().equals("apply"));
     }
 
     @Test
@@ -75,7 +75,7 @@ public class ApplyMethodTestCase extends JanitorTest {
 
     @Test
     void objectWithWritablePropertiesListsApplyFirst() throws Exception {
-        assertEquals("apply", Mail.DISPATCH.getDirectAttributes().getFirst().name());
+        assertEquals("apply", Mail.DISPATCH.getDirectAttributes().getFirst().getName());
         final Mail mail = new Mail();
         evaluate("mail.apply({title: 'Hello'});", g -> g.bind("mail", mail));
         assertEquals("Hello", mail.title);

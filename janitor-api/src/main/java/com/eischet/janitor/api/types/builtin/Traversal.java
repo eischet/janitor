@@ -6,12 +6,43 @@ package com.eischet.janitor.api.types.builtin;
 import com.eischet.janitor.api.types.JanitorObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.util.Objects;
 
 /**
  * An operation that is going through the elements of a list or map, on the current thread. Coming across the same list or map again while
  * the operation is still inside of it means that it contains itself, and that the operation would never end.
  */
-public record Traversal(@NotNull Operation operation, @NotNull JanitorObject container, @Nullable JanitorObject comparedWith, @Nullable Traversal outer) implements AutoCloseable {
+public class Traversal implements AutoCloseable {
+    private final @NotNull Operation operation;
+    private final @NotNull JanitorObject container;
+    private final @Nullable JanitorObject comparedWith;
+    private final @Nullable Traversal outer;
+
+    public Traversal(final @NotNull Operation operation,
+                     final @NotNull JanitorObject container,
+                     final @Nullable JanitorObject comparedWith,
+                     final @Nullable Traversal outer) {
+        this.operation = operation;
+        this.container = container;
+        this.comparedWith = comparedWith;
+        this.outer = outer;
+    }
+
+    public @NotNull Operation getOperation() {
+        return operation;
+    }
+
+    public @NotNull JanitorObject getContainer() {
+        return container;
+    }
+
+    public @Nullable JanitorObject getComparedWith() {
+        return comparedWith;
+    }
+
+    public @Nullable Traversal getOuter() {
+        return outer;
+    }
 
     /** What is being done with a list or map. */
     public enum Operation {TEXT, HOST_TEXT, JSON, COMPARE, HASH}
@@ -57,5 +88,29 @@ public record Traversal(@NotNull Operation operation, @NotNull JanitorObject con
         } else {
             RUNNING.set(outer);
         }
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Traversal that)) {
+            return false;
+        }
+        return Objects.equals(operation, that.operation)
+                && Objects.equals(container, that.container)
+                && Objects.equals(comparedWith, that.comparedWith)
+                && Objects.equals(outer, that.outer);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(operation, container, comparedWith, outer);
+    }
+
+    @Override
+    public String toString() {
+        return "Traversal[operation=" + operation + ", container=" + container + ", comparedWith=" + comparedWith + ", outer=" + outer + "]";
     }
 }

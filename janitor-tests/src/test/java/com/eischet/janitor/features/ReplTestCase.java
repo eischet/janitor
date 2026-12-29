@@ -187,15 +187,15 @@ public class ReplTestCase extends JanitorTest {
         }
 
         final Map<String, ScriptBindings.Declaration> declared = repl.declarations().stream()
-                .collect(Collectors.toMap(ScriptBindings.Declaration::name, Function.identity()));
+                .collect(Collectors.toMap(ScriptBindings.Declaration::getName, Function.identity()));
         assertEquals(205, declared.size());
-        assertEquals(ScriptType.MAP, declared.get("host").type());
-        assertEquals(ScriptType.INT, declared.get("answer").type());
-        assertEquals("the answer", declared.get("answer").help());
-        assertEquals(ScriptType.STRING, declared.get("name").type());
-        assertInstanceOf(ScriptType.ListOf.class, declared.get("items").type());
-        assertEquals(ScriptType.DATE, declared.get("when").type());
-        assertEquals(ScriptType.INT, declared.get("v199").type());
+        assertEquals(ScriptType.MAP, declared.get("host").getType());
+        assertEquals(ScriptType.INT, declared.get("answer").getType());
+        assertEquals("the answer", declared.get("answer").getHelp());
+        assertEquals(ScriptType.STRING, declared.get("name").getType());
+        assertInstanceOf(ScriptType.ListOf.class, declared.get("items").getType());
+        assertEquals(ScriptType.DATE, declared.get("when").getType());
+        assertEquals(ScriptType.INT, declared.get("v199").getType());
     }
 
     @Test
@@ -204,7 +204,7 @@ public class ReplTestCase extends JanitorTest {
         final JanitorRepl repl = new JanitorRepl(rt, new FakeLoggingIO());
         repl.parse("x = 1;");
         repl.parse("x = 'now a string';");
-        assertEquals(ScriptType.STRING, repl.declarations().stream().filter(d -> d.name().equals("x")).findFirst().orElseThrow().type());
+        assertEquals(ScriptType.STRING, repl.declarations().stream().filter(d -> d.getName().equals("x")).findFirst().orElseThrow().getType());
     }
 
 
@@ -315,7 +315,7 @@ public class ReplTestCase extends JanitorTest {
         rt.resetOutput();
         repl.parse("print(_);");
         assertEquals("mine\n", rt.getAllOutput());
-        assertEquals(1, repl.declarations().stream().filter(d -> d.name().equals("_")).count(), "the user's own _ is a variable of the session");
+        assertEquals(1, repl.declarations().stream().filter(d -> d.getName().equals("_")).count(), "the user's own _ is a variable of the session");
     }
 
     @Test
@@ -323,7 +323,7 @@ public class ReplTestCase extends JanitorTest {
         final OutputCatchingTestRuntime rt = OutputCatchingTestRuntime.fresh();
         final JanitorRepl repl = new JanitorRepl(rt, new FakeLoggingIO());
         repl.parse("1;");
-        assertEquals(0, repl.declarations().stream().filter(d -> d.name().equals("_")).count());
+        assertEquals(0, repl.declarations().stream().filter(d -> d.getName().equals("_")).count());
     }
 
 }

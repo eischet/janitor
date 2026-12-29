@@ -105,8 +105,8 @@ public class OrmApiModel {
         checkUniquePaths(subresources, links);
         final List<ApiJoin> joins = buildJoins(collection, selection);
         for (final ApiJoin join : joins) {
-            if (entityAt(result, join.path()) != null || joins.stream().filter(other -> other.path().equals(join.path())).count() > 1) {
-                throw new IllegalStateException("the path '" + join.path() + "' is used twice");
+            if (entityAt(result, join.getPath()) != null || joins.stream().filter(other -> other.getPath().equals(join.getPath())).count() > 1) {
+                throw new IllegalStateException("the path '" + join.getPath() + "' is used twice");
             }
         }
         return new OrmApiModel(result, subresources, links, joins);
@@ -114,7 +114,7 @@ public class OrmApiModel {
 
     private static ApiEntity entityNamed(final List<ApiEntity> entities, final String className) {
         for (final ApiEntity entity : entities) {
-            if (entity.className().equals(className)) {
+            if (entity.getClassName().equals(className)) {
                 return entity;
             }
         }
@@ -124,14 +124,14 @@ public class OrmApiModel {
     private static List<ApiSubresource> buildSubresources(final List<ApiEntity> entities, final boolean partial) {
         final List<ApiSubresource> result = new ArrayList<>();
         for (final ApiEntity child : entities) {
-            for (final ApiField field : child.fields()) {
-                final String path = child.table().getMetaData(field.name(), RestMetaData.SUB_PATH);
+            for (final ApiField field : child.getFields()) {
+                final String path = child.getTable().getMetaData(field.getName(), RestMetaData.SUB_PATH);
                 if (path == null) {
                     continue;
                 }
-                final String parentName = field.isReference() ? field.referencedEntity() : child.table().getMetaData(field.name(), RestMetaData.SUB_PARENT);
+                final String parentName = field.isReference() ? field.getReferencedEntity() : child.getTable().getMetaData(field.getName(), RestMetaData.SUB_PARENT);
                 if (parentName == null) {
-                    throw new IllegalStateException("the sub-resource '" + path + "' is declared on " + child.className() + "." + field.name()
+                    throw new IllegalStateException("the sub-resource '" + path + "' is declared on " + child.getClassName() + "." + field.getName()
                                                     + ", which is not a reference and does not name its parent");
                 }
                 final ApiEntity parent = entityNamed(entities, parentName);
@@ -139,7 +139,7 @@ public class OrmApiModel {
                     continue;
                 }
                 if (parent == null) {
-                    throw new IllegalStateException("the sub-resource '" + path + "' of " + child.className() + "." + field.name() + " is below " + parentName + ", which is not exposed");
+                    throw new IllegalStateException("the sub-resource '" + path + "' of " + child.getClassName() + "." + field.getName() + " is below " + parentName + ", which is not exposed");
                 }
                 result.add(new ApiSubresource(path, parent, child, field));
             }
@@ -149,7 +149,7 @@ public class OrmApiModel {
 
     private static @Nullable ApiEntity entityAt(final List<ApiEntity> entities, final String path) {
         for (final ApiEntity entity : entities) {
-            if (entity.path().equals(path)) {
+            if (entity.getPath().equals(path)) {
                 return entity;
             }
         }
@@ -197,11 +197,11 @@ public class OrmApiModel {
             }
             final List<String> keyFields = new ArrayList<>();
             for (final String keyColumn : dao.getPrimaryKeyColumns()) {
-                final ApiField keyField = fields.stream().filter(field -> field.column().equalsIgnoreCase(keyColumn)).findFirst().orElse(null);
+                final ApiField keyField = fields.stream().filter(field -> field.getColumn().equalsIgnoreCase(keyColumn)).findFirst().orElse(null);
                 if (keyField == null) {
                     throw new IllegalStateException("the join records at '" + path + "' do not expose the key column " + keyColumn);
                 }
-                keyFields.add(keyField.name());
+                keyFields.add(keyField.getName());
             }
             final Set<RestOperation> offered = new HashSet<>();
             for (final RestOperation operation : (operations == null ? RestOperations.READ_ONLY : operations).set()) {
@@ -242,14 +242,14 @@ public class OrmApiModel {
      * Whether both ends of a link are entities of the model; used to leave out links of a partial model.
      */
     private static boolean connectsExposed(final List<ApiEntity> entities, final DispatchTable<?> table, final RestLink link) {
-        final String from = table.getMetaData(link.fromField(), Janitor.MetaData.REF);
-        final String to = table.getMetaData(link.toField(), Janitor.MetaData.REF);
+        final String from = table.getMetaData(link.getFromField(), Janitor.MetaData.REF);
+        final String to = table.getMetaData(link.getToField(), Janitor.MetaData.REF);
         return from != null && to != null && entityNamed(entities, from) != null && entityNamed(entities, to) != null;
     }
 
     private static ApiLink buildLink(final OrmDaoCollection<?> collection, final List<ApiEntity> entities, final JoinDao<? extends OrmJoined> dao, final String joinName,
                                      final DispatchTable<?> table, final RestLink link, final Set<RestOperation> operations) {
-        final String where = "the link '" + link.path() + "' of " + joinName;
+        final String where = "the link '" + link.getPath() + "' of " + joinName;
         final List<ApiField> fields = new ArrayList<>();
         for (final String name : table.streamAttributeNames().toList()) {
             final String column = table.getMetaData(name, JanitorOrm.MetaData.COLUMN_NAME);
@@ -260,22 +260,22 @@ public class OrmApiModel {
             if (!OrmPropertyHandle.isAvailableIn(table.getMetaData(name, JanitorOrm.MetaData.VERSION_RANGE), collection.getSchemaVersion())) {
                 continue;
             }
-            final boolean pointsAlong = name.equals(link.fromField()) || name.equals(link.toField());
+            final boolean pointsAlong = name.equals(link.getFromField()) || name.equals(link.getToField());
             fields.add(buildField(collection, table, name, column, columnType, pointsAlong));
         }
-        final ApiField from = fields.stream().filter(field -> field.name().equals(link.fromField())).findFirst().orElse(null);
-        final ApiField to = fields.stream().filter(field -> field.name().equals(link.toField())).findFirst().orElse(null);
-        if (from == null || to == null || !from.isReference() || !to.isReference() || from.name().equals(to.name())) {
-            throw new IllegalStateException(where + " needs two different reference properties '" + link.fromField() + "' and '" + link.toField() + "'");
+        final ApiField from = fields.stream().filter(field -> field.getName().equals(link.getFromField())).findFirst().orElse(null);
+        final ApiField to = fields.stream().filter(field -> field.getName().equals(link.getToField())).findFirst().orElse(null);
+        if (from == null || to == null || !from.isReference() || !to.isReference() || from.getName().equals(to.getName())) {
+            throw new IllegalStateException(where + " needs two different reference properties '" + link.getFromField() + "' and '" + link.getToField() + "'");
         }
-        final ApiEntity parent = entityNamed(entities, from.referencedEntity());
-        final ApiEntity other = entityNamed(entities, to.referencedEntity());
+        final ApiEntity parent = entityNamed(entities, from.getReferencedEntity());
+        final ApiEntity other = entityNamed(entities, to.getReferencedEntity());
         if (parent == null || other == null) {
-            throw new IllegalStateException(where + " connects " + from.referencedEntity() + " and " + to.referencedEntity() + ", and both have to be exposed");
+            throw new IllegalStateException(where + " connects " + from.getReferencedEntity() + " and " + to.getReferencedEntity() + ", and both have to be exposed");
         }
         final Set<String> key = Set.copyOf(dao.getPrimaryKeyColumns());
-        if (!key.contains(from.column()) || !key.contains(to.column())) {
-            throw new IllegalStateException(where + " cannot address its records: the primary key is " + dao.getPrimaryKeyColumns() + ", but has to contain " + from.column() + " and " + to.column());
+        if (!key.contains(from.getColumn()) || !key.contains(to.getColumn())) {
+            throw new IllegalStateException(where + " cannot address its records: the primary key is " + dao.getPrimaryKeyColumns() + ", but has to contain " + from.getColumn() + " and " + to.getColumn());
         }
         // with more columns in the key (e.g. a reason), two entities can be linked more than once: such links can only be listed
         final Set<RestOperation> offered = key.size() == 2 ? operations : operations.contains(RestOperation.LIST) ? Set.of(RestOperation.LIST) : Set.of();
@@ -283,21 +283,21 @@ public class OrmApiModel {
             throw new IllegalStateException(where + " needs a dispatch table that can create new records, an OrmDispatchTable");
         }
         final String className = table.getMetaData(Janitor.MetaData.CLASS);
-        return new ApiLink(link.path(), parent, other, className == null ? joinName : className, table, List.copyOf(fields),
-                from.name(), to.name(), from.column(), to.column(), offered);
+        return new ApiLink(link.getPath(), parent, other, className == null ? joinName : className, table, List.copyOf(fields),
+                from.getName(), to.getName(), from.getColumn(), to.getColumn(), offered);
     }
 
     /** Below an entity, sub-resources and links share the paths, so they must not use one twice. */
     private static void checkUniquePaths(final List<ApiSubresource> subresources, final List<ApiLink> links) {
         final Set<String> seen = new HashSet<>();
         for (final ApiSubresource sub : subresources) {
-            if (!seen.add(sub.parent().className() + "/" + sub.path())) {
-                throw new IllegalStateException("the path '" + sub.path() + "' below " + sub.parent().className() + " is used twice");
+            if (!seen.add(sub.getParent().getClassName() + "/" + sub.getPath())) {
+                throw new IllegalStateException("the path '" + sub.getPath() + "' below " + sub.getParent().getClassName() + " is used twice");
             }
         }
         for (final ApiLink link : links) {
-            if (!seen.add(link.parent().className() + "/" + link.path())) {
-                throw new IllegalStateException("the path '" + link.path() + "' below " + link.parent().className() + " is used twice");
+            if (!seen.add(link.getParent().getClassName() + "/" + link.getPath())) {
+                throw new IllegalStateException("the path '" + link.getPath() + "' below " + link.getParent().getClassName() + " is used twice");
             }
         }
     }
@@ -318,7 +318,7 @@ public class OrmApiModel {
      */
     public @Nullable ApiJoin findJoin(final @NotNull String path) {
         for (final ApiJoin join : joins) {
-            if (join.path().equals(path)) {
+            if (join.getPath().equals(path)) {
                 return join;
             }
         }
@@ -337,7 +337,7 @@ public class OrmApiModel {
      */
     public @Nullable ApiSubresource findSubresource(final @NotNull ApiEntity parent, final @NotNull String path) {
         for (final ApiSubresource sub : subresources) {
-            if (sub.parent().className().equals(parent.className()) && sub.path().equals(path)) {
+            if (sub.getParent().getClassName().equals(parent.getClassName()) && sub.getPath().equals(path)) {
                 return sub;
             }
         }
@@ -351,7 +351,7 @@ public class OrmApiModel {
      */
     public @Nullable ApiLink findLink(final @NotNull ApiEntity parent, final @NotNull String path) {
         for (final ApiLink link : links) {
-            if (link.parent().className().equals(parent.className()) && link.path().equals(path)) {
+            if (link.getParent().getClassName().equals(parent.getClassName()) && link.getPath().equals(path)) {
                 return link;
             }
         }
@@ -369,7 +369,7 @@ public class OrmApiModel {
      */
     public @Nullable ApiEntity findByPath(final @NotNull String path) {
         for (final ApiEntity entity : entities) {
-            if (entity.path().equals(path)) {
+            if (entity.getPath().equals(path)) {
                 return entity;
             }
         }

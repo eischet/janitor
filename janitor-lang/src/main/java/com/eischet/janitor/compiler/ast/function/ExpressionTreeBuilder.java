@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.eischet.janitor.api.util.ObjectUtilities.simpleClassNameOf;
+import java.util.Objects;
 
 /**
  * Converts the AST of a function's return expression into the public {@link ExpressionNode} tree, remembering which
@@ -33,10 +34,54 @@ public class ExpressionTreeBuilder {
 
     /**
      * The result of a conversion.
-     * @param root the root of the tree
-     * @param sources the AST expression of each node, by identity
      */
-    public record Result(@NotNull ExpressionNode root, @NotNull Map<ExpressionNode, Expression> sources) {
+    public static class Result {
+        private final @NotNull ExpressionNode root;
+        private final @NotNull Map<ExpressionNode, Expression> sources;
+
+        /**
+         * @param root the root of the tree
+         * @param sources the AST expression of each node, by identity
+         */
+        public Result(final @NotNull ExpressionNode root, final @NotNull Map<ExpressionNode, Expression> sources) {
+            this.root = root;
+            this.sources = sources;
+        }
+
+        /**
+         * @return the root of the tree
+         */
+        public @NotNull ExpressionNode getRoot() {
+            return root;
+        }
+
+        /**
+         * @return the AST expression of each node, by identity
+         */
+        public @NotNull Map<ExpressionNode, Expression> getSources() {
+            return sources;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Result that)) {
+                return false;
+            }
+            return Objects.equals(root, that.root) && Objects.equals(sources, that.sources);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(root, sources);
+        }
+
+        @Override
+        public String toString() {
+            return "Result[root=" + root + ", sources=" + sources + "]";
+        }
     }
 
     private final List<String> parameterNames;

@@ -10,29 +10,84 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The parts of an API description that the entities cannot tell.
- *
- * @param title           the title of the API
- * @param version         the version of the API (not of OpenAPI)
- * @param description     a description of the API, or null for none
- * @param serverUrl       the URL under which the API is mounted, e.g. {@code "/api"}, or null to leave it out
- * @param securitySchemes how callers authenticate, by name; empty if the description should not say
- * @param security        what it takes to call an operation unless {@link RestSecurityDescription} says otherwise: alternatives, of which one is
- *                        enough; empty if nothing is said
  */
-public record OpenApiOptions(@NotNull String title,
-                             @NotNull String version,
-                             @Nullable String description,
-                             @Nullable String serverUrl,
-                             @NotNull Map<String, ApiSecurityScheme> securitySchemes,
-                             @NotNull List<ApiSecurityRequirement> security) {
+public class OpenApiOptions {
+    private final @NotNull String title;
+    private final @NotNull String version;
+    private final @Nullable String description;
+    private final @Nullable String serverUrl;
+    private final @NotNull Map<String, ApiSecurityScheme> securitySchemes;
+    private final @NotNull List<ApiSecurityRequirement> security;
 
-    /** Makes defensive copies. */
-    public OpenApiOptions {
+    /**
+     * @param title the title of the API
+     * @param version the version of the API (not of OpenAPI)
+     * @param description a description of the API, or null for none
+     * @param serverUrl the URL under which the API is mounted, e.g. {@code "/api"}, or null to leave it out
+     * @param securitySchemes how callers authenticate, by name; empty if the description should not say
+     * @param security what it takes to call an operation unless {@link RestSecurityDescription} says otherwise: alternatives, of which one is enough; empty if nothing is said
+     */
+    public OpenApiOptions(@NotNull String title,
+                          @NotNull String version,
+                          @Nullable String description,
+                          @Nullable String serverUrl,
+                          @NotNull Map<String, ApiSecurityScheme> securitySchemes,
+                          @NotNull List<ApiSecurityRequirement> security) {
         securitySchemes = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(securitySchemes)); // keeps the order of definition
         security = List.copyOf(security);
+    
+        this.title = title;
+        this.version = version;
+        this.description = description;
+        this.serverUrl = serverUrl;
+        this.securitySchemes = securitySchemes;
+        this.security = security;
+    }
+
+    /**
+     * @return the title of the API
+     */
+    public @NotNull String getTitle() {
+        return title;
+    }
+
+    /**
+     * @return the version of the API (not of OpenAPI)
+     */
+    public @NotNull String getVersion() {
+        return version;
+    }
+
+    /**
+     * @return a description of the API, or null for none
+     */
+    public @Nullable String getDescription() {
+        return description;
+    }
+
+    /**
+     * @return the URL under which the API is mounted, e.g. {@code "/api"}, or null to leave it out
+     */
+    public @Nullable String getServerUrl() {
+        return serverUrl;
+    }
+
+    /**
+     * @return how callers authenticate, by name; empty if the description should not say
+     */
+    public @NotNull Map<String, ApiSecurityScheme> getSecuritySchemes() {
+        return securitySchemes;
+    }
+
+    /**
+     * @return what it takes to call an operation unless {@link RestSecurityDescription} says otherwise: alternatives, of which one is enough; empty if nothing is said
+     */
+    public @NotNull List<ApiSecurityRequirement> getSecurity() {
+        return security;
     }
 
     /** @return options with a generic title and version 1.0, and nothing about authentication */
@@ -87,5 +142,31 @@ public record OpenApiOptions(@NotNull String title,
         final List<ApiSecurityRequirement> requirements = new ArrayList<>(security);
         requirements.add(ApiSecurityRequirement.anonymous());
         return new OpenApiOptions(title, version, description, serverUrl, securitySchemes, requirements);
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof OpenApiOptions that)) {
+            return false;
+        }
+        return Objects.equals(title, that.title)
+                && Objects.equals(version, that.version)
+                && Objects.equals(description, that.description)
+                && Objects.equals(serverUrl, that.serverUrl)
+                && Objects.equals(securitySchemes, that.securitySchemes)
+                && Objects.equals(security, that.security);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title, version, description, serverUrl, securitySchemes, security);
+    }
+
+    @Override
+    public String toString() {
+        return "OpenApiOptions[title=" + title + ", version=" + version + ", description=" + description + ", serverUrl=" + serverUrl + ", securitySchemes=" + securitySchemes + ", security=" + security + "]";
     }
 }

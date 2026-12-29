@@ -69,7 +69,7 @@ public class SignatureTestCase extends JanitorTest {
         assertEquals("write(path, text, charset = \"UTF-8\", append = false, retries = 3): Writes the text.",
                 Probe.DISPATCH.getMetaData("write", Janitor.MetaData.HELP));
         assertEquals(List.of("path", "text", "charset", "append", "retries"),
-                Probe.DISPATCH.getMetaData("write", Janitor.MetaData.PARAMETERS).stream().map(ScriptType.Parameter::name).toList());
+                Probe.DISPATCH.getMetaData("write", Janitor.MetaData.PARAMETERS).stream().map(ScriptType.Parameter::getName).toList());
         assertEquals(ScriptType.STRING, Probe.DISPATCH.getMetaData("write", Janitor.MetaData.RETURNS));
         assertEquals("join(first, *more, **format): Joins things.", Probe.DISPATCH.getMetaData("join", Janitor.MetaData.HELP));
     }

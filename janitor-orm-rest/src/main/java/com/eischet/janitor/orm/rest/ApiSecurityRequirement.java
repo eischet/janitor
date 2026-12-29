@@ -8,20 +8,30 @@ import org.jetbrains.annotations.NotNull;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * What it takes to call an operation, in terms of the security schemes of the API description: all of the named schemes (with these scopes)
  * together. Several requirements in a list are alternatives, of which one is enough; a list that is empty means that the operation is public.
  * The {@linkplain #anonymous() empty requirement} among alternatives makes authentication optional.
- *
- * @param schemes the names of the schemes (see {@link OpenApiOptions#withSecurityScheme}), and the scopes that are needed of each; scopes only
- *                matter for OAuth 2 and OpenID Connect
  */
-public record ApiSecurityRequirement(@NotNull Map<String, List<String>> schemes) {
+public class ApiSecurityRequirement {
+    private final @NotNull Map<String, List<String>> schemes;
 
-    /** Makes a defensive copy. */
-    public ApiSecurityRequirement {
+    /**
+     * @param schemes the names of the schemes (see {@link OpenApiOptions#withSecurityScheme}), and the scopes that are needed of each; scopes only matter for OAuth 2 and OpenID Connect
+     */
+    public ApiSecurityRequirement(@NotNull Map<String, List<String>> schemes) {
         schemes = Map.copyOf(schemes);
+    
+        this.schemes = schemes;
+    }
+
+    /**
+     * @return the names of the schemes (see {@link OpenApiOptions#withSecurityScheme}), and the scopes that are needed of each; scopes only matter for OAuth 2 and OpenID Connect
+     */
+    public @NotNull Map<String, List<String>> getSchemes() {
+        return schemes;
     }
 
     /**
@@ -56,5 +66,26 @@ public record ApiSecurityRequirement(@NotNull Map<String, List<String>> schemes)
         final Map<String, Object> tree = new LinkedHashMap<>();
         schemes.forEach(tree::put);
         return tree;
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof ApiSecurityRequirement that)) {
+            return false;
+        }
+        return Objects.equals(schemes, that.schemes);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(schemes);
+    }
+
+    @Override
+    public String toString() {
+        return "ApiSecurityRequirement[schemes=" + schemes + "]";
     }
 }

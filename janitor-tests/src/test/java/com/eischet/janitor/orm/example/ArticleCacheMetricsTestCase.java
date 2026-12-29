@@ -130,9 +130,9 @@ public class ArticleCacheMetricsTestCase extends JanitorTest {
         assertEquals(List.of(EvictionReason.LRU), counted.evictions);
         final CacheState state = dao.getCacheState();
         assertNotNull(state);
-        assertEquals(2, state.size());
-        assertEquals(2, state.maxSize());
-        assertEquals(Duration.ofMinutes(5), state.ttl());
+        assertEquals(2, state.getSize());
+        assertEquals(2, state.getMaxSize());
+        assertEquals(Duration.ofMinutes(5), state.getTtl());
     }
 
     @Test

@@ -53,6 +53,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A Word document that scripts fill in, extend and read, and then write as binary data or to a file. It is closed when the
@@ -292,11 +293,54 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
     /**
      * A piece of text inside a run. Word splits the text of a paragraph into runs wherever it likes, e.g. where the spell
      * checker stopped, so a placeholder can be spread over several of these.
-     *
-     * @param run  the run
-     * @param node the text node inside the run
      */
-    private record Piece(XWPFRun run, CTText node) {
+    private static class Piece {
+        private final XWPFRun run;
+        private final CTText node;
+
+        /**
+         * @param run the run
+         * @param node the text node inside the run
+         */
+        Piece(final XWPFRun run, final CTText node) {
+            this.run = run;
+            this.node = node;
+        }
+
+        /**
+         * @return the run
+         */
+        public XWPFRun getRun() {
+            return run;
+        }
+
+        /**
+         * @return the text node inside the run
+         */
+        public CTText getNode() {
+            return node;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Piece that)) {
+                return false;
+            }
+            return Objects.equals(run, that.run) && Objects.equals(node, that.node);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(run, node);
+        }
+
+        @Override
+        public String toString() {
+            return "Piece[run=" + run + ", node=" + node + "]";
+        }
     }
 
     private static int replaceIn(final XWPFParagraph paragraph, final String placeholder, final String replacement) {
@@ -328,8 +372,8 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
                     last = i;
                 }
             }
-            final String before = pieces.get(first).node().getStringValue().substring(0, found - starts.get(first));
-            final String after = pieces.get(last).node().getStringValue().substring(end - starts.get(last));
+            final String before = pieces.get(first).getNode().getStringValue().substring(0, found - starts.get(first));
+            final String after = pieces.get(last).getNode().getStringValue().substring(end - starts.get(last));
             if (first == last) {
                 write(pieces.get(first), before + replacement + after);
             } else {
@@ -351,13 +395,13 @@ public class WordDocument extends JanitorComposed<WordDocument> implements Janit
      */
     private static void write(final Piece piece, final String text) {
         final String[] lines = text.split("\n", -1);
-        piece.node().setStringValue(lines[0]);
-        try (XmlCursor cursor = piece.node().newCursor()) {
+        piece.getNode().setStringValue(lines[0]);
+        try (XmlCursor cursor = piece.getNode().newCursor()) {
             cursor.setAttributeText(XML_SPACE, "preserve"); // or Word drops leading and trailing blanks
         }
         for (int i = 1; i < lines.length; i++) {
-            piece.run().addBreak();
-            piece.run().setText(lines[i]);
+            piece.getRun().addBreak();
+            piece.getRun().setText(lines[i]);
         }
     }
 

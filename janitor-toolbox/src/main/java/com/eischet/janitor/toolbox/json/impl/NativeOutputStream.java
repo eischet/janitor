@@ -135,7 +135,7 @@ public class NativeOutputStream implements JsonOutputStream {
         if (options.isPretty()) {
             put('\n');
             for (int i = 1; i < size; i++) {
-                put(options.indent());
+                put(options.getIndent());
             }
         }
     }
@@ -324,7 +324,7 @@ public class NativeOutputStream implements JsonOutputStream {
      * @throws JsonException if the options say that such numbers are not allowed
      */
     private JsonOutputStream nonFinite(final Number value) throws JsonException {
-        return switch (options.nonFinite()) {
+        return switch (options.getNonFinite()) {
             case FAIL -> throw new JsonException("JSON cannot represent the number " + value);
             case NULL -> nullValue();
             case STRING -> value(value.toString());

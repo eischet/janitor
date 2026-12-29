@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.Objects;
 
 /**
  * Declares the global variables that a kind of script gets from its host, once for running and for editing.
@@ -39,13 +40,43 @@ public class ScriptBindings<C> {
 
     /**
      * A declared global variable.
-     *
-     * @param name the name in scripts
-     * @param type its type, which tells editors its members, e.g. {@link ScriptType#STRING}, {@code ScriptType.of(dispatcher)} or a
-     *             list of such objects; {@link ScriptType#ANY} if unknown
-     * @param help what the variable is, for editors and documentation
      */
-    public record Declaration(@NotNull String name, @NotNull ScriptType type, @NotNull String help) {
+    public static class Declaration {
+        private final @NotNull String name;
+        private final @NotNull ScriptType type;
+        private final @NotNull String help;
+
+        /**
+         * @param name the name in scripts
+         * @param type its type, which tells editors its members, e.g. {@link ScriptType#STRING}, {@code ScriptType.of(dispatcher)} or a list of such objects; {@link ScriptType#ANY} if unknown
+         * @param help what the variable is, for editors and documentation
+         */
+        public Declaration(final @NotNull String name, final @NotNull ScriptType type, final @NotNull String help) {
+            this.name = name;
+            this.type = type;
+            this.help = help;
+        }
+
+        /**
+         * @return the name in scripts
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return its type, which tells editors its members, e.g. {@link ScriptType#STRING}, {@code ScriptType.of(dispatcher)} or a list of such objects; {@link ScriptType#ANY} if unknown
+         */
+        public @NotNull ScriptType getType() {
+            return type;
+        }
+
+        /**
+         * @return what the variable is, for editors and documentation
+         */
+        public @NotNull String getHelp() {
+            return help;
+        }
 
         /**
          * @param name       the name in scripts
@@ -68,11 +99,68 @@ public class ScriptBindings<C> {
          * @return the dispatcher of the values, or null if the type has none, e.g. a built-in type or a list
          */
         public @Nullable Dispatcher<?> dispatcher() {
-            return type instanceof ScriptType.Of of ? of.dispatcher() : null;
+            return type instanceof ScriptType.Of of ? of.getDispatcher() : null;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Declaration that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name) && Objects.equals(type, that.type) && Objects.equals(help, that.help);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, type, help);
+        }
+
+        @Override
+        public String toString() {
+            return "Declaration[name=" + name + ", type=" + type + ", help=" + help + "]";
         }
     }
 
-    private record Binding<C>(@NotNull Declaration declaration, @NotNull Function<? super C, ? extends @Nullable JanitorObject> value) {
+    private static class Binding<C> {
+        private final @NotNull Declaration declaration;
+        private final @NotNull Function<? super C, ? extends @Nullable JanitorObject> value;
+
+        Binding(final @NotNull Declaration declaration, final @NotNull Function<? super C, ? extends @Nullable JanitorObject> value) {
+            this.declaration = declaration;
+            this.value = value;
+        }
+
+        public @NotNull Declaration getDeclaration() {
+            return declaration;
+        }
+
+        public @NotNull Function<? super C, ? extends @Nullable JanitorObject> getValue() {
+            return value;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Binding<?> that)) {
+                return false;
+            }
+            return Objects.equals(declaration, that.declaration) && Objects.equals(value, that.value);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(declaration, value);
+        }
+
+        @Override
+        public String toString() {
+            return "Binding[declaration=" + declaration + ", value=" + value + "]";
+        }
     }
 
     private final @Nullable ScriptBindings<? super C> parent;
@@ -150,9 +238,9 @@ public class ScriptBindings<C> {
     public @NotNull @Unmodifiable List<Declaration> declarations() {
         final Map<String, Declaration> all = new LinkedHashMap<>();
         if (parent != null) {
-            parent.declarations().forEach(d -> all.put(d.name(), d));
+            parent.declarations().forEach(d -> all.put(d.getName(), d));
         }
-        bindings.forEach((name, binding) -> all.put(name, binding.declaration()));
+        bindings.forEach((name, binding) -> all.put(name, binding.getDeclaration()));
         return List.copyOf(all.values());
     }
 
@@ -166,10 +254,10 @@ public class ScriptBindings<C> {
         final List<Binding<? super C>> all = new ArrayList<>();
         collect(all);
         final Map<String, Binding<? super C>> effective = new LinkedHashMap<>();
-        all.forEach(binding -> effective.put(binding.declaration().name(), binding));
+        all.forEach(binding -> effective.put(binding.getDeclaration().getName(), binding));
         for (final Binding<? super C> binding : effective.values()) {
-            final JanitorObject value = binding.value().apply(context);
-            process.bind(binding.declaration().name(), value == null ? Janitor.NULL : value);
+            final JanitorObject value = binding.getValue().apply(context);
+            process.bind(binding.getDeclaration().getName(), value == null ? Janitor.NULL : value);
         }
     }
 

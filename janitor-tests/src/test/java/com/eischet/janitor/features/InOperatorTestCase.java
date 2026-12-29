@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Objects;
 
 /**
  * The 'in' operator: {@code element in container} calls the container's {@code __in__} method.
@@ -106,7 +107,17 @@ public class InOperatorTestCase extends JanitorTest {
     /**
      * A host object that only provides the {@code __in__} method.
      */
-    private record Container(Function<JanitorObject, JanitorObject> test) implements JanitorObject {
+    private static class Container implements JanitorObject {
+        private final Function<JanitorObject, JanitorObject> test;
+
+        Container(final Function<JanitorObject, JanitorObject> test) {
+            this.test = test;
+        }
+
+        public Function<JanitorObject, JanitorObject> getTest() {
+            return test;
+        }
+
         @Override
         public @Nullable JanitorObject janitorGetAttribute(final @NotNull JanitorScriptProcess process, final @NotNull String name, final boolean required) throws JanitorRuntimeException {
             if (Janitor.IN_OPERATOR_METHOD.equals(name)) {
@@ -114,6 +125,27 @@ public class InOperatorTestCase extends JanitorTest {
                 return in.asObject(name);
             }
             return JanitorObject.super.janitorGetAttribute(process, name, required);
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Container that)) {
+                return false;
+            }
+            return Objects.equals(test, that.test);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(test);
+        }
+
+        @Override
+        public String toString() {
+            return "Container[test=" + test + "]";
         }
     }
 

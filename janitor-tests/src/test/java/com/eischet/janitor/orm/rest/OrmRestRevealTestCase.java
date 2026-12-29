@@ -137,7 +137,7 @@ public class OrmRestRevealTestCase extends JanitorTest {
     }
 
     private static JMap json(final RestResponse response) {
-        return Janitor.current().parseJsonToMap(response.body());
+        return Janitor.current().parseJsonToMap(response.getBody());
     }
 
     private static List<String> values(final RestResponse response, final String name) {
@@ -152,18 +152,18 @@ public class OrmRestRevealTestCase extends JanitorTest {
     @Test
     public void hiddenEntitiesAreNotFoundAndChangedCopiesAreShown() {
         final OrmRestHandler<String> handler = handler(new Revealing());
-        assertEquals(404, send(handler, "GET", "/tasks/" + secret, null).status());
-        assertEquals(404, send(handler, "GET", "/teams/by-key/beta", null).status());
+        assertEquals(404, send(handler, "GET", "/tasks/" + secret, null).getStatus());
+        assertEquals(404, send(handler, "GET", "/teams/by-key/beta", null).getStatus());
         final RestResponse masked = send(handler, "GET", "/tasks/by-key/t3", null);
-        assertEquals(200, masked.status(), masked.body());
+        assertEquals(200, masked.getStatus(), masked.getBody());
         assertEquals("***", value(masked, "name"));
-        assertEquals(200, send(handler, "GET", "/tasks/" + open, null).status());
+        assertEquals(200, send(handler, "GET", "/tasks/" + open, null).getStatus());
     }
 
     @Test
     public void listsShowOnlyWhatIsRevealed() {
         final RestResponse tasks = send(handler(new Revealing()), "GET", "/tasks", null);
-        assertEquals(200, tasks.status(), tasks.body());
+        assertEquals(200, tasks.getStatus(), tasks.getBody());
         assertEquals(List.of("t1", "t3", "t4"), values(tasks, "key"));
         assertEquals(List.of("open", "***", "open"), values(tasks, "name"));
         assertEquals(3L, ((Number) value(tasks, "total")).longValue());
@@ -175,7 +175,7 @@ public class OrmRestRevealTestCase extends JanitorTest {
         final Revealing policy = new Revealing();
         policy.scanLimit = 2;
         final RestResponse tasks = send(handler(policy), "GET", "/tasks", null);
-        assertEquals(200, tasks.status(), tasks.body());
+        assertEquals(200, tasks.getStatus(), tasks.getBody());
         assertEquals(List.of("t1"), values(tasks, "key"), "of the first two candidates, the second is hidden");
         assertEquals(Boolean.TRUE, value(tasks, "truncated"));
         final RestResponse page = handler(new Revealing()).handle(new RestRequest<>("GET", "/tasks", Map.of("size", List.of("2"), "page", List.of("1")), Map.of(), null, "user"));
@@ -185,8 +185,8 @@ public class OrmRestRevealTestCase extends JanitorTest {
     @Test
     public void belowAHiddenParentThereIsNothing() {
         final OrmRestHandler<String> handler = handler(new Revealing());
-        assertEquals(404, send(handler, "GET", "/teams/" + beta + "/tasks", null).status());
-        assertEquals(404, send(handler, "GET", "/teams/" + beta + "/members", null).status());
+        assertEquals(404, send(handler, "GET", "/teams/" + beta + "/tasks", null).getStatus());
+        assertEquals(404, send(handler, "GET", "/teams/" + beta + "/members", null).getStatus());
         final RestResponse tasks = send(handler, "GET", "/teams/" + alpha + "/tasks", null);
         assertEquals(List.of("t1", "t3"), values(tasks, "key"));
     }
@@ -195,22 +195,22 @@ public class OrmRestRevealTestCase extends JanitorTest {
     public void linksToHiddenEntitiesAreLeftOut() {
         final OrmRestHandler<String> handler = handler(new Revealing());
         final RestResponse members = send(handler, "GET", "/teams/" + alpha + "/members", null);
-        assertEquals(200, members.status(), members.body());
+        assertEquals(200, members.getStatus(), members.getBody());
         assertEquals(2L, ((Number) value(members, "total")).longValue());
-        assertEquals(404, send(handler, "GET", "/teams/" + alpha + "/members/" + cid, null).status());
-        assertEquals(200, send(handler, "GET", "/teams/" + alpha + "/members/" + ann, null).status());
-        assertEquals(404, send(handler, "PUT", "/teams/" + beta + "/members/" + ann, "{}").status());
+        assertEquals(404, send(handler, "GET", "/teams/" + alpha + "/members/" + cid, null).getStatus());
+        assertEquals(200, send(handler, "GET", "/teams/" + alpha + "/members/" + ann, null).getStatus());
+        assertEquals(404, send(handler, "PUT", "/teams/" + beta + "/members/" + ann, "{}").getStatus());
     }
 
     @Test
     public void hiddenEntitiesCannotBeChangedAndChangedCopiesAreNotWritten() throws DatabaseError {
         final OrmRestHandler<String> handler = handler(new Revealing());
-        assertEquals(404, send(handler, "PATCH", "/tasks/" + secret, "{\"name\": \"x\"}").status());
-        assertEquals(404, send(handler, "DELETE", "/tasks/" + secret, null).status());
+        assertEquals(404, send(handler, "PATCH", "/tasks/" + secret, "{\"name\": \"x\"}").getStatus());
+        assertEquals(404, send(handler, "DELETE", "/tasks/" + secret, null).getStatus());
         final RestResponse hiding = send(handler, "PATCH", "/tasks/" + open, "{\"name\": \"secret\"}");
-        assertEquals(403, hiding.status(), "a change that hides the entity is refused: " + hiding.body());
+        assertEquals(403, hiding.getStatus(), "a change that hides the entity is refused: " + hiding.getBody());
         final RestResponse renamed = send(handler, "PATCH", "/tasks/" + open, "{\"key\": \"t1b\"}");
-        assertEquals(200, renamed.status(), renamed.body());
+        assertEquals(200, renamed.getStatus(), renamed.getBody());
         final String stored = collection.getDataManager().callTransaction(conn -> collection.getTaskDao().findById(conn, open).getName());
         assertEquals("open", stored);
     }

@@ -122,7 +122,7 @@ public class HelpCall extends Statement implements Expression {
     private @Nullable NameDoc lookupDoc(final JanitorScriptProcess process) throws JanitorRuntimeException {
         final List<String> names = names(path);
         final ScopedVariable scoped = process.lookupScopedVar(names.getFirst());
-        NameDoc doc = scoped == null ? null : scoped.scope().getNameDoc(names.getFirst());
+        NameDoc doc = scoped == null ? null : scoped.getScope().getNameDoc(names.getFirst());
         for (int i = 1; i < names.size(); i++) {
             NameDoc member = doc == null ? null : doc.member(names.get(i));
             if (member == null && path.get(i - 1).evaluate(process) instanceof HasNameDocs owner) {

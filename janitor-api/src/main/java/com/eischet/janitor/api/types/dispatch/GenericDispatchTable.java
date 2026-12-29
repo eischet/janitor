@@ -208,7 +208,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
         // apply comes first, as it did when every table added it in its constructor
         attributeNames.remove("apply");
         attributeNames.addFirst("apply");
-        attributes.stream().filter(attribute -> attribute.name().equals("apply")).findFirst().ifPresent(apply -> {
+        attributes.stream().filter(attribute -> attribute.getName().equals("apply")).findFirst().ifPresent(apply -> {
             attributes.remove(apply);
             attributes.addFirst(apply);
         });
@@ -1788,16 +1788,16 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
             parent.writeSchemaToJson(stream);
         }
         for (final Attribute<T> attribute : attributes) {
-            if (attribute.jsonAdapter() == null || isOmitted(stream, attribute)) {
+            if (attribute.getJsonAdapter() == null || isOmitted(stream, attribute)) {
                 continue; // transient properties are never written, so they are not part of the schema either
             }
-            final Dispatcher<?> subDispatch = getMetaData(attribute.name(), Janitor.MetaData.DISPATCHER);
+            final Dispatcher<?> subDispatch = getMetaData(attribute.getName(), Janitor.MetaData.DISPATCHER);
             final JsonType jsonType = getMetaData(attribute.name, Janitor.MetaData.JSON_TYPE);
             if (subDispatch != null) {
-                stream.key(attribute.name());
+                stream.key(attribute.getName());
                 subDispatch.writeSchemaToJson(stream);
             } else if (jsonType != null) {
-                stream.key(attribute.name());
+                stream.key(attribute.getName());
                 stream.beginObject();
                 stream.key("type").value(jsonType.getJsonSchemaType());
                 stream.endObject();
@@ -1813,7 +1813,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
             @Nullable final JsonAdapter<T> attributeAdapter = attribute.jsonAdapter;
             if (attributeAdapter != null && !isOmitted(stream, attribute)) {
                 if (!attributeAdapter.isDefault(instance)) {
-                    stream.key(attribute.name());
+                    stream.key(attribute.getName());
                     attributeAdapter.write(stream, instance);
                 }
             }
@@ -1821,7 +1821,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
     }
 
     private boolean isOmitted(final JsonOutputStream stream, final Attribute<T> attribute) {
-        return stream.getOptions().omitConfidential() && Boolean.TRUE.equals(getMetaData(attribute.name(), Janitor.MetaData.CONFIDENTIAL));
+        return stream.getOptions().isOmitConfidential() && Boolean.TRUE.equals(getMetaData(attribute.getName(), Janitor.MetaData.CONFIDENTIAL));
     }
 
     @Language("JSON")
@@ -1859,7 +1859,7 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
     }
 
     private boolean readAttribute(final JsonInputStream stream, final String key, final T instance) throws Exception {
-        final Attribute<T> matched = attributes.stream().filter(attr -> Objects.equals(attr.name(), key)).findFirst().orElse(null);
+        final Attribute<T> matched = attributes.stream().filter(attr -> Objects.equals(attr.getName(), key)).findFirst().orElse(null);
         if (matched != null && matched.jsonAdapter != null) {
             matched.jsonAdapter.read(stream, instance);
             return true;
@@ -1939,14 +1939,64 @@ public JanitorObject dispatch(T instance, JanitorScriptProcess process, String n
 
     /**
      * A named attribute of a dispatch table.
-     * @param name the name of the attribute
-     * @param handler gets or sets the attribute
-     * @param jsonAdapter reads and writes the attribute from and to JSON, or null if it is not part of the JSON representation
      */
-    public record Attribute<T extends JanitorObject>(
-            @NotNull String name,
-            @NotNull AttributeLookupHandler<T> handler,
-            @Nullable JsonAdapter<T> jsonAdapter) {
+    public static class Attribute<T extends JanitorObject> {
+        private final @NotNull String name;
+        private final @NotNull AttributeLookupHandler<T> handler;
+        private final @Nullable JsonAdapter<T> jsonAdapter;
+
+        /**
+         * @param name the name of the attribute
+         * @param handler gets or sets the attribute
+         * @param jsonAdapter reads and writes the attribute from and to JSON, or null if it is not part of the JSON representation
+         */
+        public Attribute(final @NotNull String name, final @NotNull AttributeLookupHandler<T> handler, final @Nullable JsonAdapter<T> jsonAdapter) {
+            this.name = name;
+            this.handler = handler;
+            this.jsonAdapter = jsonAdapter;
+        }
+
+        /**
+         * @return the name of the attribute
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return gets or sets the attribute
+         */
+        public @NotNull AttributeLookupHandler<T> getHandler() {
+            return handler;
+        }
+
+        /**
+         * @return reads and writes the attribute from and to JSON, or null if it is not part of the JSON representation
+         */
+        public @Nullable JsonAdapter<T> getJsonAdapter() {
+            return jsonAdapter;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Attribute<?> that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name) && Objects.equals(handler, that.handler) && Objects.equals(jsonAdapter, that.jsonAdapter);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, handler, jsonAdapter);
+        }
+
+        @Override
+        public String toString() {
+            return "Attribute[name=" + name + ", handler=" + handler + ", jsonAdapter=" + jsonAdapter + "]";
+        }
     }
 
     private class InternalMetaDataBuilder<U> implements MetaDataBuilder<U> {

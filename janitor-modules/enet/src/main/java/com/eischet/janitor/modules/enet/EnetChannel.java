@@ -24,20 +24,20 @@ public class EnetChannel extends JanitorComposed<EnetChannel> {
                 .setMetaData(Janitor.MetaData.HELP, "id: The ID, which stays the same when the channel is renamed; read-only.");
         DISPATCH.addStringProperty("name", EnetChannel::getName)
                 .setMetaData(Janitor.MetaData.HELP, "name: The name; read-only.");
-        DISPATCH.addStringProperty("room", self -> self.channel.room())
+        DISPATCH.addStringProperty("room", self -> self.channel.getRoom())
                 .setMetaData(Janitor.MetaData.HELP, "room: The name of the room, or null; read-only.");
-        DISPATCH.addStringProperty("floor", self -> self.channel.floor())
+        DISPATCH.addStringProperty("floor", self -> self.channel.getFloor())
                 .setMetaData(Janitor.MetaData.HELP, "floor: The name of the floor, or null; read-only.");
-        DISPATCH.addStringProperty("kind", self -> self.channel.kind().name().toLowerCase(Locale.ROOT))
+        DISPATCH.addStringProperty("kind", self -> self.channel.getKind().name().toLowerCase(Locale.ROOT))
                 .setMetaData(Janitor.MetaData.HELP, "kind: \"switch\", \"dimmer\" or \"blind\"; read-only.");
-        DISPATCH.addObjectProperty("on", self -> Janitor.nullableBooleanOf(self.channel.on()))
+        DISPATCH.addObjectProperty("on", self -> Janitor.nullableBooleanOf(self.channel.getOn()))
                 .setMetaData(Janitor.MetaData.HELP, "on: Whether the channel was on; null for blinds, and for actuators that do not report it; read-only.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.BOOL);
-        DISPATCH.addNullableIntegerProperty("brightness", self -> self.channel.brightness())
+        DISPATCH.addNullableIntegerProperty("brightness", self -> self.channel.getBrightness())
                 .setMetaData(Janitor.MetaData.HELP, "brightness: The brightness of a dimmer in percent; null for everything else, and for dimmers that do not report it; read-only.");
-        DISPATCH.addNullableIntegerProperty("position", self -> self.channel.position())
+        DISPATCH.addNullableIntegerProperty("position", self -> self.channel.getPosition())
                 .setMetaData(Janitor.MetaData.HELP, "position: How far a blind was closed, from 0 (open) to 100 (closed); null for everything else; read-only.");
-        DISPATCH.addNullableIntegerProperty("slats", self -> self.channel.slats())
+        DISPATCH.addNullableIntegerProperty("slats", self -> self.channel.getSlats())
                 .setMetaData(Janitor.MetaData.HELP, "slats: How far the slats of a blind were closed, from 0 (open) to 100 (closed); null if it has none; read-only.");
         DISPATCH.addVoidMethod("turnOn", (self, process, args) -> {
             args.require(0);
@@ -86,11 +86,11 @@ public class EnetChannel extends JanitorComposed<EnetChannel> {
     }
 
     public @NotNull String getId() {
-        return channel.id();
+        return channel.getId();
     }
 
     public @NotNull String getName() {
-        return channel.name();
+        return channel.getName();
     }
 
     @Override

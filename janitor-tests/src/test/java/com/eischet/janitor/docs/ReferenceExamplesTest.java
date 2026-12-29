@@ -43,14 +43,14 @@ public class ReferenceExamplesTest extends JanitorTest {
             final List<ReferenceFiles.CodeBlock> blocks = ReferenceFiles.codeBlocks(name, ReferenceFiles.read(file));
             for (int i = 0; i < blocks.size(); i++) {
                 final ReferenceFiles.CodeBlock block = blocks.get(i);
-                if (!block.language().equals("janitor")) {
+                if (!block.getLanguage().equals("janitor")) {
                     continue;
                 }
                 final List<ReferenceFiles.CodeBlock> companions = new ArrayList<>();
-                for (int j = i + 1; j < blocks.size() && Set.of("output", "result", "error").contains(blocks.get(j).language()); j++) {
+                for (int j = i + 1; j < blocks.size() && Set.of("output", "result", "error").contains(blocks.get(j).getLanguage()); j++) {
                     companions.add(blocks.get(j));
                 }
-                tests.add(DynamicTest.dynamicTest(name + ":" + block.line(), () -> check(block, companions)));
+                tests.add(DynamicTest.dynamicTest(name + ":" + block.getLine(), () -> check(block, companions)));
             }
         }
         assertFalse(tests.isEmpty(), "no examples found");
@@ -58,15 +58,15 @@ public class ReferenceExamplesTest extends JanitorTest {
     }
 
     private static String companion(final List<ReferenceFiles.CodeBlock> companions, final String language) {
-        return companions.stream().filter(c -> c.language().equals(language)).map(ReferenceFiles.CodeBlock::content).findFirst().orElse(null);
+        return companions.stream().filter(c -> c.getLanguage().equals(language)).map(ReferenceFiles.CodeBlock::getContent).findFirst().orElse(null);
     }
 
     private void check(final ReferenceFiles.CodeBlock block, final List<ReferenceFiles.CodeBlock> companions) throws Exception {
-        assertTrue(FLAGS.contains(block.flags()), block.file() + ":" + block.line() + ": unknown flags '" + block.flags() + "'");
+        assertTrue(FLAGS.contains(block.getFlags()), block.getFile() + ":" + block.getLine() + ": unknown flags '" + block.getFlags() + "'");
         final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(ReferenceGenerator::registerAllModules);
-        final String where = block.file() + ":" + block.line();
+        final String where = block.getFile() + ":" + block.getLine();
         if (block.hasFlag("error")) {
-            final Exception error = assertThrows(Exception.class, () -> runtime.compile(where, block.content()).run(runtime), where + ": expected an error");
+            final Exception error = assertThrows(Exception.class, () -> runtime.compile(where, block.getContent()).run(runtime), where + ": expected an error");
             assertTrue(error instanceof JanitorCompilerException || error instanceof JanitorRuntimeException,
                     where + ": expected a compiler or runtime error, got " + error);
             final String expected = companion(companions, "error");
@@ -76,7 +76,7 @@ public class ReferenceExamplesTest extends JanitorTest {
             }
             return;
         }
-        final RunnableScript script = runtime.compile(where, block.content());
+        final RunnableScript script = runtime.compile(where, block.getContent());
         if (block.hasFlag("compile-only")) {
             return;
         }

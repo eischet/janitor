@@ -40,7 +40,7 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         @Override public boolean permits(final @Nullable String user, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return permitsEverything; }
         @Override public boolean permitsApiDescription(final @Nullable String user) { return permitsDescription; }
         @Override public @Nullable List<ApiSecurityRequirement> securityFor(final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return securityFor.apply(entity, operation); }
-        @Override public @Nullable FilterExpression restriction(final @Nullable String user, final @NotNull ApiEntity entity) { return entity.path().equals("tasks") ? taskRestriction : null; }
+        @Override public @Nullable FilterExpression restriction(final @Nullable String user, final @NotNull ApiEntity entity) { return entity.getPath().equals("tasks") ? taskRestriction : null; }
     }
 
     private OrmRestHandler<String> handler(final RestPolicy<String> policy, final OpenApiOptions options) {
@@ -61,13 +61,13 @@ public class OrmRestSecurityTestCase extends JanitorTest {
     public void nobodyIsAskedToAuthenticateWhileSomebodyWhoIsNotPermittedIsForbidden() {
         final OrmRestHandler<String> handler = handler(new Described(), BEARER);
         final RestResponse anonymous = send(handler, "GET", "/teams", null);
-        assertEquals(401, anonymous.status());
-        assertEquals("Bearer", anonymous.headers().get("WWW-Authenticate"));
-        assertEquals("application/problem+json", anonymous.contentType());
-        assertTrue(anonymous.body().contains("Unauthorized"), anonymous.body());
+        assertEquals(401, anonymous.getStatus());
+        assertEquals("Bearer", anonymous.getHeaders().get("WWW-Authenticate"));
+        assertEquals("application/problem+json", anonymous.getContentType());
+        assertTrue(anonymous.getBody().contains("Unauthorized"), anonymous.getBody());
         final RestResponse forbidden = send(handler, "GET", "/teams", "mallory");
-        assertEquals(403, forbidden.status());
-        assertNull(forbidden.headers().get("WWW-Authenticate"));
+        assertEquals(403, forbidden.getStatus());
+        assertNull(forbidden.getHeaders().get("WWW-Authenticate"));
     }
 
     @Test
@@ -78,41 +78,41 @@ public class OrmRestSecurityTestCase extends JanitorTest {
                 {"DELETE", "/tasks/1"}, {"GET", "/teams/1/tasks"}, {"POST", "/teams/1/tasks"}, {"GET", "/teams/1/members"}, {"GET", "/teams/1/members/2"},
                 {"PUT", "/teams/1/members/2"}, {"DELETE", "/teams/1/members/2"}}) {
             final RestResponse response = send(handler, request[0], request[1], null);
-            assertEquals(401, response.status(), request[0] + " " + request[1]);
-            assertEquals("Bearer", response.headers().get("WWW-Authenticate"), request[0] + " " + request[1]);
+            assertEquals(401, response.getStatus(), request[0] + " " + request[1]);
+            assertEquals("Bearer", response.getHeaders().get("WWW-Authenticate"), request[0] + " " + request[1]);
         }
     }
 
     @Test
     public void theChallengeSaysWhatTheSchemesExpect() {
         final OpenApiOptions basic = OpenApiOptions.defaults().withSecurityScheme("basic", ApiSecurityScheme.basic("the \"api\"")).withSecurity(ApiSecurityRequirement.of("basic"));
-        assertEquals("Basic realm=\"the \\\"api\\\"\"", send(handler(new Described(), basic), "GET", "/teams", null).headers().get("WWW-Authenticate"));
+        assertEquals("Basic realm=\"the \\\"api\\\"\"", send(handler(new Described(), basic), "GET", "/teams", null).getHeaders().get("WWW-Authenticate"));
 
         final OpenApiOptions both = OpenApiOptions.defaults()
                 .withSecurityScheme("bearer", ApiSecurityScheme.bearer(null))
                 .withSecurityScheme("basic", ApiSecurityScheme.basic("api"))
                 .withSecurity(ApiSecurityRequirement.of("bearer"), ApiSecurityRequirement.of("basic"));
-        assertEquals("Bearer, Basic realm=\"api\"", send(handler(new Described(), both), "GET", "/teams", null).headers().get("WWW-Authenticate"), "alternatives are all offered");
+        assertEquals("Bearer, Basic realm=\"api\"", send(handler(new Described(), both), "GET", "/teams", null).getHeaders().get("WWW-Authenticate"), "alternatives are all offered");
 
         final OpenApiOptions oauth = OpenApiOptions.defaults()
                 .withSecurityScheme("oauth", ApiSecurityScheme.oauth2ClientCredentials("https://auth.example/token", Map.of("read", "Read")))
                 .withSecurity(ApiSecurityRequirement.of("oauth", "read"));
-        assertEquals("Bearer", send(handler(new Described(), oauth), "GET", "/teams", null).headers().get("WWW-Authenticate"));
+        assertEquals("Bearer", send(handler(new Described(), oauth), "GET", "/teams", null).getHeaders().get("WWW-Authenticate"));
 
         final OpenApiOptions apiKey = OpenApiOptions.defaults().withSecurityScheme("key", ApiSecurityScheme.apiKey("header", "X-Api-Key")).withSecurity(ApiSecurityRequirement.of("key"));
         final RestResponse withoutChallenge = send(handler(new Described(), apiKey), "GET", "/teams", null);
-        assertEquals(401, withoutChallenge.status());
-        assertNull(withoutChallenge.headers().get("WWW-Authenticate"), "there is no HTTP challenge for an API key");
+        assertEquals(401, withoutChallenge.getStatus());
+        assertNull(withoutChallenge.getHeaders().get("WWW-Authenticate"), "there is no HTTP challenge for an API key");
 
         final OpenApiOptions custom = OpenApiOptions.defaults().withSecurityScheme("key", ApiSecurityScheme.apiKey("header", "X-Api-Key").withChallenge("ApiKey header=\"X-Api-Key\"")).withSecurity(ApiSecurityRequirement.of("key"));
-        assertEquals("ApiKey header=\"X-Api-Key\"", send(handler(new Described(), custom), "GET", "/teams", null).headers().get("WWW-Authenticate"));
+        assertEquals("ApiKey header=\"X-Api-Key\"", send(handler(new Described(), custom), "GET", "/teams", null).getHeaders().get("WWW-Authenticate"));
     }
 
     @Test
     public void withoutDeclaredSchemesTheAnswerIsStill401ButHasNoChallenge() {
         final RestResponse response = send(handler(new Described(), OpenApiOptions.defaults()), "GET", "/teams", null);
-        assertEquals(401, response.status());
-        assertNull(response.headers().get("WWW-Authenticate"));
+        assertEquals(401, response.getStatus());
+        assertNull(response.getHeaders().get("WWW-Authenticate"));
     }
 
     @Test
@@ -124,9 +124,9 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         final Described policy = new Described();
         policy.securityFor = (entity, operation) -> operation == RestOperation.CREATE ? List.of(ApiSecurityRequirement.of("basic")) : null;
         final OrmRestHandler<String> handler = handler(policy, options);
-        assertEquals("Bearer", send(handler, "GET", "/tasks", null).headers().get("WWW-Authenticate"));
-        assertEquals("Basic realm=\"admin\"", send(handler, "POST", "/tasks", null).headers().get("WWW-Authenticate"));
-        assertEquals("Basic realm=\"admin\"", send(handler, "POST", "/teams/1/tasks", null).headers().get("WWW-Authenticate"), "below a parent, the child's operation counts");
+        assertEquals("Bearer", send(handler, "GET", "/tasks", null).getHeaders().get("WWW-Authenticate"));
+        assertEquals("Basic realm=\"admin\"", send(handler, "POST", "/tasks", null).getHeaders().get("WWW-Authenticate"));
+        assertEquals("Basic realm=\"admin\"", send(handler, "POST", "/teams/1/tasks", null).getHeaders().get("WWW-Authenticate"), "below a parent, the child's operation counts");
     }
 
     @Test
@@ -136,10 +136,10 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         policy.taskRestriction = FilterExpression.from("name", FilterOperator.STARTSWITH, "S");
         final OrmRestHandler<String> handler = handler(policy, BEARER);
         final RestResponse anonymous = handler.handle(new RestRequest<>("POST", "/tasks", Map.of(), Map.of(), "{\"name\":\"Other\"}", null));
-        assertEquals(401, anonymous.status());
-        assertEquals("Bearer", anonymous.headers().get("WWW-Authenticate"));
-        assertEquals(403, handler.handle(new RestRequest<>("POST", "/tasks", Map.of(), Map.of(), "{\"name\":\"Other\"}", "mallory")).status());
-        assertEquals(201, handler.handle(new RestRequest<>("POST", "/tasks", Map.of(), Map.of(), "{\"name\":\"Some\"}", "mallory")).status());
+        assertEquals(401, anonymous.getStatus());
+        assertEquals("Bearer", anonymous.getHeaders().get("WWW-Authenticate"));
+        assertEquals(403, handler.handle(new RestRequest<>("POST", "/tasks", Map.of(), Map.of(), "{\"name\":\"Other\"}", "mallory")).getStatus());
+        assertEquals(201, handler.handle(new RestRequest<>("POST", "/tasks", Map.of(), Map.of(), "{\"name\":\"Some\"}", "mallory")).getStatus());
     }
 
     @Test
@@ -149,12 +149,12 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         policy.permitsDescription = false;
         final OrmRestHandler<String> handler = handler(policy, BEARER);
         final RestResponse anonymous = send(handler, "GET", "/openapi.json", null);
-        assertEquals(401, anonymous.status());
-        assertEquals("Bearer", anonymous.headers().get("WWW-Authenticate"));
-        assertEquals(403, send(handler, "GET", "/openapi.json", "mallory").status());
+        assertEquals(401, anonymous.getStatus());
+        assertEquals("Bearer", anonymous.getHeaders().get("WWW-Authenticate"));
+        assertEquals(403, send(handler, "GET", "/openapi.json", "mallory").getStatus());
         policy.permitsDescription = true;
-        assertEquals(200, send(handler(policy, BEARER), "GET", "/openapi.json", null).status(), "by default, it is public");
-        assertEquals(200, send(handler(RestPolicy.allowAll(), OpenApiOptions.defaults()), "GET", "/openapi.json", null).status());
+        assertEquals(200, send(handler(policy, BEARER), "GET", "/openapi.json", null).getStatus(), "by default, it is public");
+        assertEquals(200, send(handler(RestPolicy.allowAll(), OpenApiOptions.defaults()), "GET", "/openapi.json", null).getStatus());
     }
 
     // --- the description ---
@@ -249,7 +249,7 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         final RestSecurityDescription security = new RestSecurityDescription() {
             @Override
             public List<ApiSecurityRequirement> securityFor(final @NotNull ApiEntity entity, final @NotNull RestOperation operation) {
-                return entity.path().equals("teams") && operation == RestOperation.UPDATE ? List.of(ApiSecurityRequirement.of("bearer", "manage")) : null;
+                return entity.getPath().equals("teams") && operation == RestOperation.UPDATE ? List.of(ApiSecurityRequirement.of("bearer", "manage")) : null;
             }
         };
         final Map<String, Map<String, Object>> operations = operations(describe(BEARER, security));
@@ -273,7 +273,7 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         assertEquals(Map.of("type", "oauth2", "flows", Map.of("clientCredentials", Map.of("tokenUrl", "https://auth.example/token", "scopes", Map.of("read", "Read")))), schemes.get("cc"));
         assertEquals(Map.of("type", "openIdConnect", "openIdConnectUrl", "https://auth.example/.well-known/openid-configuration"), schemes.get("oidc"));
         assertEquals(Map.of("type", "mutualTLS"), schemes.get("mtls"));
-        assertEquals(List.of("basic", "key", "cc", "oidc", "mtls"), new ArrayList<>(options.securitySchemes().keySet()), "the order of declaration is kept");
+        assertEquals(List.of("basic", "key", "cc", "oidc", "mtls"), new ArrayList<>(options.getSecuritySchemes().keySet()), "the order of declaration is kept");
     }
 
     @Test
@@ -294,8 +294,8 @@ public class OrmRestSecurityTestCase extends JanitorTest {
         policy.permitsEverything = true;
         policy.securityFor = (entity, operation) -> operation == RestOperation.LIST ? List.of() : null;
         final RestResponse response = send(handler(policy, BEARER), "GET", "/openapi.json", null);
-        assertEquals(200, response.status());
-        final String json = response.body().replaceAll("\\s", "");
+        assertEquals(200, response.getStatus());
+        final String json = response.getBody().replaceAll("\\s", "");
         assertTrue(json.contains("\"securitySchemes\":{\"bearer\":{\"type\":\"http\",\"scheme\":\"bearer\",\"bearerFormat\":\"JWT\"}}"), json);
         assertTrue(json.contains("\"security\":[]"), "the public operations");
         assertTrue(json.contains("\"security\":[{\"bearer\":[]}]"), "the default of the document");

@@ -82,7 +82,7 @@ public class ReferenceDocsTest extends JanitorTest {
         while (modules.find()) {
             moduleArtifacts.add("com.eischet.janitor.modules:" + modules.group(1));
         }
-        final Set<String> documented = ReferenceGenerator.MODULES.stream().map(ReferenceGenerator.ModuleInfo::artifact)
+        final Set<String> documented = ReferenceGenerator.MODULES.stream().map(ReferenceGenerator.ModuleInfo::getArtifact)
                 .filter(artifact -> artifact.startsWith("com.eischet.janitor.modules:"))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(moduleArtifacts, documented, "ReferenceGenerator.MODULES must list every module of janitor-modules/pom.xml");

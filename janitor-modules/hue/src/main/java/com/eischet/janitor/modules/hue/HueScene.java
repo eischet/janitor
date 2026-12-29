@@ -21,9 +21,9 @@ public class HueScene extends JanitorComposed<HueScene> {
                 .setMetaData(Janitor.MetaData.HELP, "id: The ID, which stays the same when the scene is renamed; read-only.");
         DISPATCH.addStringProperty("name", HueScene::getName)
                 .setMetaData(Janitor.MetaData.HELP, "name: The name, which is often the same in several rooms; read-only.");
-        DISPATCH.addStringProperty("groupId", self -> self.scene.groupId())
+        DISPATCH.addStringProperty("groupId", self -> self.scene.getGroupId())
                 .setMetaData(Janitor.MetaData.HELP, "groupId: The ID of the scene's room or zone; read-only.");
-        DISPATCH.addBooleanProperty("active", self -> self.scene.active())
+        DISPATCH.addBooleanProperty("active", self -> self.scene.isActive())
                 .setMetaData(Janitor.MetaData.HELP, "active: Whether the scene was active when it was read; read-only.");
         DISPATCH.addVoidMethod("activate", (self, process, args) -> {
             args.require(0);
@@ -44,11 +44,11 @@ public class HueScene extends JanitorComposed<HueScene> {
     }
 
     public @NotNull String getId() {
-        return scene.id();
+        return scene.getId();
     }
 
     public @NotNull String getName() {
-        return scene.name();
+        return scene.getName();
     }
 
     @Override

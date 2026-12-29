@@ -81,7 +81,7 @@ public abstract class Assignment extends Statement implements JsonExportableObje
             target = scope;
         } else {
             final ScopedVariable scoped = process.lookupScopedVar(documentedName);
-            target = scoped == null ? null : scoped.scope();
+            target = scoped == null ? null : scoped.getScope();
         }
         if (target instanceof VariableScope variables) {
             variables.document(documentedName, doc);
@@ -120,7 +120,7 @@ public abstract class Assignment extends Statement implements JsonExportableObje
                 storeDoc(process, process.getCurrentScope());
                 return;
             } else {
-                final Scope targetScope = scoped.scope();
+                final Scope targetScope = scoped.getScope();
                 process.trace(() -> "  will assign " + id + " = " + valueToAssign + " in its original scope " + targetScope);
                 if (targetScope.getParent() == null) {
                     process.trace(() -> "warning: trying to assign something to the top level scope!");

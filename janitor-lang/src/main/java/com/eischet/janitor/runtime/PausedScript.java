@@ -81,11 +81,64 @@ public class PausedScript {
 
     /**
      * One level of the call stack.
-     * @param index    0 for the function that is executed right now, 1 for its caller, and so on
-     * @param name     the name of the function, or of the script for the last one
-     * @param location the statement that is executed there
      */
-    public record Frame(int index, @NotNull String name, @NotNull Location location) {
+    public static class Frame {
+        private final int index;
+        private final @NotNull String name;
+        private final @NotNull Location location;
+
+        /**
+         * @param index 0 for the function that is executed right now, 1 for its caller, and so on
+         * @param name the name of the function, or of the script for the last one
+         * @param location the statement that is executed there
+         */
+        public Frame(final int index, final @NotNull String name, final @NotNull Location location) {
+            this.index = index;
+            this.name = name;
+            this.location = location;
+        }
+
+        /**
+         * @return 0 for the function that is executed right now, 1 for its caller, and so on
+         */
+        public int getIndex() {
+            return index;
+        }
+
+        /**
+         * @return the name of the function, or of the script for the last one
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return the statement that is executed there
+         */
+        public @NotNull Location getLocation() {
+            return location;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Frame that)) {
+                return false;
+            }
+            return index == that.index && Objects.equals(name, that.name) && Objects.equals(location, that.location);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(index, name, location);
+        }
+
+        @Override
+        public String toString() {
+            return "Frame[index=" + index + ", name=" + name + ", location=" + location + "]";
+        }
     }
 
     private static final long CANCELLATION_CHECK_MILLIS = 100;
@@ -143,7 +196,7 @@ public class PausedScript {
      * @return the statement that is executed next or, after an error, the one that failed
      */
     public @NotNull Location getLocation() {
-        return stack.getFirst().location();
+        return stack.getFirst().getLocation();
     }
 
     /**
@@ -283,7 +336,7 @@ public class PausedScript {
      * @throws InterruptedException if the calling thread is interrupted
      */
     public @NotNull @Unmodifiable Map<VariableKind, Map<String, JanitorObject>> getVariables(final @NotNull Frame frame) throws JanitorRuntimeException, InterruptedException {
-        return get(submit(() -> readVariables(calls.size() - 1 - frame.index())));
+        return get(submit(() -> readVariables(calls.size() - 1 - frame.getIndex())));
     }
 
     private Map<VariableKind, Map<String, JanitorObject>> readVariables(final int index) throws JanitorRuntimeException {

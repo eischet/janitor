@@ -35,7 +35,7 @@ public interface RestSecurityDescription {
      * @return like {@link #securityFor}; by default what the entity that the link belongs to needs for getting (reading) or updating (writing)
      */
     default @Nullable List<ApiSecurityRequirement> securityForLink(final @NotNull ApiLink link, final @NotNull RestOperation operation) {
-        return securityFor(link.parent(), operation.isRead() ? RestOperation.GET : RestOperation.UPDATE);
+        return securityFor(link.getParent(), operation.isRead() ? RestOperation.GET : RestOperation.UPDATE);
     }
 
     /** @return a description that says nothing */

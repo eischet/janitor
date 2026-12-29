@@ -59,7 +59,7 @@ public interface RestPolicy<U> extends RestSecurityDescription {
      * @return true to allow it; false makes the API answer with 403
      */
     default boolean permitsLink(@Nullable U user, @NotNull ApiLink link, @NotNull RestOperation operation) {
-        return permits(user, link.parent(), operation.isRead() ? RestOperation.GET : RestOperation.UPDATE);
+        return permits(user, link.getParent(), operation.isRead() ? RestOperation.GET : RestOperation.UPDATE);
     }
 
     /**

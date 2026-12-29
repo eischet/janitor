@@ -158,13 +158,13 @@ public class ScriptFunction extends AstNode implements Expression, JsonExportabl
 
         @Override
         public @NotNull Optional<ExpressionNode> getExpressionTree() {
-            return Optional.ofNullable(expressionTree()).map(ExpressionTreeBuilder.Result::root);
+            return Optional.ofNullable(expressionTree()).map(ExpressionTreeBuilder.Result::getRoot);
         }
 
         @Override
         public @NotNull JanitorObject evaluate(final @NotNull JanitorScriptProcess process, final @NotNull ExpressionNode node) throws JanitorRuntimeException {
             final ExpressionTreeBuilder.Result tree = expressionTree();
-            final Expression expression = tree == null ? null : tree.sources().get(node);
+            final Expression expression = tree == null ? null : tree.getSources().get(node);
             if (expression == null) {
                 throw new IllegalArgumentException("the node does not belong to the expression tree of " + janitorToString() + ": " + node);
             }

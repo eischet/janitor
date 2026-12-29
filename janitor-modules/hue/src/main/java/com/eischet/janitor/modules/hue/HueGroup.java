@@ -25,11 +25,11 @@ public class HueGroup extends JanitorComposed<HueGroup> {
                 .setMetaData(Janitor.MetaData.HELP, "id: The ID, which stays the same when the room or zone is renamed; read-only.");
         DISPATCH.addStringProperty("name", HueGroup::getName)
                 .setMetaData(Janitor.MetaData.HELP, "name: The name; read-only.");
-        DISPATCH.addBooleanProperty("zone", self -> self.group.zone())
+        DISPATCH.addBooleanProperty("zone", self -> self.group.isZone())
                 .setMetaData(Janitor.MetaData.HELP, "zone: True for a zone, false for a room; read-only.");
-        DISPATCH.addBooleanProperty("on", self -> self.group.on())
+        DISPATCH.addBooleanProperty("on", self -> self.group.isOn())
                 .setMetaData(Janitor.MetaData.HELP, "on: Whether any light was on; read-only.");
-        DISPATCH.addObjectProperty("brightness", self -> Janitor.nullableFloatingPoint(self.group.brightness()))
+        DISPATCH.addObjectProperty("brightness", self -> Janitor.nullableFloatingPoint(self.group.getBrightness()))
                 .setMetaData(Janitor.MetaData.HELP, "brightness: The average brightness in percent, or null if unknown; read-only.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.FLOAT);
         DISPATCH.addObjectProperty("lights", self -> Janitor.list(self.lights()))
@@ -75,19 +75,19 @@ public class HueGroup extends JanitorComposed<HueGroup> {
     }
 
     private List<HueLight> lights() {
-        return home.lights().stream().filter(light -> group.lightIds().contains(light.id())).map(light -> new HueLight(client, light)).toList();
+        return home.getLights().stream().filter(light -> group.getLightIds().contains(light.getId())).map(light -> new HueLight(client, light)).toList();
     }
 
     private List<HueScene> scenes() {
-        return home.scenes().stream().filter(scene -> group.id().equals(scene.groupId())).map(scene -> new HueScene(client, scene)).toList();
+        return home.getScenes().stream().filter(scene -> group.getId().equals(scene.getGroupId())).map(scene -> new HueScene(client, scene)).toList();
     }
 
     public @NotNull String getId() {
-        return group.id();
+        return group.getId();
     }
 
     public @NotNull String getName() {
-        return group.name();
+        return group.getName();
     }
 
     @Override

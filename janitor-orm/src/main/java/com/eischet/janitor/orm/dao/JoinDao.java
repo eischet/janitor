@@ -279,18 +279,18 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
         for (int i = 0; i < columnMappings.length; i++) {
             final ColumnMapping<T> mapping = columnMappings[i];
             try {
-                final JanitorObject propertyValue = Objects.requireNonNull(mapping.handler().lookupAttribute(value));
+                final JanitorObject propertyValue = Objects.requireNonNull(mapping.getHandler().lookupAttribute(value));
                 if (propertyValue instanceof JAssignable assignableProperty) {
                     CommonDao.readColumn(collection, conn, mapping, assignableProperty, rs);
                 } else {
-                    throw new DatabaseError("invalid field '" + mapping.field() + "' / column '" + mapping.column() + "' is not assignable");
+                    throw new DatabaseError("invalid field '" + mapping.getField() + "' / column '" + mapping.getColumn() + "' is not assignable");
                 }
             } catch (SQLException e) {
-                log.warn("SQL exception on class '{}', column #{} = '{}', field '{}', type hint '{}', column order: {}", className, i + 1, mapping.column(), mapping.field(), mapping.type(), columns, e);
-                final String message = String.format("SQL exception on class '%s', column '%s', field '%s', type hint '%s'", className, mapping.column(), mapping.field(), mapping.type());
+                log.warn("SQL exception on class '{}', column #{} = '{}', field '{}', type hint '{}', column order: {}", className, i + 1, mapping.getColumn(), mapping.getField(), mapping.getType(), columns, e);
+                final String message = String.format("SQL exception on class '%s', column '%s', field '%s', type hint '%s'", className, mapping.getColumn(), mapping.getField(), mapping.getType());
                 throw new DatabaseError(message, e);
             } catch (Exception e) {
-                throw new DatabaseError("invalid field '" + mapping.field() + "' caused an exception", e);
+                throw new DatabaseError("invalid field '" + mapping.getField() + "' caused an exception", e);
             }
         }
         return value;
@@ -428,12 +428,12 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
         }
         final ColumnMapping<T> mapping = Objects.requireNonNull(mappingForColumn.get(column));
         final String quotedColumn = getDialect().quoteColumn(column);
-        final @Nullable String nullReferenceCondition = FilterSql.nullReferenceCondition(operator, quotedColumn, mapping.nullReferenceId());
+        final @Nullable String nullReferenceCondition = FilterSql.nullReferenceCondition(operator, quotedColumn, mapping.getNullReferenceId());
         if (nullReferenceCondition != null) {
             return nullReferenceCondition;
         }
         final @Nullable ColumnCase columnCase = entityDispatchTable.getMetaData(field, JanitorOrm.MetaData.COLUMN_CASE);
-        return FilterSql.applyToColumn(getDialect(), filterExpression, quotedColumn, mapping.type(), columnCase, FilterSql::prepperFor, prepperConsumer);
+        return FilterSql.applyToColumn(getDialect(), filterExpression, quotedColumn, mapping.getType(), columnCase, FilterSql::prepperFor, prepperConsumer);
     }
 
     /**
@@ -888,10 +888,10 @@ public abstract class JoinDao<T extends OrmJoined> extends JanitorComposed<JoinD
         for (final String column : updatingColumns) {
             final ColumnMapping<T> mapping = Objects.requireNonNull(mappingForColumn.get(column), "no mapping for column '" + column + "'");
             try {
-                final JanitorObject propertyValue = Objects.requireNonNull(mapping.handler().lookupAttribute(record), "no value for field '" + mapping.field() + "' in record " + record + " / column '" + column + "'");
+                final JanitorObject propertyValue = Objects.requireNonNull(mapping.getHandler().lookupAttribute(record), "no value for field '" + mapping.getField() + "' in record " + record + " / column '" + column + "'");
                 CommonDao.writeColumn(conn, className, mapping, propertyValue, ps);
             } catch (Exception e) {
-                throw new SQLException("error writing column '" + column + "' / field '" + mapping.field() + "' into the database", e);
+                throw new SQLException("error writing column '" + column + "' / field '" + mapping.getField() + "' into the database", e);
             }
         }
     }

@@ -43,9 +43,9 @@ public class OrmApiRelationsModelTestCase extends JanitorTest {
         assertEquals(2, model.getSubresources().size(), "tasks below teams, notes below tasks");
         final ApiSubresource sub = model.findSubresource(model.findByPath("teams"), "tasks");
         assertNotNull(sub);
-        assertEquals("Task", sub.child().className());
-        assertEquals("Team", sub.parent().className());
-        assertEquals("team", sub.field().name());
+        assertEquals("Task", sub.getChild().getClassName());
+        assertEquals("Team", sub.getParent().getClassName());
+        assertEquals("team", sub.getField().getName());
         assertNull(model.findSubresource(model.findByPath("teams"), "nothing"));
         assertNull(model.findSubresource(model.findByPath("members"), "tasks"));
     }
@@ -55,10 +55,10 @@ public class OrmApiRelationsModelTestCase extends JanitorTest {
         final OrmApiModel model = model();
         final ApiSubresource sub = model.findSubresource(model.findByPath("tasks"), "notes");
         assertNotNull(sub);
-        assertEquals("Note", sub.child().className());
-        assertEquals("Task", sub.parent().className());
-        assertEquals("taskId", sub.field().name());
-        assertFalse(sub.field().isReference());
+        assertEquals("Note", sub.getChild().getClassName());
+        assertEquals("Task", sub.getParent().getClassName());
+        assertEquals("taskId", sub.getField().getName());
+        assertFalse(sub.getField().isReference());
     }
 
     @Test
@@ -67,27 +67,27 @@ public class OrmApiRelationsModelTestCase extends JanitorTest {
         assertEquals(2, model.getLinks().size());
         final ApiLink members = model.findLink(model.findByPath("teams"), "members");
         assertNotNull(members);
-        assertEquals("Membership", members.className());
-        assertEquals("Team", members.parent().className());
-        assertEquals("Member", members.other().className());
-        assertEquals("team", members.fromField());
-        assertEquals("member", members.toField());
-        assertEquals("team_id", members.fromColumn());
-        assertEquals("member_id", members.toColumn());
+        assertEquals("Membership", members.getClassName());
+        assertEquals("Team", members.getParent().getClassName());
+        assertEquals("Member", members.getOther().getClassName());
+        assertEquals("team", members.getFromField());
+        assertEquals("member", members.getToField());
+        assertEquals("team_id", members.getFromColumn());
+        assertEquals("member_id", members.getToColumn());
         final ApiLink teams = model.findLink(model.findByPath("members"), "teams");
         assertNotNull(teams);
-        assertEquals("member", teams.fromField());
-        assertEquals("team", teams.toField());
+        assertEquals("member", teams.getFromField());
+        assertEquals("team", teams.getToField());
     }
 
     @Test
     public void linksExposeTheReferencesAndTheExtraColumns() throws Exception {
         final ApiLink link = model().findLink(model().findByPath("teams"), "members");
-        assertEquals(List.of("team", "member", "role"), link.fields().stream().map(ApiField::name).toList());
-        assertTrue(link.field("team").readOnly() && link.field("member").readOnly(), "the path says what the references are");
-        assertFalse(link.field("role").readOnly());
-        assertTrue(link.field("member").referenceByKey(), "members have a key");
-        assertEquals(Set.of(RestOperation.LIST, RestOperation.SEARCH, RestOperation.GET, RestOperation.CREATE, RestOperation.DELETE), link.operations());
+        assertEquals(List.of("team", "member", "role"), link.getFields().stream().map(ApiField::getName).toList());
+        assertTrue(link.field("team").isReadOnly() && link.field("member").isReadOnly(), "the path says what the references are");
+        assertFalse(link.field("role").isReadOnly());
+        assertTrue(link.field("member").isReferenceByKey(), "members have a key");
+        assertEquals(Set.of(RestOperation.LIST, RestOperation.SEARCH, RestOperation.GET, RestOperation.CREATE, RestOperation.DELETE), link.getOperations());
         assertTrue(link.allows(RestOperation.DELETE));
         assertFalse(link.allows(RestOperation.UPDATE));
     }
@@ -311,8 +311,8 @@ public class OrmApiRelationsModelTestCase extends JanitorTest {
         final OrmApiModel model = OrmApiModel.of(OrmRestRelationsFixture.newCollection(),
                 className -> className.equals("Team") ? RestOperations.of(RestOperation.LIST, RestOperation.GET, RestOperation.UPDATE)
                         : className.equals("Task") ? RestOperations.READ_ONLY : null);
-        assertEquals(List.of("Task", "Team"), model.getEntities().stream().map(ApiEntity::className).sorted().toList());
-        assertEquals(Set.of(RestOperation.LIST, RestOperation.GET, RestOperation.UPDATE), model.findByPath("teams").operations());
+        assertEquals(List.of("Task", "Team"), model.getEntities().stream().map(ApiEntity::getClassName).sorted().toList());
+        assertEquals(Set.of(RestOperation.LIST, RestOperation.GET, RestOperation.UPDATE), model.findByPath("teams").getOperations());
         assertNull(model.findByPath("members"), "not selected");
         assertEquals(1, model.getSubresources().size(), "tasks below teams: both are selected");
         assertTrue(model.getLinks().isEmpty(), "the links lead to members, which are not selected");

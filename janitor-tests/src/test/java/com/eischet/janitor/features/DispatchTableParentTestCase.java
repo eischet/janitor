@@ -25,7 +25,7 @@ public class DispatchTableParentTestCase {
 
         assertNull(parent.getParent());
         assertSame(parent, child.getParent());
-        assertEquals(List.of("extra"), child.getDirectAttributes().stream().map(GenericDispatchTable.Attribute::name).toList());
+        assertEquals(List.of("extra"), child.getDirectAttributes().stream().map(GenericDispatchTable.Attribute::getName).toList());
         assertEquals(List.of("name", "extra"), child.streamAttributeNames().toList());
     }
 

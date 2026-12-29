@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A small client for an eNet SMART HOME server (Gira, Jung) on the local network: it reads the channels of the actuators
@@ -173,7 +174,43 @@ public class EnetClient implements AutoCloseable {
     }
 
     /** Where a device is. */
-    private record Place(@Nullable String room, @Nullable String floor) {
+    private static class Place {
+        private final @Nullable String room;
+        private final @Nullable String floor;
+
+        Place(final @Nullable String room, final @Nullable String floor) {
+            this.room = room;
+            this.floor = floor;
+        }
+
+        public @Nullable String getRoom() {
+            return room;
+        }
+
+        public @Nullable String getFloor() {
+            return floor;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Place that)) {
+                return false;
+            }
+            return Objects.equals(room, that.room) && Objects.equals(floor, that.floor);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(room, floor);
+        }
+
+        @Override
+        public String toString() {
+            return "Place[room=" + room + ", floor=" + floor + "]";
+        }
     }
 
     private static void collectPlaces(final List<?> locations, final @Nullable String parentFloor, final Map<String, Place> places) {
@@ -204,11 +241,11 @@ public class EnetClient implements AutoCloseable {
         final Channel.Functions functions = new Channel.Functions(uid(inputs, "SOO"), uid(inputs, "ASC"), uid(inputs, "MUD"),
                 uid(inputs, "STOP"), uid(inputs, "SAPBP"), uid(inputs, "SAPSP"));
         final Channel.Kind kind;
-        if (functions.upDown() != null) {
+        if (functions.getUpDown() != null) {
             kind = Channel.Kind.BLIND;
-        } else if (functions.brightness() != null) {
+        } else if (functions.getBrightness() != null) {
             kind = Channel.Kind.DIMMER;
-        } else if (functions.onOff() != null) {
+        } else if (functions.getOnOff() != null) {
             kind = Channel.Kind.SWITCH;
         } else {
             return null;
@@ -220,7 +257,7 @@ public class EnetClient implements AutoCloseable {
         final String ownName = JsonValues.string(raw, "effectArea");
         final String name = ownName == null || ownName.isBlank() ? JsonValues.string(device, "installationArea") : ownName;
         final Place place = places.getOrDefault(deviceId, new Place(null, null));
-        return new Channel(id, name == null || name.isBlank() ? id : name, place.room(), place.floor(), kind,
+        return new Channel(id, name == null || name.isBlank() ? id : name, place.getRoom(), place.getFloor(), kind,
                 currentValue(outputs, "IOO") instanceof Boolean on ? on : null,
                 percent(outputs, "ADV"), percent(outputs, "CAPBP"), percent(outputs, "CAPSP"), functions);
     }
@@ -284,7 +321,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this or the request fails
      */
     public void setOn(final @NotNull Channel channel, final boolean on) {
-        callFunction(channel, channel.functions().onOff(), "be switched on and off", on, TYPE_SWITCH);
+        callFunction(channel, channel.getFunctions().getOnOff(), "be switched on and off", on, TYPE_SWITCH);
     }
 
     /**
@@ -294,11 +331,11 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this, the value is out of range or the request fails
      */
     public void setBrightness(final @NotNull Channel channel, final int percent) {
-        if (percent == 0 && channel.functions().brightness() != null && channel.functions().onOff() != null) {
+        if (percent == 0 && channel.getFunctions().getBrightness() != null && channel.getFunctions().getOnOff() != null) {
             setOn(channel, false);
             return;
         }
-        callFunction(channel, channel.functions().brightness(), "be dimmed", checkPercent(percent), TYPE_PERCENT);
+        callFunction(channel, channel.getFunctions().getBrightness(), "be dimmed", checkPercent(percent), TYPE_PERCENT);
     }
 
     /**
@@ -308,7 +345,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this or the request fails
      */
     public void move(final @NotNull Channel channel, final boolean down) {
-        callFunction(channel, channel.functions().upDown(), "be moved up and down", down, TYPE_UP_DOWN);
+        callFunction(channel, channel.getFunctions().getUpDown(), "be moved up and down", down, TYPE_UP_DOWN);
     }
 
     /**
@@ -317,7 +354,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this or the request fails
      */
     public void stop(final @NotNull Channel channel) {
-        callFunction(channel, channel.functions().stop(), "be stopped", true, TYPE_TRIGGER);
+        callFunction(channel, channel.getFunctions().getStop(), "be stopped", true, TYPE_TRIGGER);
     }
 
     /**
@@ -327,7 +364,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this, the value is out of range or the request fails
      */
     public void setPosition(final @NotNull Channel channel, final int percent) {
-        callFunction(channel, channel.functions().position(), "be moved to a position", checkPercent(percent), TYPE_PERCENT);
+        callFunction(channel, channel.getFunctions().getPosition(), "be moved to a position", checkPercent(percent), TYPE_PERCENT);
     }
 
     /**
@@ -337,7 +374,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the channel cannot do this, the value is out of range or the request fails
      */
     public void setSlats(final @NotNull Channel channel, final int percent) {
-        callFunction(channel, channel.functions().slats(), "turn slats", checkPercent(percent), TYPE_PERCENT);
+        callFunction(channel, channel.getFunctions().getSlats(), "turn slats", checkPercent(percent), TYPE_PERCENT);
     }
 
     /**
@@ -346,7 +383,7 @@ public class EnetClient implements AutoCloseable {
      * @throws EnetException if the request fails
      */
     public void activate(final @NotNull Scene scene) {
-        call(VISUALIZATION, "executeAction", Map.of("actionUID", scene.id()));
+        call(VISUALIZATION, "executeAction", Map.of("actionUID", scene.getId()));
     }
 
     private static int checkPercent(final int percent) {
@@ -358,7 +395,7 @@ public class EnetClient implements AutoCloseable {
 
     private void callFunction(final Channel channel, final @Nullable String functionId, final String ability, final Object value, final String valueType) {
         if (functionId == null) {
-            throw new EnetException("\"" + channel.name() + "\" cannot " + ability);
+            throw new EnetException("\"" + channel.getName() + "\" cannot " + ability);
         }
         call(VISUALIZATION, "callInputDeviceFunction", Map.of("deviceFunctionUID", functionId,
                 "values", List.of(Map.of("value", value, "valueTypeID", valueType))));

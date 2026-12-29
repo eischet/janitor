@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The documentation of a name in a script, taken from the doc comment ({@code /** ... *}{@code /}) in front of the statement
@@ -19,31 +20,110 @@ import java.util.Map;
  * ({@link Scope#getNameDoc(String)}). A copy of a value does not carry it along, and the same value may be documented
  * differently under different names. Assigning a new value without a doc comment keeps the documentation.
  * </p>
- *
- * @param text       the text of the doc comment, or null if there is none
- * @param signature  the call form of a function, e.g. {@code "find(id, timeout = 30)"}, or null if the name is not
- *                   defined as a function
- * @param parameters the documented parameters of the function, in order
- * @param members    the documentation of keys of a map literal, or of members assigned like {@code foo.bar = 1}
  */
-public record NameDoc(@Nullable String text, @Nullable String signature, @NotNull List<Param> parameters,
-                      @NotNull Map<String, NameDoc> members) {
+public class NameDoc {
+    private final @Nullable String text;
+    private final @Nullable String signature;
+    private final @NotNull List<Param> parameters;
+    private final @NotNull Map<String, NameDoc> members;
 
     /**
-     * The documentation of a function parameter.
-     *
-     * @param name the name of the parameter, without {@code *} or {@code **}
-     * @param text the text of its doc comment
+     * @param text the text of the doc comment, or null if there is none
+     * @param signature the call form of a function, e.g. {@code "find(id, timeout = 30)"}, or null if the name is not defined as a function
+     * @param parameters the documented parameters of the function, in order
+     * @param members the documentation of keys of a map literal, or of members assigned like {@code foo.bar = 1}
      */
-    public record Param(@NotNull String name, @NotNull String text) {
+    public NameDoc(@Nullable String text,
+                   @Nullable String signature,
+                   @NotNull List<Param> parameters,
+                   @NotNull Map<String, NameDoc> members) {
+        parameters = List.copyOf(parameters);
+        members = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(members));
+    
+        this.text = text;
+        this.signature = signature;
+        this.parameters = parameters;
+        this.members = members;
     }
 
     /**
-     * Creates the documentation of a name.
+     * @return the text of the doc comment, or null if there is none
      */
-    public NameDoc {
-        parameters = List.copyOf(parameters);
-        members = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(members));
+    public @Nullable String getText() {
+        return text;
+    }
+
+    /**
+     * @return the call form of a function, e.g. {@code "find(id, timeout = 30)"}, or null if the name is not defined as a function
+     */
+    public @Nullable String getSignature() {
+        return signature;
+    }
+
+    /**
+     * @return the documented parameters of the function, in order
+     */
+    public @NotNull List<Param> getParameters() {
+        return parameters;
+    }
+
+    /**
+     * @return the documentation of keys of a map literal, or of members assigned like {@code foo.bar = 1}
+     */
+    public @NotNull Map<String, NameDoc> getMembers() {
+        return members;
+    }
+
+    /**
+     * The documentation of a function parameter.
+     */
+    public static class Param {
+        private final @NotNull String name;
+        private final @NotNull String text;
+
+        /**
+         * @param name the name of the parameter, without {@code *} or {@code **}
+         * @param text the text of its doc comment
+         */
+        public Param(final @NotNull String name, final @NotNull String text) {
+            this.name = name;
+            this.text = text;
+        }
+
+        /**
+         * @return the name of the parameter, without {@code *} or {@code **}
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return the text of its doc comment
+         */
+        public @NotNull String getText() {
+            return text;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Param that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name) && Objects.equals(text, that.text);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, text);
+        }
+
+        @Override
+        public String toString() {
+            return "Param[name=" + name + ", text=" + text + "]";
+        }
     }
 
     /**
@@ -112,7 +192,7 @@ public record NameDoc(@Nullable String text, @Nullable String signature, @NotNul
             out.append(text);
         }
         for (final Param parameter : parameters) {
-            out.append("\n    ").append(parameter.name()).append(": ").append(parameter.text().replace("\n", "\n        "));
+            out.append("\n    ").append(parameter.getName()).append(": ").append(parameter.getText().replace("\n", "\n        "));
         }
         return out.toString();
     }
@@ -150,4 +230,27 @@ public record NameDoc(@Nullable String text, @Nullable String signature, @NotNul
         return lines.isEmpty() ? null : String.join("\n", lines);
     }
 
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof NameDoc that)) {
+            return false;
+        }
+        return Objects.equals(text, that.text)
+                && Objects.equals(signature, that.signature)
+                && Objects.equals(parameters, that.parameters)
+                && Objects.equals(members, that.members);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(text, signature, parameters, members);
+    }
+
+    @Override
+    public String toString() {
+        return "NameDoc[text=" + text + ", signature=" + signature + ", parameters=" + parameters + ", members=" + members + "]";
+    }
 }

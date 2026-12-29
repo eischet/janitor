@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * Resolves {@code import "NAME" as alias;} to script files, for the standalone interpreter.
@@ -59,7 +60,43 @@ public class FileModuleResolver implements ModuleResolver {
     private final Map<Path, Loaded> loaded = new HashMap<>();
     private final Set<Path> loading = new HashSet<>();
 
-    private record Loaded(FileTime modified, JanitorModule module) {
+    private static class Loaded {
+        private final FileTime modified;
+        private final JanitorModule module;
+
+        Loaded(final FileTime modified, final JanitorModule module) {
+            this.modified = modified;
+            this.module = module;
+        }
+
+        public FileTime getModified() {
+            return modified;
+        }
+
+        public JanitorModule getModule() {
+            return module;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Loaded that)) {
+                return false;
+            }
+            return Objects.equals(modified, that.modified) && Objects.equals(module, that.module);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(modified, module);
+        }
+
+        @Override
+        public String toString() {
+            return "Loaded[modified=" + modified + ", module=" + module + "]";
+        }
     }
 
     /**
@@ -109,8 +146,8 @@ public class FileModuleResolver implements ModuleResolver {
             throw new JanitorScriptModuleException(process, "Cannot read module '" + name + "' from " + file, e);
         }
         final Loaded cached = loaded.get(file);
-        if (cached != null && cached.modified().equals(modified)) {
-            return cached.module();
+        if (cached != null && cached.getModified().equals(modified)) {
+            return cached.getModule();
         }
         if (!loading.add(file)) {
             throw new JanitorScriptModuleException(process, "Module '" + name + "' imports itself: " + file);

@@ -210,12 +210,12 @@ public class OrmRestWriteTestCase extends JanitorTest {
     }
 
     private static String compact(final RestResponse response) {
-        assertNotNull(response.body(), "no body, status " + response.status());
-        return response.body().replaceAll("\\s", "");
+        assertNotNull(response.getBody(), "no body, status " + response.getStatus());
+        return response.getBody().replaceAll("\\s", "");
     }
 
     private static JMap json(final RestResponse response) throws Exception {
-        return Janitor.current().parseJsonToMap(response.body());
+        return Janitor.current().parseJsonToMap(response.getBody());
     }
 
     private static long idOf(final RestResponse response) throws Exception {
@@ -225,12 +225,12 @@ public class OrmRestWriteTestCase extends JanitorTest {
     /** Creates a document and returns its id. */
     private long createDoc(final String key, final String name, final int rank) throws Exception {
         final RestResponse response = send("POST", "/docs", "{\"key\":\"" + key + "\",\"name\":\"" + name + "\",\"rank\":" + rank + "}");
-        assertEquals(201, response.status(), response.body());
+        assertEquals(201, response.getStatus(), response.getBody());
         return idOf(response);
     }
 
     private int count(final String path) throws Exception {
-        return ((JMap) Janitor.current().parseJsonToMap(send("GET", path, null).body())).get(Janitor.string("total")).janitorGetHostValue() instanceof Number n ? n.intValue() : -1;
+        return ((JMap) Janitor.current().parseJsonToMap(send("GET", path, null).getBody())).get(Janitor.string("total")).janitorGetHostValue() instanceof Number n ? n.intValue() : -1;
     }
 
     private Doc stored(final long id) throws DatabaseError {
@@ -242,38 +242,38 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void createsAnEntityAndAnswersWithWhatWasStored() throws Exception {
         final RestResponse response = send("POST", "/docs", "{\"key\":\"d1\",\"name\":\"First\",\"rank\":3,\"folder\":\"inbox\"}");
-        assertEquals(201, response.status(), response.body());
+        assertEquals(201, response.getStatus(), response.getBody());
         final long id = idOf(response);
-        assertEquals("docs/" + id, response.headers().get("Location"));
-        assertEquals("\"0\"", response.headers().get("ETag"));
-        assertEquals("Fri, 2 Jan 2026 03:04:05 GMT", response.headers().get("Last-Modified"));
+        assertEquals("docs/" + id, response.getHeaders().get("Location"));
+        assertEquals("\"0\"", response.getHeaders().get("ETag"));
+        assertEquals("Fri, 2 Jan 2026 03:04:05 GMT", response.getHeaders().get("Last-Modified"));
         final String body = compact(response);
         assertTrue(body.contains("\"key\":\"d1\"") && body.contains("\"name\":\"First\"") && body.contains("\"rank\":3"), body);
         assertTrue(body.contains("\"folder\":\"inbox\""), body);
         assertTrue(body.contains("\"version\":0"), body);
         assertFalse(body.contains("secret"), body);
-        assertEquals(200, send("GET", "/docs/" + id, null).status(), "the entity is there");
+        assertEquals(200, send("GET", "/docs/" + id, null).getStatus(), "the entity is there");
         assertEquals("initial-secret", stored(id).getSecret(), "hidden properties are never touched by clients");
     }
 
     @Test
     public void computedPropertiesAreReadAndWrittenLikeOthers() throws Exception {
         final RestResponse created = send("POST", "/folders", "{\"key\":\"n\",\"name\":\"Notes\",\"note\":\"a[img]b\"}");
-        assertEquals(201, created.status(), created.body());
+        assertEquals(201, created.getStatus(), created.getBody());
         final long id = idOf(created);
         final Folder stored = manager.callTransaction(conn -> collection.getFolderDao().findByIdIgnoringCache(conn, id));
         assertEquals("a[img]b", stored.getStoredNote());
         final String read = compact(send("GET", "/folders/" + id, null));
         assertTrue(read.contains("\"note\":\"a<img>b\""), read);
         assertFalse(read.contains("storedNote"), read);
-        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("filter", List.of("{\"field\":\"note\",\"operator\":\"eq\",\"value\":\"x\"}")), Map.of(), null, null)).status(), "no column to filter by");
-        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("sort", List.of("note")), Map.of(), null, null)).status(), "no column to sort by");
+        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("filter", List.of("{\"field\":\"note\",\"operator\":\"eq\",\"value\":\"x\"}")), Map.of(), null, null)).getStatus(), "no column to filter by");
+        assertEquals(400, handler.handle(new RestRequest<>("GET", "/folders", Map.of("sort", List.of("note")), Map.of(), null, null)).getStatus(), "no column to sort by");
     }
 
     @Test
     public void readOnlyPropertiesInTheBodyAreIgnored() throws Exception {
         final RestResponse response = send("POST", "/docs", "{\"id\":999,\"version\":42,\"modifiedDate\":\"2001-01-01T00:00:00Z\",\"key\":\"d2\",\"name\":\"x\",\"rank\":1}");
-        assertEquals(201, response.status(), response.body());
+        assertEquals(201, response.getStatus(), response.getBody());
         assertNotEquals(999, idOf(response));
         assertTrue(compact(response).contains("\"version\":0"));
         assertTrue(compact(response).contains("\"modifiedDate\":\"2026-01-02T03:04:05Z\""));
@@ -287,14 +287,14 @@ public class OrmRestWriteTestCase extends JanitorTest {
 
     @Test
     public void refusesBodiesThatAreNotAcceptable() throws Exception {
-        assertEquals(400, send("POST", "/docs", null).status(), "no body");
-        assertEquals(400, send("POST", "/docs", "  ").status(), "blank body");
-        assertEquals(400, send("POST", "/docs", "{not json").status(), "malformed");
-        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"nope\":1}").status(), "unknown property");
-        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"secret\":\"mine\"}").status(), "hidden property");
-        assertEquals(400, send("POST", "/docs", "{\"rank\":\"high\"}").status(), "wrong type");
-        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"name\":\"far too long for ten\"}").status(), "longer than the column");
-        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"folder\":\"nowhere\"}").status(), "reference to something that does not exist");
+        assertEquals(400, send("POST", "/docs", null).getStatus(), "no body");
+        assertEquals(400, send("POST", "/docs", "  ").getStatus(), "blank body");
+        assertEquals(400, send("POST", "/docs", "{not json").getStatus(), "malformed");
+        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"nope\":1}").getStatus(), "unknown property");
+        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"secret\":\"mine\"}").getStatus(), "hidden property");
+        assertEquals(400, send("POST", "/docs", "{\"rank\":\"high\"}").getStatus(), "wrong type");
+        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"name\":\"far too long for ten\"}").getStatus(), "longer than the column");
+        assertEquals(400, send("POST", "/docs", "{\"rank\":1,\"folder\":\"nowhere\"}").getStatus(), "reference to something that does not exist");
         assertEquals(0, count("/docs"), "nothing was created");
     }
 
@@ -302,32 +302,32 @@ public class OrmRestWriteTestCase extends JanitorTest {
     public void dateTimesAreWrittenWithOrWithoutOffset() throws Exception {
         final long id = createDoc("dt", "dates", 1);
         final RestResponse withOffset = send("PATCH", "/docs/" + id, "{\"due\":\"2026-03-04T05:06:07Z\"}", "If-Match", "\"0\"");
-        assertEquals(200, withOffset.status(), withOffset.body());
+        assertEquals(200, withOffset.getStatus(), withOffset.getBody());
         assertEquals(LocalDateTime.of(2026, 3, 4, 5, 6, 7), stored(id).getDue());
         assertTrue(compact(withOffset).contains("\"due\":\"2026-03-04T05:06:07Z\""), compact(withOffset));
         final RestResponse withOtherOffset = send("PATCH", "/docs/" + id, "{\"due\":\"2026-03-04T07:06:07+02:00\"}", "If-Match", "\"1\"");
-        assertEquals(200, withOtherOffset.status(), withOtherOffset.body());
+        assertEquals(200, withOtherOffset.getStatus(), withOtherOffset.getBody());
         assertEquals(LocalDateTime.of(2026, 3, 4, 5, 6, 7), stored(id).getDue(), "the same moment");
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"due\":\"2026-05-06T07:08:09\"}", "If-Match", "\"2\"").status(), "local date-times are taken as they are");
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"due\":\"2026-05-06T07:08:09\"}", "If-Match", "\"2\"").getStatus(), "local date-times are taken as they are");
         assertEquals(LocalDateTime.of(2026, 5, 6, 7, 8, 9), stored(id).getDue());
-        assertEquals(400, send("PATCH", "/docs/" + id, "{\"due\":\"yesterday\"}", "If-Match", "\"3\"").status());
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"due\":null}", "If-Match", "\"3\"").status());
+        assertEquals(400, send("PATCH", "/docs/" + id, "{\"due\":\"yesterday\"}", "If-Match", "\"3\"").getStatus());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"due\":null}", "If-Match", "\"3\"").getStatus());
         assertNull(stored(id).getDue());
     }
 
     @Test
     public void nullIsRefusedForPropertiesThatCannotBeNull() throws Exception {
         final long id = createDoc("nn", "nonnull", 1);
-        assertEquals(400, send("PATCH", "/docs/" + id, "{\"rank\":null}", "If-Match", "\"0\"").status());
+        assertEquals(400, send("PATCH", "/docs/" + id, "{\"rank\":null}", "If-Match", "\"0\"").getStatus());
         assertEquals(1, stored(id).getRank());
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"name\":null}", "If-Match", "\"0\"").status());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"name\":null}", "If-Match", "\"0\"").getStatus());
         assertNull(stored(id).getName());
     }
 
     @Test
     public void duplicateKeysAreConflicts() {
-        assertEquals(201, send("POST", "/folders", "{\"key\":\"new\",\"name\":\"New\"}").status());
-        assertEquals(409, send("POST", "/folders", "{\"key\":\"new\",\"name\":\"Again\"}").status());
+        assertEquals(201, send("POST", "/folders", "{\"key\":\"new\",\"name\":\"New\"}").getStatus());
+        assertEquals(409, send("POST", "/folders", "{\"key\":\"new\",\"name\":\"Again\"}").getStatus());
     }
 
     @Test
@@ -336,18 +336,18 @@ public class OrmRestWriteTestCase extends JanitorTest {
         final RestPolicy<Object> ownRows = new RestPolicy<Object>() {
             @Override public boolean permits(final @Nullable Object principal, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return true; }
             @Override public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) {
-                return entity.path().equals("docs") ? FilterExpression.from("key", FilterOperator.STARTSWITH, "mine") : null;
+                return entity.getPath().equals("docs") ? FilterExpression.from("key", FilterOperator.STARTSWITH, "mine") : null;
             }
         };
         final OrmRestHandler<Object> restricted = OrmRestHandler.of(collection, ownRows);
-        assertEquals(401, send(restricted, "POST", "/docs", "{\"key\":\"theirs\",\"rank\":1}").status(), "created outside of the restriction");
+        assertEquals(401, send(restricted, "POST", "/docs", "{\"key\":\"theirs\",\"rank\":1}").getStatus(), "created outside of the restriction");
         assertEquals(1, count("/docs"), "and rolled back");
-        assertEquals(201, send(restricted, "POST", "/docs", "{\"key\":\"mine2\",\"rank\":1}").status());
-        assertEquals(401, send(restricted, "PATCH", "/docs/" + id, "{\"key\":\"theirs\"}", "If-Match", "\"0\"").status(), "changed to outside of the restriction");
+        assertEquals(201, send(restricted, "POST", "/docs", "{\"key\":\"mine2\",\"rank\":1}").getStatus());
+        assertEquals(401, send(restricted, "PATCH", "/docs/" + id, "{\"key\":\"theirs\"}", "If-Match", "\"0\"").getStatus(), "changed to outside of the restriction");
         assertEquals("mine", stored(id).getKey(), "and rolled back");
         final long other = createDoc("other", "o", 1);
-        assertEquals(404, send(restricted, "PATCH", "/docs/" + other, "{\"rank\":2}", "If-Match", "\"0\"").status(), "not visible: not found");
-        assertEquals(404, send(restricted, "DELETE", "/docs/" + other, null, "If-Match", "\"0\"").status());
+        assertEquals(404, send(restricted, "PATCH", "/docs/" + other, "{\"rank\":2}", "If-Match", "\"0\"").getStatus(), "not visible: not found");
+        assertEquals(404, send(restricted, "DELETE", "/docs/" + other, null, "If-Match", "\"0\"").getStatus());
     }
 
     // --- update ---
@@ -356,12 +356,12 @@ public class OrmRestWriteTestCase extends JanitorTest {
     public void ifMatchIsCheckedWhenTheClientSendsIt() throws Exception {
         final long id = createDoc("d3", "three", 3);
         final RestResponse stale = send("PATCH", "/docs/" + id, "{\"rank\":4}", "If-Match", "\"7\"");
-        assertEquals(412, stale.status());
-        assertEquals("\"0\"", stale.headers().get("ETag"), "tells the current version");
+        assertEquals(412, stale.getStatus());
+        assertEquals("\"0\"", stale.getHeaders().get("ETag"), "tells the current version");
         assertEquals(3, stored(id).getRank(), "nothing changed");
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}", "If-Match", "\"0\"").status());
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":5}", "if-match", "W/\"1\", \"9\"").status());
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":6}", "If-Match", "*").status());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}", "If-Match", "\"0\"").getStatus());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":5}", "if-match", "W/\"1\", \"9\"").getStatus());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":6}", "If-Match", "*").getStatus());
         assertEquals(6, stored(id).getRank());
         assertEquals(3, stored(id).getVersion());
     }
@@ -369,11 +369,11 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void withoutIfMatchTheLastWriteWinsAndTheVersionStillCountsUp() throws Exception {
         final long id = createDoc("d3b", "three", 3);
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}").status());
-        assertEquals(200, send("PUT", "/docs/" + id, "{\"rank\":5}").status());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}").getStatus());
+        assertEquals(200, send("PUT", "/docs/" + id, "{\"rank\":5}").getStatus());
         assertEquals(5, stored(id).getRank());
         assertEquals(2, stored(id).getVersion());
-        assertEquals(204, send("DELETE", "/docs/" + id, null).status());
+        assertEquals(204, send("DELETE", "/docs/" + id, null).getStatus());
     }
 
     @Test
@@ -382,13 +382,13 @@ public class OrmRestWriteTestCase extends JanitorTest {
         RestOrm.requireIfMatch(Doc.DISPATCH);
         try {
             final RestResponse missing = send("PATCH", "/docs/" + id, "{\"rank\":4}");
-            assertEquals(428, missing.status());
-            assertEquals("\"0\"", missing.headers().get("ETag"), "tells the current version");
-            assertEquals(428, send("PUT", "/docs/" + id, "{\"rank\":4}").status());
-            assertEquals(428, send("DELETE", "/docs/" + id, null).status());
+            assertEquals(428, missing.getStatus());
+            assertEquals("\"0\"", missing.getHeaders().get("ETag"), "tells the current version");
+            assertEquals(428, send("PUT", "/docs/" + id, "{\"rank\":4}").getStatus());
+            assertEquals(428, send("DELETE", "/docs/" + id, null).getStatus());
             assertEquals(3, stored(id).getRank());
-            assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}", "If-Match", "\"0\"").status());
-            assertEquals(201, send("POST", "/docs", "{\"rank\":1}").status(), "creating needs no version");
+            assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":4}", "If-Match", "\"0\"").getStatus());
+            assertEquals(201, send("POST", "/docs", "{\"rank\":1}").getStatus(), "creating needs no version");
         } finally {
             Doc.DISPATCH.setMetaData(RestMetaData.REQUIRE_IF_MATCH, null);
         }
@@ -398,8 +398,8 @@ public class OrmRestWriteTestCase extends JanitorTest {
     public void patchChangesOnlyWhatIsGiven() throws Exception {
         final long id = createDoc("d4", "four", 4);
         final RestResponse response = send("PATCH", "/docs/" + id, "{\"name\":\"quattro\",\"folder\":\"archive\"}", "If-Match", "\"0\"");
-        assertEquals(200, response.status(), response.body());
-        assertEquals("\"1\"", response.headers().get("ETag"));
+        assertEquals(200, response.getStatus(), response.getBody());
+        assertEquals("\"1\"", response.getHeaders().get("ETag"));
         final String body = compact(response);
         assertTrue(body.contains("\"name\":\"quattro\"") && body.contains("\"folder\":\"archive\"") && body.contains("\"rank\":4") && body.contains("\"key\":\"d4\""), body);
         assertTrue(body.contains("\"version\":1"), body);
@@ -409,9 +409,9 @@ public class OrmRestWriteTestCase extends JanitorTest {
     public void putReplacesEverything() throws Exception {
         final long id = createDoc("d5", "five", 5);
         send("PATCH", "/docs/" + id, "{\"folder\":\"inbox\"}", "If-Match", "\"0\"");
-        assertEquals(400, send("PUT", "/docs/" + id, "{\"name\":\"x\"}", "If-Match", "\"1\"").status(), "rank is required");
+        assertEquals(400, send("PUT", "/docs/" + id, "{\"name\":\"x\"}", "If-Match", "\"1\"").getStatus(), "rank is required");
         final RestResponse response = send("PUT", "/docs/" + id, "{\"rank\":9,\"name\":\"nine\"}", "If-Match", "\"1\"");
-        assertEquals(200, response.status(), response.body());
+        assertEquals(200, response.getStatus(), response.getBody());
         final String body = compact(response);
         assertTrue(body.contains("\"rank\":9") && body.contains("\"name\":\"nine\""), body);
         assertTrue(body.contains("\"key\":null") && body.contains("\"folder\":null"), "what is missing is set to null: " + body);
@@ -421,15 +421,15 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void ofTwoChangesBasedOnTheSameVersionOnlyTheFirstWins() throws Exception {
         final long id = createDoc("d6", "six", 6);
-        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":1}", "If-Match", "\"0\"").status());
-        assertEquals(412, send("PATCH", "/docs/" + id, "{\"rank\":2}", "If-Match", "\"0\"").status());
+        assertEquals(200, send("PATCH", "/docs/" + id, "{\"rank\":1}", "If-Match", "\"0\"").getStatus());
+        assertEquals(412, send("PATCH", "/docs/" + id, "{\"rank\":2}", "If-Match", "\"0\"").getStatus());
         assertEquals(1, stored(id).getRank());
     }
 
     @Test
     public void aBadReferenceLeavesTheEntityAlone() throws Exception {
         final long id = createDoc("d7", "seven", 7);
-        assertEquals(400, send("PATCH", "/docs/" + id, "{\"rank\":8,\"folder\":\"nowhere\"}", "If-Match", "\"0\"").status());
+        assertEquals(400, send("PATCH", "/docs/" + id, "{\"rank\":8,\"folder\":\"nowhere\"}", "If-Match", "\"0\"").getStatus());
         assertEquals(7, stored(id).getRank());
         assertEquals(0, stored(id).getVersion());
     }
@@ -437,20 +437,20 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void unversionedEntitiesNeedNoIfMatch() throws Exception {
         final RestResponse created = send("POST", "/folders", "{\"key\":\"misc\",\"name\":\"Misc\"}");
-        assertEquals(201, created.status(), created.body());
-        assertNull(created.headers().get("ETag"));
+        assertEquals(201, created.getStatus(), created.getBody());
+        assertNull(created.getHeaders().get("ETag"));
         final long id = idOf(created);
-        assertEquals(200, send("PATCH", "/folders/" + id, "{\"name\":\"Other\"}").status());
-        assertEquals(200, send("PUT", "/folders/" + id, "{\"key\":\"misc\",\"name\":\"Third\"}").status());
-        assertEquals(204, send("DELETE", "/folders/" + id, null).status());
+        assertEquals(200, send("PATCH", "/folders/" + id, "{\"name\":\"Other\"}").getStatus());
+        assertEquals(200, send("PUT", "/folders/" + id, "{\"key\":\"misc\",\"name\":\"Third\"}").getStatus());
+        assertEquals(204, send("DELETE", "/folders/" + id, null).getStatus());
     }
 
     @Test
     public void unknownIdsAreNotFound() {
-        assertEquals(404, send("PATCH", "/docs/12345", "{\"rank\":1}", "If-Match", "*").status());
-        assertEquals(404, send("PUT", "/docs/12345", "{\"rank\":1}", "If-Match", "*").status());
-        assertEquals(404, send("DELETE", "/docs/12345", null, "If-Match", "*").status());
-        assertEquals(400, send("DELETE", "/docs/abc", null).status());
+        assertEquals(404, send("PATCH", "/docs/12345", "{\"rank\":1}", "If-Match", "*").getStatus());
+        assertEquals(404, send("PUT", "/docs/12345", "{\"rank\":1}", "If-Match", "*").getStatus());
+        assertEquals(404, send("DELETE", "/docs/12345", null, "If-Match", "*").getStatus());
+        assertEquals(400, send("DELETE", "/docs/abc", null).getStatus());
     }
 
     // --- delete ---
@@ -458,13 +458,13 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void deletesVersionedEntitiesWithIfMatch() throws Exception {
         final long id = createDoc("d8", "eight", 8);
-        assertEquals(412, send("DELETE", "/docs/" + id, null, "If-Match", "\"3\"").status());
+        assertEquals(412, send("DELETE", "/docs/" + id, null, "If-Match", "\"3\"").getStatus());
         assertNotNull(stored(id));
         final RestResponse deleted = send("DELETE", "/docs/" + id, null, "If-Match", "\"0\"");
-        assertEquals(204, deleted.status());
-        assertNull(deleted.body());
-        assertNull(deleted.contentType());
-        assertEquals(404, send("GET", "/docs/" + id, null).status());
+        assertEquals(204, deleted.getStatus());
+        assertNull(deleted.getBody());
+        assertNull(deleted.getContentType());
+        assertEquals(404, send("GET", "/docs/" + id, null).getStatus());
     }
 
     @Test
@@ -472,8 +472,8 @@ public class OrmRestWriteTestCase extends JanitorTest {
         createDoc("d9", "nine", 9);
         send("PATCH", "/docs/" + idOfDoc("d9"), "{\"folder\":\"inbox\"}", "If-Match", "\"0\"");
         final long inbox = idOf(send("GET", "/folders/by-key/inbox", null));
-        assertEquals(409, send("DELETE", "/folders/" + inbox, null).status());
-        assertEquals(200, send("GET", "/folders/" + inbox, null).status());
+        assertEquals(409, send("DELETE", "/folders/" + inbox, null).getStatus());
+        assertEquals(200, send("GET", "/folders/" + inbox, null).getStatus());
     }
 
     private long idOfDoc(final String key) throws Exception {
@@ -485,10 +485,10 @@ public class OrmRestWriteTestCase extends JanitorTest {
     @Test
     public void methodsThatTheEntityDoesNotOfferAreNotAllowed() {
         final RestResponse collectionPost = send("PUT", "/docs", "{}");
-        assertEquals(405, collectionPost.status());
-        assertEquals("GET, POST", collectionPost.headers().get("Allow"));
-        assertEquals("GET, PUT, PATCH, DELETE", send("POST", "/docs/1", "{}").headers().get("Allow"));
-        assertEquals(405, send("DELETE", "/docs/by-key/x", null).status());
+        assertEquals(405, collectionPost.getStatus());
+        assertEquals("GET, POST", collectionPost.getHeaders().get("Allow"));
+        assertEquals("GET, PUT, PATCH, DELETE", send("POST", "/docs/1", "{}").getHeaders().get("Allow"));
+        assertEquals(405, send("DELETE", "/docs/by-key/x", null).getStatus());
     }
 
     @Test
@@ -496,9 +496,9 @@ public class OrmRestWriteTestCase extends JanitorTest {
         final long id = createDoc("d10", "ten", 10);
         for (final RestOperation denied : List.of(RestOperation.CREATE, RestOperation.UPDATE, RestOperation.DELETE)) {
             final OrmRestHandler<Object> limited = OrmRestHandler.of(collection, (principal, entity, operation) -> operation != denied);
-            assertEquals(denied != RestOperation.CREATE ? 201 : 401, send(limited, "POST", "/docs", "{\"rank\":1}").status());
-            assertEquals(denied != RestOperation.UPDATE ? 200 : 401, send(limited, "PATCH", "/docs/" + id, "{\"rank\":" + (denied == RestOperation.UPDATE ? 1 : 2) + "}", "If-Match", "*").status());
-            assertEquals(denied != RestOperation.DELETE ? 204 : 401, send(limited, "DELETE", "/docs/" + (denied == RestOperation.DELETE ? id : createDoc("tmp" + denied, "t", 1)), null, "If-Match", "*").status());
+            assertEquals(denied != RestOperation.CREATE ? 201 : 401, send(limited, "POST", "/docs", "{\"rank\":1}").getStatus());
+            assertEquals(denied != RestOperation.UPDATE ? 200 : 401, send(limited, "PATCH", "/docs/" + id, "{\"rank\":" + (denied == RestOperation.UPDATE ? 1 : 2) + "}", "If-Match", "*").getStatus());
+            assertEquals(denied != RestOperation.DELETE ? 204 : 401, send(limited, "DELETE", "/docs/" + (denied == RestOperation.DELETE ? id : createDoc("tmp" + denied, "t", 1)), null, "If-Match", "*").getStatus());
         }
     }
 
@@ -508,9 +508,9 @@ public class OrmRestWriteTestCase extends JanitorTest {
             @Override public boolean permits(final @Nullable Object principal, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return true; }
             @Override public @NotNull java.util.Set<String> deniedFields(final @Nullable Object principal, final @NotNull ApiEntity entity) { return java.util.Set.of("rank"); }
         });
-        assertEquals(400, send(noRank, "POST", "/docs", "{\"rank\":1}").status());
+        assertEquals(400, send(noRank, "POST", "/docs", "{\"rank\":1}").getStatus());
         final RestResponse created = send(noRank, "POST", "/docs", "{\"key\":\"nr\"}");
-        assertEquals(201, created.status(), created.body());
+        assertEquals(201, created.getStatus(), created.getBody());
         assertFalse(compact(created).contains("\"rank\""), "denied properties are also left out of the answer");
     }
 

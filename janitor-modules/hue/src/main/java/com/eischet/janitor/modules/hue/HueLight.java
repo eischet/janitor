@@ -22,12 +22,12 @@ public class HueLight extends JanitorComposed<HueLight> {
                 .setMetaData(Janitor.MetaData.HELP, "id: The ID, which stays the same when the light is renamed; read-only.");
         DISPATCH.addStringProperty("name", HueLight::getName)
                 .setMetaData(Janitor.MetaData.HELP, "name: The name; read-only.");
-        DISPATCH.addBooleanProperty("on", self -> self.light.on())
+        DISPATCH.addBooleanProperty("on", self -> self.light.isOn())
                 .setMetaData(Janitor.MetaData.HELP, "on: Whether the light was on; read-only.");
-        DISPATCH.addObjectProperty("brightness", self -> Janitor.nullableFloatingPoint(self.light.brightness()))
+        DISPATCH.addObjectProperty("brightness", self -> Janitor.nullableFloatingPoint(self.light.getBrightness()))
                 .setMetaData(Janitor.MetaData.HELP, "brightness: The brightness in percent, which a light also has while it is off; null if it cannot be dimmed; read-only.")
                 .setMetaData(Janitor.MetaData.RETURNS, ScriptType.FLOAT);
-        DISPATCH.addBooleanProperty("reachable", self -> self.light.reachable())
+        DISPATCH.addBooleanProperty("reachable", self -> self.light.isReachable())
                 .setMetaData(Janitor.MetaData.HELP, "reachable: Whether the bridge could reach the light; false e.g. if a wall switch cut its power; read-only.");
         DISPATCH.addVoidMethod("turnOn", (self, process, args) -> {
             args.require(0);
@@ -59,11 +59,11 @@ public class HueLight extends JanitorComposed<HueLight> {
     }
 
     public @NotNull String getId() {
-        return light.id();
+        return light.getId();
     }
 
     public @NotNull String getName() {
-        return light.name();
+        return light.getName();
     }
 
     @Override

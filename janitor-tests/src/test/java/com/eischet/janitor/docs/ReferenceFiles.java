@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.Objects;
 
 /** Finds and parses the markdown files of the language reference in {@code docs/reference}. */
 class ReferenceFiles {
@@ -60,15 +61,91 @@ class ReferenceFiles {
 
     /**
      * A fenced code block.
-     * @param file the file name
-     * @param line the line of the opening fence, starting at 1
-     * @param language the info string's first word, e.g. "janitor"
-     * @param flags the rest of the info string, e.g. "error"
-     * @param content the code
      */
-    record CodeBlock(String file, int line, String language, String flags, String content) {
+    static class CodeBlock {
+        private final String file;
+        private final int line;
+        private final String language;
+        private final String flags;
+        private final String content;
+
+        /**
+         * @param file the file name
+         * @param line the line of the opening fence, starting at 1
+         * @param language the info string's first word, e.g. "janitor"
+         * @param flags the rest of the info string, e.g. "error"
+         * @param content the code
+         */
+        CodeBlock(final String file, final int line, final String language, final String flags, final String content) {
+            this.file = file;
+            this.line = line;
+            this.language = language;
+            this.flags = flags;
+            this.content = content;
+        }
+
+        /**
+         * @return the file name
+         */
+        public String getFile() {
+            return file;
+        }
+
+        /**
+         * @return the line of the opening fence, starting at 1
+         */
+        public int getLine() {
+            return line;
+        }
+
+        /**
+         * @return the info string's first word, e.g. "janitor"
+         */
+        public String getLanguage() {
+            return language;
+        }
+
+        /**
+         * @return the rest of the info string, e.g. "error"
+         */
+        public String getFlags() {
+            return flags;
+        }
+
+        /**
+         * @return the code
+         */
+        public String getContent() {
+            return content;
+        }
+
         boolean hasFlag(final String flag) {
             return List.of(flags.split("\\s+")).contains(flag);
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof CodeBlock that)) {
+                return false;
+            }
+            return Objects.equals(file, that.file)
+                    && line == that.line
+                    && Objects.equals(language, that.language)
+                    && Objects.equals(flags, that.flags)
+                    && Objects.equals(content, that.content);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(file, line, language, flags, content);
+        }
+
+        @Override
+        public String toString() {
+            return "CodeBlock[file=" + file + ", line=" + line + ", language=" + language + ", flags=" + flags + ", content=" + content + "]";
         }
     }
 

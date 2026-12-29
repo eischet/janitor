@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * Lists the members of a dispatcher with what their HELP texts say, for documentation and editors.
@@ -24,16 +25,104 @@ public class DispatcherMembers {
 
     /**
      * A method or property of a dispatcher.
-     *
-     * @param name        the name
-     * @param method      true for a method, false for a property
-     * @param signature   the call form from the HELP text, e.g. "indexOf(value)", else "name(...)" or "name"
-     * @param description the HELP text without the call form, empty if there is none
-     * @param help        the HELP text as it is, null if there is none
-     * @param wellFormed  true if the HELP text starts with the call form ("name(arguments): " or "name: ")
      */
-    public record Member(@NotNull String name, boolean method, @NotNull String signature, @NotNull String description,
-                         @Nullable String help, boolean wellFormed) {
+    public static class Member {
+        private final @NotNull String name;
+        private final boolean method;
+        private final @NotNull String signature;
+        private final @NotNull String description;
+        private final @Nullable String help;
+        private final boolean wellFormed;
+
+        /**
+         * @param name the name
+         * @param method true for a method, false for a property
+         * @param signature the call form from the HELP text, e.g. "indexOf(value)", else "name(...)" or "name"
+         * @param description the HELP text without the call form, empty if there is none
+         * @param help the HELP text as it is, null if there is none
+         * @param wellFormed true if the HELP text starts with the call form ("name(arguments): " or "name: ")
+         */
+        public Member(final @NotNull String name,
+                      final boolean method,
+                      final @NotNull String signature,
+                      final @NotNull String description,
+                      final @Nullable String help,
+                      final boolean wellFormed) {
+            this.name = name;
+            this.method = method;
+            this.signature = signature;
+            this.description = description;
+            this.help = help;
+            this.wellFormed = wellFormed;
+        }
+
+        /**
+         * @return the name
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return true for a method, false for a property
+         */
+        public boolean isMethod() {
+            return method;
+        }
+
+        /**
+         * @return the call form from the HELP text, e.g. "indexOf(value)", else "name(...)" or "name"
+         */
+        public @NotNull String getSignature() {
+            return signature;
+        }
+
+        /**
+         * @return the HELP text without the call form, empty if there is none
+         */
+        public @NotNull String getDescription() {
+            return description;
+        }
+
+        /**
+         * @return the HELP text as it is, null if there is none
+         */
+        public @Nullable String getHelp() {
+            return help;
+        }
+
+        /**
+         * @return true if the HELP text starts with the call form ("name(arguments): " or "name: ")
+         */
+        public boolean isWellFormed() {
+            return wellFormed;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Member that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name)
+                    && method == that.method
+                    && Objects.equals(signature, that.signature)
+                    && Objects.equals(description, that.description)
+                    && Objects.equals(help, that.help)
+                    && wellFormed == that.wellFormed;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, method, signature, description, help, wellFormed);
+        }
+
+        @Override
+        public String toString() {
+            return "Member[name=" + name + ", method=" + method + ", signature=" + signature + ", description=" + description + ", help=" + help + ", wellFormed=" + wellFormed + "]";
+        }
     }
 
     /**

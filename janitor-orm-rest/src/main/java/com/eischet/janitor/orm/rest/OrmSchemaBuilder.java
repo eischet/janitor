@@ -30,10 +30,10 @@ public class OrmSchemaBuilder {
     public static @NotNull Map<String, Object> entitySchema(final @NotNull ApiFields entity) {
         final Map<String, Object> properties = JsonTree.object();
         final List<Object> required = new ArrayList<>();
-        for (final ApiField field : entity.fields()) {
-            properties.put(field.name(), fieldSchema(field));
-            if (field.required()) {
-                required.add(field.name());
+        for (final ApiField field : entity.getFields()) {
+            properties.put(field.getName(), fieldSchema(field));
+            if (field.isRequired()) {
+                required.add(field.getName());
             }
         }
         final Map<String, Object> schema = JsonTree.object("type", "object", "properties", properties);
@@ -51,7 +51,7 @@ public class OrmSchemaBuilder {
      */
     public static @NotNull Map<String, Object> fieldSchema(final @NotNull ApiField field) {
         final Map<String, Object> schema = JsonTree.object();
-        if (field.nullable()) {
+        if (field.isNullable()) {
             schema.put("type", List.of(field.jsonType(), "null"));
         } else {
             schema.put("type", field.jsonType());
@@ -59,34 +59,34 @@ public class OrmSchemaBuilder {
         if (field.jsonFormat() != null) {
             schema.put("format", field.jsonFormat());
         }
-        if (field.maxLength() != null && "string".equals(field.jsonType()) && !field.isReference()) {
-            schema.put("maxLength", field.maxLength());
+        if (field.getMaxLength() != null && "string".equals(field.jsonType()) && !field.isReference()) {
+            schema.put("maxLength", field.getMaxLength());
         }
-        if (field.readOnly()) {
+        if (field.isReadOnly()) {
             schema.put("readOnly", Boolean.TRUE);
         }
         if (field.isReference()) {
             schema.put("description", referenceDescription(field));
-            schema.put("x-references", field.referencedEntity());
-        } else if (field.description() != null) {
-            schema.put("description", field.description());
+            schema.put("x-references", field.getReferencedEntity());
+        } else if (field.getDescription() != null) {
+            schema.put("description", field.getDescription());
         }
-        if (field.precision() != null) {
-            schema.put("x-precision", field.precision());
+        if (field.getPrecision() != null) {
+            schema.put("x-precision", field.getPrecision());
         }
-        if (field.scale() != null) {
-            schema.put("x-scale", field.scale());
+        if (field.getScale() != null) {
+            schema.put("x-scale", field.getScale());
         }
-        if (field.example() != null) {
-            schema.put("example", ExampleParser.parse(field.example()));
+        if (field.getExample() != null) {
+            schema.put("example", ExampleParser.parse(field.getExample()));
         }
         return schema;
     }
 
     private static String referenceDescription(final ApiField field) {
-        final String how = field.referenceByKey() ? "the key" : "the id";
-        final String prefix = field.description() == null ? "" : field.description() + " ";
-        return prefix + "Reference to a " + field.referencedEntity() + ", given as " + how + " of the target.";
+        final String how = field.isReferenceByKey() ? "the key" : "the id";
+        final String prefix = field.getDescription() == null ? "" : field.getDescription() + " ";
+        return prefix + "Reference to a " + field.getReferencedEntity() + ", given as " + how + " of the target.";
     }
 
     /**

@@ -79,12 +79,12 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
     }
 
     private static List<String> keys(final RestResponse response) throws Exception {
-        final JList items = (JList) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("items"));
+        final JList items = (JList) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("items"));
         return items.stream().map(item -> String.valueOf(((JMap) item).get(Janitor.string("key")).janitorGetHostValue())).toList();
     }
 
     private static long total(final RestResponse response) throws Exception {
-        return ((Number) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("total")).janitorGetHostValue()).longValue();
+        return ((Number) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("total")).janitorGetHostValue()).longValue();
     }
 
     private int taskCount() throws Exception {
@@ -96,11 +96,11 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
     @Test
     public void listsOnlyTheEntitiesOfTheParent() throws Exception {
         final RestResponse response = get("/teams/" + alpha + "/tasks");
-        assertEquals(200, response.status(), response.body());
+        assertEquals(200, response.getStatus(), response.getBody());
         assertEquals(List.of("ship", "test", "write"), keys(response), "in the order of the key, as everywhere");
         assertEquals(3, total(response));
         assertEquals(List.of("plan"), keys(get("/teams/" + beta + "/tasks")));
-        assertTrue(response.body().replaceAll("\\s", "").contains("\"team\":\"alpha\""), "a reference to a team is its key");
+        assertTrue(response.getBody().replaceAll("\\s", "").contains("\"team\":\"alpha\""), "a reference to a team is its key");
     }
 
     @Test
@@ -110,48 +110,48 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
         final RestResponse filtered = get("/teams/" + alpha + "/tasks", "filter", "{\"field\":\"name\",\"operator\":\"contains\",\"valueString\":\"s\"}");
         assertEquals(List.of("ship", "test"), keys(filtered));
         assertEquals(2, total(filtered), "the total is the one of the parent's entities that match");
-        assertEquals(400, get("/teams/" + alpha + "/tasks", "sort", "nope").status());
+        assertEquals(400, get("/teams/" + alpha + "/tasks", "sort", "nope").getStatus());
     }
 
     @Test
     public void unknownParentsAndPathsAreNotFound() {
-        assertEquals(404, get("/teams/999999/tasks").status());
-        assertEquals(400, get("/teams/abc/tasks").status());
-        assertEquals(404, get("/teams/" + alpha + "/nothing").status());
-        assertEquals(404, get("/members/1/tasks").status(), "there is no such path below members");
-        assertEquals(404, get("/teams/by-key/alpha/tasks").status(), "parents are addressed by id");
+        assertEquals(404, get("/teams/999999/tasks").getStatus());
+        assertEquals(400, get("/teams/abc/tasks").getStatus());
+        assertEquals(404, get("/teams/" + alpha + "/nothing").getStatus());
+        assertEquals(404, get("/members/1/tasks").getStatus(), "there is no such path below members");
+        assertEquals(404, get("/teams/by-key/alpha/tasks").getStatus(), "parents are addressed by id");
     }
 
     @Test
     public void onlyTheMethodsOfTheChildAreAllowed() {
         final RestResponse response = send(handler, "PUT", "/teams/" + alpha + "/tasks", "{}");
-        assertEquals(405, response.status());
-        assertEquals("GET, POST", response.headers().get("Allow"));
-        assertEquals(405, send(handler, "DELETE", "/teams/" + alpha + "/tasks", null).status());
+        assertEquals(405, response.getStatus());
+        assertEquals("GET, POST", response.getHeaders().get("Allow"));
+        assertEquals(405, send(handler, "DELETE", "/teams/" + alpha + "/tasks", null).getStatus());
     }
 
     // --- policy ---
 
     @Test
     public void bothEntitiesAreAskedBeforeAnythingIsListed() {
-        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !entity.path().equals("teams")), "GET", "/teams/" + alpha + "/tasks", null).status(), "getting the team is not permitted");
-        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !entity.path().equals("tasks")), "GET", "/teams/" + alpha + "/tasks", null).status(), "listing the tasks is not permitted");
-        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !(entity.path().equals("tasks") && operation == RestOperation.CREATE)), "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\"}").status());
+        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !entity.getPath().equals("teams")), "GET", "/teams/" + alpha + "/tasks", null).getStatus(), "getting the team is not permitted");
+        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !entity.getPath().equals("tasks")), "GET", "/teams/" + alpha + "/tasks", null).getStatus(), "listing the tasks is not permitted");
+        assertEquals(401, send(OrmRestHandler.of(collection, (principal, entity, operation) -> !(entity.getPath().equals("tasks") && operation == RestOperation.CREATE)), "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\"}").getStatus());
     }
 
     private RestPolicy<Object> restrict(final String path, final FilterExpression restriction) {
         return new RestPolicy<Object>() {
             @Override public boolean permits(final @Nullable Object principal, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return true; }
-            @Override public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) { return entity.path().equals(path) ? restriction : null; }
+            @Override public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) { return entity.getPath().equals(path) ? restriction : null; }
         };
     }
 
     @Test
     public void restrictionsOfBothEntitiesApply() throws Exception {
         final OrmRestHandler<Object> noBeta = OrmRestHandler.of(collection, restrict("teams", FilterExpression.from("key", FilterOperator.EQ, "alpha")));
-        assertEquals(200, send(noBeta, "GET", "/teams/" + alpha + "/tasks", null).status());
-        assertEquals(404, send(noBeta, "GET", "/teams/" + beta + "/tasks", null).status(), "a parent that is not visible is not found");
-        assertEquals(404, send(noBeta, "POST", "/teams/" + beta + "/tasks", "{\"name\":\"x\"}").status());
+        assertEquals(200, send(noBeta, "GET", "/teams/" + alpha + "/tasks", null).getStatus());
+        assertEquals(404, send(noBeta, "GET", "/teams/" + beta + "/tasks", null).getStatus(), "a parent that is not visible is not found");
+        assertEquals(404, send(noBeta, "POST", "/teams/" + beta + "/tasks", "{\"name\":\"x\"}").getStatus());
 
         final OrmRestHandler<Object> onlyS = OrmRestHandler.of(collection, restrict("tasks", FilterExpression.from("name", FilterOperator.STARTSWITH, "S")));
         assertEquals(List.of("ship"), keys(send(onlyS, "GET", "/teams/" + alpha + "/tasks", null)));
@@ -162,45 +162,45 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
     @Test
     public void createsAnEntityBelowTheParent() throws Exception {
         final RestResponse response = send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"key\":\"deploy\",\"name\":\"Deploy\"}");
-        assertEquals(201, response.status(), response.body());
-        final long id = ((Number) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
-        assertEquals("../../tasks/" + id, response.headers().get("Location"), "the entity is at its own path, relative to the request");
-        assertTrue(response.body().replaceAll("\\s", "").contains("\"team\":\"alpha\""), response.body());
+        assertEquals(201, response.getStatus(), response.getBody());
+        final long id = ((Number) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
+        assertEquals("../../tasks/" + id, response.getHeaders().get("Location"), "the entity is at its own path, relative to the request");
+        assertTrue(response.getBody().replaceAll("\\s", "").contains("\"team\":\"alpha\""), response.getBody());
         assertEquals(List.of("deploy", "ship", "test", "write"), keys(get("/teams/" + alpha + "/tasks")));
-        assertEquals(200, get("/tasks/" + id).status());
+        assertEquals(200, get("/tasks/" + id).getStatus());
     }
 
     @Test
     public void theBodyMayRepeatTheParentButNotNameAnother() throws Exception {
-        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"one\",\"team\":" + alpha + "}").status(), "the id");
-        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"two\",\"team\":\"alpha\"}").status(), "the key");
-        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"three\",\"team\":null}").status(), "nothing");
+        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"one\",\"team\":" + alpha + "}").getStatus(), "the id");
+        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"two\",\"team\":\"alpha\"}").getStatus(), "the key");
+        assertEquals(201, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"three\",\"team\":null}").getStatus(), "nothing");
         final int before = taskCount();
-        assertEquals(400, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\",\"team\":" + beta + "}").status());
-        assertEquals(400, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\",\"team\":\"beta\"}").status());
+        assertEquals(400, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\",\"team\":" + beta + "}").getStatus());
+        assertEquals(400, send(handler, "POST", "/teams/" + alpha + "/tasks", "{\"name\":\"x\",\"team\":\"beta\"}").getStatus());
         assertEquals(before, taskCount(), "nothing was created");
     }
 
     @Test
     public void theLocationOfPlainCreatesStaysTheSame() throws Exception {
         final RestResponse response = send(handler, "POST", "/tasks", "{\"name\":\"plain\"}");
-        assertEquals(201, response.status(), response.body());
-        assertTrue(response.headers().get("Location").matches("tasks/\\d+"), response.headers().get("Location"));
-        assertTrue(response.body().replaceAll("\\s", "").contains("\"team\":null"));
+        assertEquals(201, response.getStatus(), response.getBody());
+        assertTrue(response.getHeaders().get("Location").matches("tasks/\\d+"), response.getHeaders().get("Location"));
+        assertTrue(response.getBody().replaceAll("\\s", "").contains("\"team\":null"));
     }
 
     @Test
     public void aSubresourceCanHangOnAPlainIdOfTheParent() throws Exception {
-        final long write = ((Number) Janitor.current().parseJsonToMap(get("/tasks/by-key/write").body()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
-        final long plan = ((Number) Janitor.current().parseJsonToMap(get("/tasks/by-key/plan").body()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
+        final long write = ((Number) Janitor.current().parseJsonToMap(get("/tasks/by-key/write").getBody()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
+        final long plan = ((Number) Janitor.current().parseJsonToMap(get("/tasks/by-key/plan").getBody()).get(Janitor.string("id")).janitorGetHostValue()).longValue();
         final RestResponse created = send(handler, "POST", "/tasks/" + write + "/notes", "{\"key\": \"n1\", \"text\": \"first\"}");
-        assertEquals(201, created.status(), created.body());
-        assertTrue(created.body().replaceAll("\\s", "").contains("\"taskId\":" + write), "the id of the parent comes from the path: " + created.body());
-        assertEquals(201, send(handler, "POST", "/tasks/" + plan + "/notes", "{\"key\": \"n2\", \"text\": \"other\"}").status());
+        assertEquals(201, created.getStatus(), created.getBody());
+        assertTrue(created.getBody().replaceAll("\\s", "").contains("\"taskId\":" + write), "the id of the parent comes from the path: " + created.getBody());
+        assertEquals(201, send(handler, "POST", "/tasks/" + plan + "/notes", "{\"key\": \"n2\", \"text\": \"other\"}").getStatus());
         assertEquals(List.of("n1"), keys(get("/tasks/" + write + "/notes")));
-        assertEquals(400, send(handler, "POST", "/tasks/" + write + "/notes", "{\"key\": \"n3\", \"taskId\": " + plan + "}").status(), "the body cannot name another parent");
-        assertEquals(404, get("/tasks/999999/notes").status());
-        assertTrue(Janitor.current().parseJsonToMap(get("/openapi.json").body()).toString().contains("/tasks/{id}/notes"));
+        assertEquals(400, send(handler, "POST", "/tasks/" + write + "/notes", "{\"key\": \"n3\", \"taskId\": " + plan + "}").getStatus(), "the body cannot name another parent");
+        assertEquals(404, get("/tasks/999999/notes").getStatus());
+        assertTrue(Janitor.current().parseJsonToMap(get("/openapi.json").getBody()).toString().contains("/tasks/{id}/notes"));
     }
 
     @Test
@@ -225,9 +225,9 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
         };
         final OrmRestHandler<Object> hosted = OrmRestHandler.of(collection, policy);
         final RestResponse created = send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"key\": \"host\", \"name\": \"Host\"}");
-        assertEquals(201, created.status(), created.body());
-        assertTrue(created.body().contains("Host (stored by the host)"), created.body());
-        assertEquals(422, send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"key\": \"no\", \"name\": \"No\"}").status());
+        assertEquals(201, created.getStatus(), created.getBody());
+        assertTrue(created.getBody().contains("Host (stored by the host)"), created.getBody());
+        assertEquals(422, send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"key\": \"no\", \"name\": \"No\"}").getStatus());
         assertFalse(keys(get("/teams/" + alpha + "/tasks")).contains("no"));
     }
 
@@ -252,9 +252,9 @@ public class OrmRestSubresourceTestCase extends JanitorTest {
         };
         final OrmRestHandler<Object> hosted = OrmRestHandler.of(collection, policy);
         final RestResponse created = send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"key\": \"applied\", \"name\": \"abc\"}");
-        assertEquals(201, created.status(), created.body());
-        final String body = created.body().replaceAll("\s", "");
+        assertEquals(201, created.getStatus(), created.getBody());
+        final String body = created.getBody().replaceAll("\s", "");
         assertTrue(body.contains("\"name\":\"ABC\"") && body.contains("\"key\":null") && body.contains("\"team\":\"alpha\""), body);
-        assertEquals(422, send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"name\": \"no\"}").status());
+        assertEquals(422, send(hosted, "POST", "/teams/" + alpha + "/tasks", "{\"name\": \"no\"}").getStatus());
     }
 }

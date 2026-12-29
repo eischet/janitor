@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.Objects;
 
 /**
  * Janitor REPL, read-evaluate-print-loop.
@@ -249,15 +250,76 @@ public class JanitorRepl {
         NORMAL, LINE_COMMENT, BLOCK_COMMENT, SINGLE_QUOTED, DOUBLE_QUOTED, TRIPLE_SINGLE_QUOTED, TRIPLE_DOUBLE_QUOTED
     }
 
-    /**
-     * @param parenBalance     net count of unmatched '(' (positive) over the whole text
-     * @param braceBalance     net count of unmatched '{' (positive) over the whole text
-     * @param bracketBalance   net count of unmatched '[' (positive) over the whole text
-     * @param endsMidConstruct true if the text ends while still inside a triple-quoted string or
-     *                         a block comment, i.e. a construct that legitimately spans lines and
-     *                         is simply not finished yet
-     */
-    private record ScanResult(int parenBalance, int braceBalance, int bracketBalance, boolean endsMidConstruct) {
+    private static class ScanResult {
+        private final int parenBalance;
+        private final int braceBalance;
+        private final int bracketBalance;
+        private final boolean endsMidConstruct;
+
+        /**
+         * @param parenBalance net count of unmatched '(' (positive) over the whole text
+         * @param braceBalance net count of unmatched '{' (positive) over the whole text
+         * @param bracketBalance net count of unmatched '[' (positive) over the whole text
+         * @param endsMidConstruct true if the text ends while still inside a triple-quoted string or a block comment, i.e. a construct that legitimately spans lines and is simply not finished yet
+         */
+        ScanResult(final int parenBalance, final int braceBalance, final int bracketBalance, final boolean endsMidConstruct) {
+            this.parenBalance = parenBalance;
+            this.braceBalance = braceBalance;
+            this.bracketBalance = bracketBalance;
+            this.endsMidConstruct = endsMidConstruct;
+        }
+
+        /**
+         * @return net count of unmatched '(' (positive) over the whole text
+         */
+        public int getParenBalance() {
+            return parenBalance;
+        }
+
+        /**
+         * @return net count of unmatched '{' (positive) over the whole text
+         */
+        public int getBraceBalance() {
+            return braceBalance;
+        }
+
+        /**
+         * @return net count of unmatched '[' (positive) over the whole text
+         */
+        public int getBracketBalance() {
+            return bracketBalance;
+        }
+
+        /**
+         * @return true if the text ends while still inside a triple-quoted string or a block comment, i.e. a construct that legitimately spans lines and is simply not finished yet
+         */
+        public boolean isEndsMidConstruct() {
+            return endsMidConstruct;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ScanResult that)) {
+                return false;
+            }
+            return parenBalance == that.parenBalance
+                    && braceBalance == that.braceBalance
+                    && bracketBalance == that.bracketBalance
+                    && endsMidConstruct == that.endsMidConstruct;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(parenBalance, braceBalance, bracketBalance, endsMidConstruct);
+        }
+
+        @Override
+        public String toString() {
+            return "ScanResult[parenBalance=" + parenBalance + ", braceBalance=" + braceBalance + ", bracketBalance=" + bracketBalance + ", endsMidConstruct=" + endsMidConstruct + "]";
+        }
     }
 
     /**
@@ -378,12 +440,12 @@ public class JanitorRepl {
      * more input instead of trying to parse (or reporting an error on) a truncated fragment.
      */
     private boolean endsInsideMultilineConstruct(String text) {
-        return scan(text).endsMidConstruct();
+        return scan(text).isEndsMidConstruct();
     }
 
     private boolean hasUnclosedBrackets(String text) {
         final ScanResult result = scan(text);
-        return result.parenBalance() > 0 || result.braceBalance() > 0 || result.bracketBalance() > 0;
+        return result.getParenBalance() > 0 || result.getBraceBalance() > 0 || result.getBracketBalance() > 0;
     }
 
     /**
@@ -469,7 +531,7 @@ public class JanitorRepl {
         final List<ScriptBindings.Declaration> declarations = new ArrayList<>();
         for (final String name : globalScope.getNames()) {
             final NameDoc doc = globalScope.getNameDoc(name);
-            final String help = doc == null || doc.text() == null ? "" : doc.text();
+            final String help = doc == null || doc.getText() == null ? "" : doc.getText();
             declarations.add(new ScriptBindings.Declaration(name, ScriptType.ofValue(globalScope.getVariable(name)), help));
         }
         return declarations;

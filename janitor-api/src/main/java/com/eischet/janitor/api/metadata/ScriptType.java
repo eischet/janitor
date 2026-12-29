@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * The type of a value as tools see it, e.g. an editor that suggests the members of an expression.
@@ -76,10 +77,24 @@ public sealed interface ScriptType {
 
     /**
      * A built-in type, named like the language reference names it.
-     *
-     * @param name the name, e.g. "string"
      */
-    record Builtin(@NotNull String name) implements ScriptType {
+    non-sealed class Builtin implements ScriptType {
+        private final @NotNull String name;
+
+        /**
+         * @param name the name, e.g. "string"
+         */
+        public Builtin(final @NotNull String name) {
+            this.name = name;
+        }
+
+        /**
+         * @return the name, e.g. "string"
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             return this;
@@ -88,16 +103,60 @@ public sealed interface ScriptType {
         @Override
         public @NotNull String describe() {
             return name;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Builtin that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name);
+        }
+
+        @Override
+        public String toString() {
+            return "Builtin[name=" + name + "]";
         }
     }
 
     /**
      * An object with a dispatcher.
-     *
-     * @param name       the name shown to people, e.g. the class name
-     * @param dispatcher the dispatcher of the objects
      */
-    record Of(@NotNull String name, @NotNull Dispatcher<?> dispatcher) implements ScriptType {
+    non-sealed class Of implements ScriptType {
+        private final @NotNull String name;
+        private final @NotNull Dispatcher<?> dispatcher;
+
+        /**
+         * @param name the name shown to people, e.g. the class name
+         * @param dispatcher the dispatcher of the objects
+         */
+        public Of(final @NotNull String name, final @NotNull Dispatcher<?> dispatcher) {
+            this.name = name;
+            this.dispatcher = dispatcher;
+        }
+
+        /**
+         * @return the name shown to people, e.g. the class name
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return the dispatcher of the objects
+         */
+        public @NotNull Dispatcher<?> getDispatcher() {
+            return dispatcher;
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             return this;
@@ -107,14 +166,49 @@ public sealed interface ScriptType {
         public @NotNull String describe() {
             return name;
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Of that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name) && Objects.equals(dispatcher, that.dispatcher);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, dispatcher);
+        }
+
+        @Override
+        public String toString() {
+            return "Of[name=" + name + ", dispatcher=" + dispatcher + "]";
+        }
     }
 
     /**
      * A list.
-     *
-     * @param element the type of the elements
      */
-    record ListOf(@NotNull ScriptType element) implements ScriptType {
+    non-sealed class ListOf implements ScriptType {
+        private final @NotNull ScriptType element;
+
+        /**
+         * @param element the type of the elements
+         */
+        public ListOf(final @NotNull ScriptType element) {
+            this.element = element;
+        }
+
+        /**
+         * @return the type of the elements
+         */
+        public @NotNull ScriptType getElement() {
+            return element;
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             return new ListOf(element.resolve(receiver));
@@ -124,15 +218,59 @@ public sealed interface ScriptType {
         public @NotNull String describe() {
             return element == ANY ? "list" : "list<" + element.describe() + ">";
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ListOf that)) {
+                return false;
+            }
+            return Objects.equals(element, that.element);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(element);
+        }
+
+        @Override
+        public String toString() {
+            return "ListOf[element=" + element + "]";
+        }
     }
 
     /**
      * A function, e.g. a lambda passed to a method.
-     *
-     * @param parameters the types of its parameters
-     * @param returns    what it returns
      */
-    record Function(@NotNull List<ScriptType> parameters, @NotNull ScriptType returns) implements ScriptType {
+    non-sealed class Function implements ScriptType {
+        private final @NotNull List<ScriptType> parameters;
+        private final @NotNull ScriptType returns;
+
+        /**
+         * @param parameters the types of its parameters
+         * @param returns what it returns
+         */
+        public Function(final @NotNull List<ScriptType> parameters, final @NotNull ScriptType returns) {
+            this.parameters = parameters;
+            this.returns = returns;
+        }
+
+        /**
+         * @return the types of its parameters
+         */
+        public @NotNull List<ScriptType> getParameters() {
+            return parameters;
+        }
+
+        /**
+         * @return what it returns
+         */
+        public @NotNull ScriptType getReturns() {
+            return returns;
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             return new Function(parameters.stream().map(p -> p.resolve(receiver)).toList(), returns.resolve(receiver));
@@ -142,12 +280,36 @@ public sealed interface ScriptType {
         public @NotNull String describe() {
             return "function(" + parameters.stream().map(ScriptType::describe).collect(Collectors.joining(", ")) + ") -> " + returns.describe();
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Function that)) {
+                return false;
+            }
+            return Objects.equals(parameters, that.parameters) && Objects.equals(returns, that.returns);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(parameters, returns);
+        }
+
+        @Override
+        public String toString() {
+            return "Function[parameters=" + parameters + ", returns=" + returns + "]";
+        }
     }
 
     /**
      * The objects of the receiver, see {@link #ENTITY}.
      */
-    record Entity() implements ScriptType {
+    non-sealed class Entity implements ScriptType {
+        public Entity() {
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             final Dispatcher<?> entity = receiver == null ? null : receiver.getMetaData(Janitor.MetaData.ENTITY);
@@ -158,12 +320,30 @@ public sealed interface ScriptType {
         public @NotNull String describe() {
             return "entity";
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            return other instanceof Entity;
+        }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
+
+        @Override
+        public String toString() {
+            return "Entity[]";
+        }
     }
 
     /**
      * The object the method is called on, see {@link #SELF}.
      */
-    record Self() implements ScriptType {
+    non-sealed class Self implements ScriptType {
+        public Self() {
+        }
+
         @Override
         public @NotNull ScriptType resolve(final @Nullable Dispatcher<?> receiver) {
             return receiver == null ? ANY : of(receiver);
@@ -173,15 +353,73 @@ public sealed interface ScriptType {
         public @NotNull String describe() {
             return "self";
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            return other instanceof Self;
+        }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
+
+        @Override
+        public String toString() {
+            return "Self[]";
+        }
     }
 
     /**
      * A parameter of a method.
-     *
-     * @param name the name, as in the call form of the HELP text
-     * @param type its type
      */
-    record Parameter(@NotNull String name, @NotNull ScriptType type) {
+    class Parameter {
+        private final @NotNull String name;
+        private final @NotNull ScriptType type;
+
+        /**
+         * @param name the name, as in the call form of the HELP text
+         * @param type its type
+         */
+        public Parameter(final @NotNull String name, final @NotNull ScriptType type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        /**
+         * @return the name, as in the call form of the HELP text
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return its type
+         */
+        public @NotNull ScriptType getType() {
+            return type;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Parameter that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name) && Objects.equals(type, that.type);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, type);
+        }
+
+        @Override
+        public String toString() {
+            return "Parameter[name=" + name + ", type=" + type + "]";
+        }
     }
 
     /**

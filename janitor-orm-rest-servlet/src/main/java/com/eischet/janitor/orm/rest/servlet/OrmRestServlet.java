@@ -176,13 +176,13 @@ public class OrmRestServlet<U> extends HttpServlet {
     }
 
     private static void write(final HttpServletResponse response, final RestResponse answer) throws IOException {
-        response.setStatus(answer.status());
+        response.setStatus(answer.getStatus());
         response.setHeader("X-Content-Type-Options", "nosniff");
-        answer.headers().forEach(response::setHeader);
-        if (answer.body() != null) {
+        answer.getHeaders().forEach(response::setHeader);
+        if (answer.getBody() != null) {
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.setContentType(answer.contentType());
-            response.getWriter().write(answer.body());
+            response.setContentType(answer.getContentType());
+            response.getWriter().write(answer.getBody());
         }
     }
 

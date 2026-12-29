@@ -279,10 +279,10 @@ public class PathFilterTestCase extends JanitorTest {
                 .declarations();
         final String product = "items.select(i -> i.product.";
         final List<JanitorCompletions.Completion> productMembers = completions.complete(product, 1, product.length(), declared);
-        assertEquals("Product", productMembers.stream().filter(c -> c.name().equals("shortCode")).findFirst().orElseThrow().owners());
+        assertEquals("Product", productMembers.stream().filter(c -> c.getName().equals("shortCode")).findFirst().orElseThrow().getOwners());
         final String vendor = "items.findByKey(\"I1\").product.vendor.";
         assertTrue(completions.complete(vendor, 1, vendor.length(), declared).stream()
-                .anyMatch(c -> c.name().equals("name") && c.owners().equals("Vendor")));
+                .anyMatch(c -> c.getName().equals("name") && c.getOwners().equals("Vendor")));
         assertEquals(ScriptType.of(Product.DISPATCH), Item.DISPATCH.getMetaData("product", Janitor.MetaData.RETURNS));
     }
 

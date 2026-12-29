@@ -652,12 +652,101 @@ public class MsGraphClient extends JanitorComposed<MsGraphClient> {
         return "MsGraphClient[" + options.getBaseUrl() + "]";
     }
 
-    private record ClientKey(String clientId, String clientSecret, String tenantId, String baseUrl,
-                             @Nullable String proxyHost, int proxyPort, boolean tokenCache, int timeoutSeconds, int maxRetries) {
+    private static class ClientKey {
+        private final String clientId;
+        private final String clientSecret;
+        private final String tenantId;
+        private final String baseUrl;
+        private final @Nullable String proxyHost;
+        private final int proxyPort;
+        private final boolean tokenCache;
+        private final int timeoutSeconds;
+        private final int maxRetries;
+
+        ClientKey(final String clientId,
+                  final String clientSecret,
+                  final String tenantId,
+                  final String baseUrl,
+                  final @Nullable String proxyHost,
+                  final int proxyPort,
+                  final boolean tokenCache,
+                  final int timeoutSeconds,
+                  final int maxRetries) {
+            this.clientId = clientId;
+            this.clientSecret = clientSecret;
+            this.tenantId = tenantId;
+            this.baseUrl = baseUrl;
+            this.proxyHost = proxyHost;
+            this.proxyPort = proxyPort;
+            this.tokenCache = tokenCache;
+            this.timeoutSeconds = timeoutSeconds;
+            this.maxRetries = maxRetries;
+        }
+
+        public String getClientId() {
+            return clientId;
+        }
+
+        public String getClientSecret() {
+            return clientSecret;
+        }
+
+        public String getTenantId() {
+            return tenantId;
+        }
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public @Nullable String getProxyHost() {
+            return proxyHost;
+        }
+
+        public int getProxyPort() {
+            return proxyPort;
+        }
+
+        public boolean isTokenCache() {
+            return tokenCache;
+        }
+
+        public int getTimeoutSeconds() {
+            return timeoutSeconds;
+        }
+
+        public int getMaxRetries() {
+            return maxRetries;
+        }
+
         @Override
         public String toString() {
             // never let the secret end up in a log
             return "ClientKey[" + tenantId + ", " + clientId + ", " + baseUrl + "]";
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ClientKey that)) {
+                return false;
+            }
+            return Objects.equals(clientId, that.clientId)
+                    && Objects.equals(clientSecret, that.clientSecret)
+                    && Objects.equals(tenantId, that.tenantId)
+                    && Objects.equals(baseUrl, that.baseUrl)
+                    && Objects.equals(proxyHost, that.proxyHost)
+                    && proxyPort == that.proxyPort
+                    && tokenCache == that.tokenCache
+                    && timeoutSeconds == that.timeoutSeconds
+                    && maxRetries == that.maxRetries;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(clientId, clientSecret, tenantId, baseUrl, proxyHost, proxyPort, tokenCache, timeoutSeconds, maxRetries);
         }
     }
 }

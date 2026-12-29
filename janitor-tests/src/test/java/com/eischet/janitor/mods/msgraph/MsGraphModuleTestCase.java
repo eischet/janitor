@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Objects;
 
 /**
  * Exercises the msgraph module against a local fake Graph server: paging, retries, error handling, JSON mapping of the
@@ -66,7 +67,77 @@ public class MsGraphModuleTestCase extends JanitorTest {
         void respond(HttpExchange exchange, String body) throws IOException;
     }
 
-    private record Recorded(String method, String path, @Nullable String query, String body, @Nullable String authorization, @Nullable String prefer) {
+    private static class Recorded {
+        private final String method;
+        private final String path;
+        private final @Nullable String query;
+        private final String body;
+        private final @Nullable String authorization;
+        private final @Nullable String prefer;
+
+        Recorded(final String method,
+                 final String path,
+                 final @Nullable String query,
+                 final String body,
+                 final @Nullable String authorization,
+                 final @Nullable String prefer) {
+            this.method = method;
+            this.path = path;
+            this.query = query;
+            this.body = body;
+            this.authorization = authorization;
+            this.prefer = prefer;
+        }
+
+        public String getMethod() {
+            return method;
+        }
+
+        public String getPath() {
+            return path;
+        }
+
+        public @Nullable String getQuery() {
+            return query;
+        }
+
+        public String getBody() {
+            return body;
+        }
+
+        public @Nullable String getAuthorization() {
+            return authorization;
+        }
+
+        public @Nullable String getPrefer() {
+            return prefer;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Recorded that)) {
+                return false;
+            }
+            return Objects.equals(method, that.method)
+                    && Objects.equals(path, that.path)
+                    && Objects.equals(query, that.query)
+                    && Objects.equals(body, that.body)
+                    && Objects.equals(authorization, that.authorization)
+                    && Objects.equals(prefer, that.prefer);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(method, path, query, body, authorization, prefer);
+        }
+
+        @Override
+        public String toString() {
+            return "Recorded[method=" + method + ", path=" + path + ", query=" + query + ", body=" + body + ", authorization=" + authorization + ", prefer=" + prefer + "]";
+        }
     }
 
     @BeforeEach
@@ -123,11 +194,11 @@ public class MsGraphModuleTestCase extends JanitorTest {
     }
 
     private static Map<String, String> queryOf(final Recorded recorded) {
-        if (recorded.query() == null) {
+        if (recorded.getQuery() == null) {
             return Map.of();
         }
         final Map<String, String> result = new LinkedHashMap<>();
-        for (final String pair : recorded.query().split("&")) {
+        for (final String pair : recorded.getQuery().split("&")) {
             final int eq = pair.indexOf('=');
             result.put(URLDecoder.decode(pair.substring(0, eq), StandardCharsets.UTF_8), URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8));
         }
@@ -156,7 +227,7 @@ public class MsGraphModuleTestCase extends JanitorTest {
 
         final List<MailFolder> all = client().listAllFolders(USER);
         assertEquals(List.of("First", "Child", "Second"), all.stream().map(MailFolder::getDisplayName).toList());
-        assertTrue(requests.stream().allMatch(r -> "Bearer test-token".equals(r.authorization())));
+        assertTrue(requests.stream().allMatch(r -> "Bearer test-token".equals(r.getAuthorization())));
     }
 
     @Test
@@ -188,7 +259,7 @@ public class MsGraphModuleTestCase extends JanitorTest {
         final Map<String, String> params = queryOf(request);
         assertEquals("id,subject,sender,categories,uniqueBody", params.get("$select"));
         assertEquals("receivedDateTime asc", params.get("$orderby"));
-        assertEquals("outlook.body-content-type=\"text\"", request.prefer());
+        assertEquals("outlook.body-content-type=\"text\"", request.getPrefer());
     }
 
     @Test
@@ -223,8 +294,8 @@ public class MsGraphModuleTestCase extends JanitorTest {
         route("PATCH " + USER_PATH + "/messages/m1", 200, "{\"id\": \"m1\"}");
         client().updateMessage(USER, "m1", new MessageUpdate().setSubject("[42] Hello").setCategories(List.of()));
         final Recorded request = requests.getFirst();
-        assertEquals("PATCH", request.method());
-        assertEquals("{\"subject\":\"[42] Hello\",\"categories\":[]}", request.body());
+        assertEquals("PATCH", request.getMethod());
+        assertEquals("{\"subject\":\"[42] Hello\",\"categories\":[]}", request.getBody());
 
         requests.clear();
         client().updateMessage(USER, "m1", new MessageUpdate());
@@ -248,7 +319,7 @@ public class MsGraphModuleTestCase extends JanitorTest {
 
         final MsGraphClient client = client();
         assertEquals("m1-moved", client.moveMessage(USER, "m1", "deleteditems"));
-        assertEquals("{\"destinationId\":\"deleteditems\"}", requests.getFirst().body());
+        assertEquals("{\"destinationId\":\"deleteditems\"}", requests.getFirst().getBody());
         assertTrue(new String(client.getMimeContent(USER, "m1"), StandardCharsets.UTF_8).startsWith("Subject: Hello"));
 
         final MailFolder found = client.findFolder(USER, "O'Brien", null);
@@ -257,9 +328,9 @@ public class MsGraphModuleTestCase extends JanitorTest {
 
         final MailFolder created = client.createFolder(USER, "Archive", "F1");
         assertEquals("F2", created.getId());
-        assertEquals("{\"displayName\":\"Archive\",\"isHidden\":false}", requests.get(3).body());
+        assertEquals("{\"displayName\":\"Archive\",\"isHidden\":false}", requests.get(3).getBody());
         client.deleteFolder(USER, "F2");
-        assertEquals("DELETE", requests.get(4).method());
+        assertEquals("DELETE", requests.get(4).getMethod());
     }
 
     @Test
@@ -291,8 +362,8 @@ public class MsGraphModuleTestCase extends JanitorTest {
             globals.bind("user", USER);
         });
         assertEquals("Inbox|alice@example.com|new text|false", result.janitorToString());
-        final Recorded patch = requests.stream().filter(r -> r.method().equals("PATCH")).findFirst().orElseThrow();
-        assertEquals("{\"subject\":\"[1] Hello\",\"categories\":[\"Done\"]}", patch.body());
+        final Recorded patch = requests.stream().filter(r -> r.getMethod().equals("PATCH")).findFirst().orElseThrow();
+        assertEquals("{\"subject\":\"[1] Hello\",\"categories\":[\"Done\"]}", patch.getBody());
         assertEquals("5", queryOf(requests.get(1)).get("$top"));
     }
 

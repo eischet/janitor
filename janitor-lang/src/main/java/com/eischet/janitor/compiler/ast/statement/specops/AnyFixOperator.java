@@ -54,9 +54,9 @@ public abstract class AnyFixOperator extends Statement implements Expression, Js
             if (scoped == null) {
                 throw new JanitorArgumentException(process, "variable not bound: '" + id + "'. cannot apply " + describe() + " to it.");
             }
-            final JanitorObject currentValue = scoped.variable().janitorUnpack(); // or this?? final Variable currentValue = expr.evaluate(runningScript);
+            final JanitorObject currentValue = scoped.getVariable().janitorUnpack(); // or this?? final Variable currentValue = expr.evaluate(runningScript);
             final JanitorObject newValue = operate(process, currentValue);
-            scoped.scope().assign(process, id, newValue);
+            scoped.getScope().assign(process, id, newValue);
             return pick(currentValue, newValue);
         }
         // e.g. list[0]++ or map.key++; the target is evaluated only once, like in list[0] += 1

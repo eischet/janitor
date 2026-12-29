@@ -100,7 +100,7 @@ public class DebugSessionTestCase extends JanitorTest {
     }
 
     private static List<String> names(final PausedScript paused) {
-        return paused.getStack().stream().map(frame -> frame.name() + ":" + frame.location().getLine()).toList();
+        return paused.getStack().stream().map(frame -> frame.getName() + ":" + frame.getLocation().getLine()).toList();
     }
 
     private static String variable(final PausedScript paused, final int frame, final VariableKind kind, final String name) throws Exception {

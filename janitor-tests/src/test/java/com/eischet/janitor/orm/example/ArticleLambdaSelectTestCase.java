@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Objects;
 
 /** The script methods dao.select(lambda) and dao.count(lambda), which run a lambda as a query, see LambdaFilter. */
 public class ArticleLambdaSelectTestCase extends JanitorTest {
@@ -132,10 +133,41 @@ public class ArticleLambdaSelectTestCase extends JanitorTest {
     }
 
     /** A value that stands for an article without being one, like a wrapper with additional query columns. */
-    private record ArticleHolder(Article article) implements JanitorObject, OrmEntityHolder {
+    private static class ArticleHolder implements JanitorObject, OrmEntityHolder {
+        private final Article article;
+
+        ArticleHolder(final Article article) {
+            this.article = article;
+        }
+
+        public Article getArticle() {
+            return article;
+        }
+
         @Override
         public @NotNull OrmEntity getOrmEntity() {
             return article;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ArticleHolder that)) {
+                return false;
+            }
+            return Objects.equals(article, that.article);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(article);
+        }
+
+        @Override
+        public String toString() {
+            return "ArticleHolder[article=" + article + "]";
         }
     }
 

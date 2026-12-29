@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * Suggestions for an editor: keywords, the environment's global functions and the names used in the script, and after a
@@ -64,15 +65,92 @@ public class JanitorCompletions {
 
     /**
      * A suggestion.
-     *
-     * @param name        what to insert
-     * @param kind        what it is
-     * @param signature   the call form, e.g. "indexOf(value)", or the name
-     * @param description what it does, empty if unknown
-     * @param owners      for members, the types that have it, e.g. "string, list"; else empty
      */
-    public record Completion(@NotNull String name, @NotNull Kind kind, @NotNull String signature, @NotNull String description,
-                             @NotNull String owners) {
+    public static class Completion {
+        private final @NotNull String name;
+        private final @NotNull Kind kind;
+        private final @NotNull String signature;
+        private final @NotNull String description;
+        private final @NotNull String owners;
+
+        /**
+         * @param name what to insert
+         * @param kind what it is
+         * @param signature the call form, e.g. "indexOf(value)", or the name
+         * @param description what it does, empty if unknown
+         * @param owners for members, the types that have it, e.g. "string, list"; else empty
+         */
+        public Completion(final @NotNull String name,
+                          final @NotNull Kind kind,
+                          final @NotNull String signature,
+                          final @NotNull String description,
+                          final @NotNull String owners) {
+            this.name = name;
+            this.kind = kind;
+            this.signature = signature;
+            this.description = description;
+            this.owners = owners;
+        }
+
+        /**
+         * @return what to insert
+         */
+        public @NotNull String getName() {
+            return name;
+        }
+
+        /**
+         * @return what it is
+         */
+        public @NotNull Kind getKind() {
+            return kind;
+        }
+
+        /**
+         * @return the call form, e.g. "indexOf(value)", or the name
+         */
+        public @NotNull String getSignature() {
+            return signature;
+        }
+
+        /**
+         * @return what it does, empty if unknown
+         */
+        public @NotNull String getDescription() {
+            return description;
+        }
+
+        /**
+         * @return for members, the types that have it, e.g. "string, list"; else empty
+         */
+        public @NotNull String getOwners() {
+            return owners;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Completion that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name)
+                    && Objects.equals(kind, that.kind)
+                    && Objects.equals(signature, that.signature)
+                    && Objects.equals(description, that.description)
+                    && Objects.equals(owners, that.owners);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, kind, signature, description, owners);
+        }
+
+        @Override
+        public String toString() {
+            return "Completion[name=" + name + ", kind=" + kind + ", signature=" + signature + ", description=" + description + ", owners=" + owners + "]";
+        }
     }
 
     /** Every object has these members; they are listed under this owner. */
@@ -170,15 +248,15 @@ public class JanitorCompletions {
         }
         if (last >= 0 && isDot(before.get(last))) {
             final Expression receiver = last > 0 ? new Inference(before, declared).expressionEndingAt(last - 1, 0) : null;
-            final List<Completion> known = receiver == null ? null : membersOf(receiver.type());
+            final List<Completion> known = receiver == null ? null : membersOf(receiver.getType());
             return withDocumentedMembers(source, before, last - 1, known != null ? known : members(last > 0 ? before.get(last - 1) : null));
         }
         final List<Completion> result = new ArrayList<>(keywords);
-        final Set<String> declaredNames = declared.stream().map(ScriptBindings.Declaration::name).collect(Collectors.toSet());
-        globals.stream().filter(g -> !declaredNames.contains(g.name())).forEach(result::add);
-        declared.forEach(d -> result.add(new Completion(d.name(), Kind.VARIABLE, d.name(), d.help(), d.typeName())));
-        final Set<String> known = result.stream().filter(c -> c.kind() != Kind.KEYWORD).map(Completion::name).collect(Collectors.toSet());
-        namesIn(source, offset).stream().filter(c -> !known.contains(c.name())).forEach(result::add);
+        final Set<String> declaredNames = declared.stream().map(ScriptBindings.Declaration::getName).collect(Collectors.toSet());
+        globals.stream().filter(g -> !declaredNames.contains(g.getName())).forEach(result::add);
+        declared.forEach(d -> result.add(new Completion(d.getName(), Kind.VARIABLE, d.getName(), d.getHelp(), d.typeName())));
+        final Set<String> known = result.stream().filter(c -> c.getKind() != Kind.KEYWORD).map(Completion::getName).collect(Collectors.toSet());
+        namesIn(source, offset).stream().filter(c -> !known.contains(c.getName())).forEach(result::add);
         return result;
     }
 
@@ -193,21 +271,64 @@ public class JanitorCompletions {
     // the members of a known type, or null if the type tells nothing, e.g. ANY
     private @Nullable List<Completion> membersOf(final @NotNull ScriptType type) {
         return switch (type) {
-            case ScriptType.Of of -> membersOf(of.dispatcher(), of.name());
+            case ScriptType.Of of -> membersOf(of.getDispatcher(), of.getName());
             case ScriptType.ListOf ignored -> merge(List.of("list", COMMON));
-            case ScriptType.Builtin builtin -> typeMembers.containsKey(builtin.name()) && !builtin.name().equals(COMMON)
-                    ? merge(List.of(builtin.name(), COMMON)) : null;
+            case ScriptType.Builtin builtin -> typeMembers.containsKey(builtin.getName()) && !builtin.getName().equals(COMMON)
+                    ? merge(List.of(builtin.getName(), COMMON)) : null;
             default -> null;
         };
     }
 
     /**
      * An expression that ends before a dot, with what is known about it.
-     *
-     * @param type  its type
-     * @param start the index of its first token
      */
-    private record Expression(@NotNull ScriptType type, int start) {
+    private static class Expression {
+        private final @NotNull ScriptType type;
+        private final int start;
+
+        /**
+         * @param type its type
+         * @param start the index of its first token
+         */
+        Expression(final @NotNull ScriptType type, final int start) {
+            this.type = type;
+            this.start = start;
+        }
+
+        /**
+         * @return its type
+         */
+        public @NotNull ScriptType getType() {
+            return type;
+        }
+
+        /**
+         * @return the index of its first token
+         */
+        public int getStart() {
+            return start;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Expression that)) {
+                return false;
+            }
+            return Objects.equals(type, that.type) && start == that.start;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(type, start);
+        }
+
+        @Override
+        public String toString() {
+            return "Expression[type=" + type + ", start=" + start + "]";
+        }
     }
 
     /**
@@ -244,8 +365,8 @@ public class JanitorCompletions {
                 case JanitorLexer.IDENTIFIER -> {
                     if (end >= 2 && isDot(tokens.get(end - 1))) {
                         final Expression receiver = expressionEndingAt(end - 2, depth + 1);
-                        final ScriptType type = receiver == null ? null : propertyType(receiver.type(), token.getText());
-                        return type == null ? null : new Expression(type, receiver.start());
+                        final ScriptType type = receiver == null ? null : propertyType(receiver.getType(), token.getText());
+                        return type == null ? null : new Expression(type, receiver.getStart());
                     }
                     final ScriptType type = nameType(token.getText(), end, depth);
                     return type == null ? null : new Expression(type, end);
@@ -258,9 +379,9 @@ public class JanitorCompletions {
                     final Expression receiver = expressionEndingAt(open - 3, depth + 1);
                     final String method = tokens.get(open - 1).getText();
                     final ScriptType type = receiver == null ? null
-                            : receiver.type() instanceof ScriptType.ListOf list ? listMethodType(list, method, arguments(open, end))
-                            : returnType(receiver.type(), method);
-                    return type == null ? null : new Expression(type, receiver.start());
+                            : receiver.getType() instanceof ScriptType.ListOf list ? listMethodType(list, method, arguments(open, end))
+                            : returnType(receiver.getType(), method);
+                    return type == null ? null : new Expression(type, receiver.getStart());
                 }
                 case JanitorLexer.RBRACK -> {
                     final int open = opener(end);
@@ -271,8 +392,8 @@ public class JanitorCompletions {
                         return new Expression(ScriptType.LIST, open); // a list literal
                     }
                     final Expression list = expressionEndingAt(open - 1, depth + 1);
-                    return list != null && list.type() instanceof ScriptType.ListOf listOf && listOf.element() != ScriptType.ANY
-                            ? new Expression(listOf.element(), list.start()) : null;
+                    return list != null && list.getType() instanceof ScriptType.ListOf listOf && listOf.getElement() != ScriptType.ANY
+                            ? new Expression(listOf.getElement(), list.getStart()) : null;
                 }
                 default -> {
                     return null;
@@ -297,12 +418,12 @@ public class JanitorCompletions {
                         return null;
                     }
                     final Expression list = expressionEndingAt(close - 1, depth + 1);
-                    return list != null && list.start() == i + 2 && list.type() instanceof ScriptType.ListOf listOf ? listOf.element() : null;
+                    return list != null && list.getStart() == i + 2 && list.getType() instanceof ScriptType.ListOf listOf ? listOf.getElement() : null;
                 }
                 if (i + 1 < at && tokens.get(i + 1).getType() == JanitorLexer.ASSIGN && (i == 0 || !isDot(tokens.get(i - 1)))) {
                     final int last = statementEnd(i + 2, at);
                     final Expression value = last < 0 ? null : expressionEndingAt(last, depth + 1);
-                    return value != null && value.start() == i + 2 ? value.type() : null;
+                    return value != null && value.getStart() == i + 2 ? value.getType() : null;
                 }
             }
             final ScriptType module = importedModuleType(name, at);
@@ -427,30 +548,30 @@ public class JanitorCompletions {
                 return null;
             }
             final Expression receiver = expressionEndingAt(open - 3, depth + 1);
-            if (receiver != null && receiver.type() instanceof ScriptType.ListOf list) {
+            if (receiver != null && receiver.getType() instanceof ScriptType.ListOf list) {
                 // filter and map call their function with each element
                 final boolean eachElement = LIST_FUNCTIONS.contains(tokens.get(open - 1).getText()) && argument == 0 && index == 0;
-                return eachElement ? known(list.element()) : null;
+                return eachElement ? known(list.getElement()) : null;
             }
-            if (receiver == null || !(receiver.type() instanceof ScriptType.Of of)) {
+            if (receiver == null || !(receiver.getType() instanceof ScriptType.Of of)) {
                 return null;
             }
-            final List<ScriptType.Parameter> declaredParameters = of.dispatcher().getMetaData(tokens.get(open - 1).getText(), Janitor.MetaData.PARAMETERS);
+            final List<ScriptType.Parameter> declaredParameters = of.getDispatcher().getMetaData(tokens.get(open - 1).getText(), Janitor.MetaData.PARAMETERS);
             if (declaredParameters == null || argument >= declaredParameters.size()) {
                 return null;
             }
-            final ScriptType expected = declaredParameters.get(argument).type().resolve(of.dispatcher());
-            if (!(expected instanceof ScriptType.Function function) || index >= function.parameters().size()) {
+            final ScriptType expected = declaredParameters.get(argument).getType().resolve(of.getDispatcher());
+            if (!(expected instanceof ScriptType.Function function) || index >= function.getParameters().size()) {
                 return null;
             }
-            return known(function.parameters().get(index));
+            return known(function.getParameters().get(index));
         }
 
         // the type of a global: declared by the host, or from the value in the environment
         private @Nullable ScriptType globalType(final String name) {
             for (final ScriptBindings.Declaration declaration : declared) {
-                if (declaration.name().equals(name)) {
-                    return known(declaration.type());
+                if (declaration.getName().equals(name)) {
+                    return known(declaration.getType());
                 }
             }
             final JanitorObject value = builtinScope.getVariable(name);
@@ -535,15 +656,15 @@ public class JanitorCompletions {
         if (!(owner instanceof ScriptType.Of of)) {
             return null;
         }
-        final Janitor.MetaData.TypeHint hint = of.dispatcher().getMetaData(name, Janitor.MetaData.TYPE_HINT);
+        final Janitor.MetaData.TypeHint hint = of.getDispatcher().getMetaData(name, Janitor.MetaData.TYPE_HINT);
         if (hint == Janitor.MetaData.TypeHint.METHOD) {
             return null; // a method that is not called
         }
-        final ScriptType returns = of.dispatcher().getMetaData(name, Janitor.MetaData.RETURNS);
+        final ScriptType returns = of.getDispatcher().getMetaData(name, Janitor.MetaData.RETURNS);
         if (returns != null) {
-            return known(returns.resolve(of.dispatcher()));
+            return known(returns.resolve(of.getDispatcher()));
         }
-        final Dispatcher<?> dispatcher = of.dispatcher().getMetaData(name, Janitor.MetaData.DISPATCHER);
+        final Dispatcher<?> dispatcher = of.getDispatcher().getMetaData(name, Janitor.MetaData.DISPATCHER);
         if (dispatcher != null) {
             return new ScriptType.Of(name, dispatcher);
         }
@@ -565,7 +686,7 @@ public class JanitorCompletions {
     // what a method of a list returns, knowing the type of its elements; null if unknown
     private static @Nullable ScriptType listMethodType(final ScriptType.ListOf list, final String name, final int arguments) {
         return switch (name) {
-            case "get" -> arguments <= 1 ? known(list.element()) : list; // get(from, to) returns a slice
+            case "get" -> arguments <= 1 ? known(list.getElement()) : list; // get(from, to) returns a slice
             case "filter", "toList", "randomSublist" -> list;
             case "map" -> ScriptType.LIST;
             case "size", "count" -> ScriptType.INT;
@@ -580,8 +701,8 @@ public class JanitorCompletions {
         if (!(owner instanceof ScriptType.Of of)) {
             return null;
         }
-        final ScriptType returns = of.dispatcher().getMetaData(name, Janitor.MetaData.RETURNS);
-        return returns == null ? null : known(returns.resolve(of.dispatcher()));
+        final ScriptType returns = of.getDispatcher().getMetaData(name, Janitor.MetaData.RETURNS);
+        return returns == null ? null : known(returns.resolve(of.getDispatcher()));
     }
 
     private static @Nullable ScriptType known(final ScriptType type) {
@@ -638,10 +759,10 @@ public class JanitorCompletions {
     private List<Completion> membersOf(final Dispatcher<?> dispatcher, final String owner) {
         final Map<String, Completion> result = new TreeMap<>();
         for (final DispatcherMembers.Member m : DispatcherMembers.of(dispatcher, commonNames)) {
-            result.put(m.name(), new Completion(m.name(), m.method() ? Kind.METHOD : Kind.PROPERTY, m.signature(), m.description(), owner));
+            result.put(m.getName(), new Completion(m.getName(), m.isMethod() ? Kind.METHOD : Kind.PROPERTY, m.getSignature(), m.getDescription(), owner));
         }
         for (final DispatcherMembers.Member m : typeMembers.get(COMMON)) {
-            result.putIfAbsent(m.name(), new Completion(m.name(), m.method() ? Kind.METHOD : Kind.PROPERTY, m.signature(), m.description(), COMMON));
+            result.putIfAbsent(m.getName(), new Completion(m.getName(), m.isMethod() ? Kind.METHOD : Kind.PROPERTY, m.getSignature(), m.getDescription(), COMMON));
         }
         return List.copyOf(result.values());
     }
@@ -652,13 +773,13 @@ public class JanitorCompletions {
         final Map<String, Set<String>> owners = new TreeMap<>();
         for (final String type : types) {
             for (final DispatcherMembers.Member member : typeMembers.getOrDefault(type, List.of())) {
-                first.putIfAbsent(member.name(), member);
-                owners.computeIfAbsent(member.name(), k -> new LinkedHashSet<>()).add(type);
+                first.putIfAbsent(member.getName(), member);
+                owners.computeIfAbsent(member.getName(), k -> new LinkedHashSet<>()).add(type);
             }
         }
         return first.values().stream()
-                .map(m -> new Completion(m.name(), m.method() ? Kind.METHOD : Kind.PROPERTY, m.signature(), m.description(),
-                        String.join(", ", owners.get(m.name()))))
+                .map(m -> new Completion(m.getName(), m.isMethod() ? Kind.METHOD : Kind.PROPERTY, m.getSignature(), m.getDescription(),
+                        String.join(", ", owners.get(m.getName()))))
                 .toList();
     }
 
@@ -681,17 +802,17 @@ public class JanitorCompletions {
             return others;
         }
         final NameDoc doc = ScriptDocs.lookup(ScriptDocs.of(source), path);
-        if (doc == null || doc.members().isEmpty()) {
+        if (doc == null || doc.getMembers().isEmpty()) {
             return others;
         }
         final String owner = String.join(".", path);
         final List<Completion> result = new ArrayList<>();
-        doc.members().forEach((name, member) -> result.add(new Completion(name,
-                member.signature() != null ? Kind.METHOD : Kind.PROPERTY,
-                member.signature() != null ? member.signature() : name,
-                member.text() == null ? "" : member.text(), owner)));
-        final Set<String> documented = doc.members().keySet();
-        others.stream().filter(c -> !documented.contains(c.name())).forEach(result::add);
+        doc.getMembers().forEach((name, member) -> result.add(new Completion(name,
+                member.getSignature() != null ? Kind.METHOD : Kind.PROPERTY,
+                member.getSignature() != null ? member.getSignature() : name,
+                member.getText() == null ? "" : member.getText(), owner)));
+        final Set<String> documented = doc.getMembers().keySet();
+        others.stream().filter(c -> !documented.contains(c.getName())).forEach(result::add);
         return result;
     }
 
@@ -718,10 +839,10 @@ public class JanitorCompletions {
         final List<Completion> result = new ArrayList<>();
         names.forEach((name, kind) -> {
             final NameDoc doc = docs.get(name);
-            final String signature = doc == null ? null : doc.signature();
+            final String signature = doc == null ? null : doc.getSignature();
             final Kind shown = signature != null ? Kind.FUNCTION : kind;
             result.add(new Completion(name, shown, signature != null ? signature : shown == Kind.FUNCTION ? name + "(...)" : name,
-                    doc == null || doc.text() == null ? "" : doc.text(), ""));
+                    doc == null || doc.getText() == null ? "" : doc.getText(), ""));
         });
         return result;
     }
@@ -733,7 +854,7 @@ public class JanitorCompletions {
             return new Completion(name, Kind.VARIABLE, name, help == null ? "" : help.strip(), value.janitorClassName());
         }
         final DispatcherMembers.Member member = DispatcherMembers.member(name, true, help);
-        return new Completion(name, Kind.FUNCTION, member.signature(), member.description(), "");
+        return new Completion(name, Kind.FUNCTION, member.getSignature(), member.getDescription(), "");
     }
 
     private static List<Completion> keywords() {

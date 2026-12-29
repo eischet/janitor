@@ -43,12 +43,12 @@ public class ScopeDescription {
                 continue;
             }
             final NameDoc doc = scope.getNameDoc(member);
-            final String documented = doc == null || doc.text() == null ? null : doc.render();
+            final String documented = doc == null || doc.getText() == null ? null : doc.render();
             final String help = documented != null ? documented
                     : value instanceof HasMetaData hasMetaData ? hasMetaData.getMetaData(Janitor.MetaData.HELP) : null;
             if (value instanceof JCallable) {
                 final String parameters = value instanceof JInspectableFunction function ? String.join(", ", function.getParameterNames()) : "...";
-                final String signature = doc != null && doc.signature() != null ? doc.signature() : member + "(" + parameters + ")";
+                final String signature = doc != null && doc.getSignature() != null ? doc.getSignature() : member + "(" + parameters + ")";
                 table.addMethod(member, (self, process, arguments) -> Janitor.NULL)
                         .setMetaData(Janitor.MetaData.HELP, help != null ? help : signature + ": A function of the module " + name + ".");
             } else {

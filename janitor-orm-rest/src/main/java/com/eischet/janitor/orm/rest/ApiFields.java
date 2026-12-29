@@ -13,10 +13,10 @@ import java.util.List;
 public interface ApiFields {
 
     /** @return the dispatch table that the properties come from */
-    @NotNull DispatchTable<?> table();
+    @NotNull DispatchTable<?> getTable();
 
     /** @return the properties that the API exposes */
-    @NotNull List<ApiField> fields();
+    @NotNull List<ApiField> getFields();
 
     /**
      * @param name the name of a property

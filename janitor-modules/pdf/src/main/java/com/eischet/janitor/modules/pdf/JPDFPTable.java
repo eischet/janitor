@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
+import java.util.Objects;
 
 /**
  * Wraps org.openpdf.text.pdf.PdfPTable: the modern, recommended way of adding tables to a Document
@@ -110,7 +111,17 @@ public class JPDFPTable extends JanitorWrapper<PdfPTable> {
      * addCell() accepts a JPDFPCell, but also a JPDFPhrase/String directly for convenience, matching
      * PdfPTable's own overloaded addCell(PdfPCell) / addCell(Phrase) / addCell(String) methods.
      */
-    private record JanitorObjectOrCell(PdfPCell cell) {
+    private static class JanitorObjectOrCell {
+        private final PdfPCell cell;
+
+        JanitorObjectOrCell(final PdfPCell cell) {
+            this.cell = cell;
+        }
+
+        public PdfPCell getCell() {
+            return cell;
+        }
+
         static JanitorObjectOrCell of(final JanitorScriptProcess process, final JCallArgs args, final int position) throws JanitorRuntimeException {
             final var value = args.get(position);
             if (value instanceof JanitorWrapper<?> wrapper) {
@@ -124,6 +135,27 @@ public class JPDFPTable extends JanitorWrapper<PdfPTable> {
                 return new JanitorObjectOrCell(new PdfPCell(new org.openpdf.text.Phrase(s.janitorGetHostValue())));
             }
             throw new JanitorArgumentException(process, "addCell() expects a PCell, Phrase or String");
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof JanitorObjectOrCell that)) {
+                return false;
+            }
+            return Objects.equals(cell, that.cell);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(cell);
+        }
+
+        @Override
+        public String toString() {
+            return "JanitorObjectOrCell[cell=" + cell + "]";
         }
     }
 

@@ -25,6 +25,7 @@ import java.io.Writer;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Objects;
 
 /**
  * Checks how JSON stream factories are found and configured, and the JSON helpers in {@link Janitor}.
@@ -32,7 +33,23 @@ import static org.junit.jupiter.api.Assertions.*;
 public class JsonStreamFactoryTestCase extends JanitorTest {
 
     /** Exportable only, not declared as a JsonWriter: must still be accepted by Janitor.writeJson. */
-    private record Point(int x, int y) implements JsonExportableObject {
+    private static class Point implements JsonExportableObject {
+        private final int x;
+        private final int y;
+
+        Point(final int x, final int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        public int getX() {
+            return x;
+        }
+
+        public int getY() {
+            return y;
+        }
+
         @Override
         public boolean isDefaultOrEmpty() {
             return false;
@@ -41,6 +58,27 @@ public class JsonStreamFactoryTestCase extends JanitorTest {
         @Override
         public void writeJson(final JsonOutputStream producer) throws JsonException {
             producer.beginObject().key("x").value(x).key("y").value(y).endObject();
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Point that)) {
+                return false;
+            }
+            return x == that.x && y == that.y;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(x, y);
+        }
+
+        @Override
+        public String toString() {
+            return "Point[x=" + x + ", y=" + y + "]";
         }
     }
 

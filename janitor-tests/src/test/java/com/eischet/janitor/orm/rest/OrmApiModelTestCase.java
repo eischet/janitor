@@ -196,7 +196,7 @@ public class OrmApiModelTestCase extends JanitorTest {
     @Test
     public void onlyEntitiesWithAPathAreExposed() {
         final OrmApiModel model = itemModel();
-        assertEquals(List.of("categories", "items"), model.getEntities().stream().map(ApiEntity::path).toList());
+        assertEquals(List.of("categories", "items"), model.getEntities().stream().map(ApiEntity::getPath).toList());
         assertNull(model.findByPath("tags"));
     }
 
@@ -210,51 +210,51 @@ public class OrmApiModelTestCase extends JanitorTest {
     @Test
     public void idVersionAndModifiedDateAreReadOnlyAndNamed() {
         final ApiEntity item = itemModel().findByPath("items");
-        assertEquals("id", item.idField());
-        assertEquals("key", item.keyField());
-        assertEquals("version", item.versionField());
-        assertEquals("modifiedDate", item.modifiedField());
-        assertTrue(item.field("id").readOnly());
-        assertTrue(item.field("version").readOnly());
-        assertTrue(item.field("modifiedDate").readOnly());
-        assertFalse(item.field("name").readOnly());
+        assertEquals("id", item.getIdField());
+        assertEquals("key", item.getKeyField());
+        assertEquals("version", item.getVersionField());
+        assertEquals("modifiedDate", item.getModifiedField());
+        assertTrue(item.field("id").isReadOnly());
+        assertTrue(item.field("version").isReadOnly());
+        assertTrue(item.field("modifiedDate").isReadOnly());
+        assertFalse(item.field("name").isReadOnly());
     }
 
     @Test
     public void primitivesAreRequiredAndTextsAreNullable() {
         final ApiEntity item = itemModel().findByPath("items");
-        assertTrue(item.field("id").required());
-        assertFalse(item.field("id").nullable());
-        assertTrue(item.field("rank").required());
-        assertTrue(item.field("name").nullable());
-        assertFalse(item.field("name").required());
-        assertEquals(30, item.field("key").maxLength());
+        assertTrue(item.field("id").isRequired());
+        assertFalse(item.field("id").isNullable());
+        assertTrue(item.field("rank").isRequired());
+        assertTrue(item.field("name").isNullable());
+        assertFalse(item.field("name").isRequired());
+        assertEquals(30, item.field("key").getMaxLength());
     }
 
     @Test
     public void referencesUseTheKeyOfTheTargetIfItHasOneAndTheIdOtherwise() {
         final ApiEntity item = itemModel().findByPath("items");
         final ApiField category = item.field("category");
-        assertEquals("Category", category.referencedEntity());
-        assertTrue(category.referenceByKey());
+        assertEquals("Category", category.getReferencedEntity());
+        assertTrue(category.isReferenceByKey());
         assertEquals("string", category.jsonType());
         assertNull(category.jsonFormat());
         final ApiField tag = item.field("tag");
-        assertEquals("Tag", tag.referencedEntity());
-        assertFalse(tag.referenceByKey());
+        assertEquals("Tag", tag.getReferencedEntity());
+        assertFalse(tag.isReferenceByKey());
         assertEquals("integer", tag.jsonType());
         assertEquals("int64", tag.jsonFormat());
-        assertTrue(category.nullable() && tag.nullable());
+        assertTrue(category.isNullable() && tag.isNullable());
     }
 
     @Test
     public void filteringAndSortingFollowTheDefaultsAndCanBeSwitchedOff() {
         final ApiEntity item = itemModel().findByPath("items");
-        assertTrue(item.field("name").filterable());
-        assertFalse(item.field("rank").filterable());
-        assertTrue(item.field("rank").sortable());
+        assertTrue(item.field("name").isFilterable());
+        assertFalse(item.field("rank").isFilterable());
+        assertTrue(item.field("rank").isSortable());
         final ApiEntity article = OrmApiModel.of(new ExampleDaoCollection(TestDb.newManager())).findByPath("articles");
-        assertFalse(article.field("description").filterable(), "long texts are not filterable by default");
+        assertFalse(article.field("description").isFilterable(), "long texts are not filterable by default");
     }
 
     @Test
@@ -372,7 +372,7 @@ public class OrmApiModelTestCase extends JanitorTest {
 
     @Test
     public void entitiesAreReadOnlyUnlessTheyOptIn() {
-        assertEquals(RestOperations.READ_ONLY.set(), itemModel().findByPath("items").operations());
+        assertEquals(RestOperations.READ_ONLY.set(), itemModel().findByPath("items").getOperations());
         assertFalse(itemModel().findByPath("items").allows(RestOperation.CREATE));
         final var scratch = new EntityDispatchTable<>(Category.class, up -> new Category(), Category.NULL, TestCollection::getCategoryDao);
         RestOrm.allow(scratch, RestOperation.CREATE, RestOperation.DELETE);
@@ -393,7 +393,7 @@ public class OrmApiModelTestCase extends JanitorTest {
     public void exampleArticleIsExposedAsArticles() {
         final OrmApiModel model = OrmApiModel.of(new ExampleDaoCollection(TestDb.newManager()));
         final ApiEntity article = model.findByPath("articles");
-        assertEquals("Article", article.className());
-        assertEquals(List.of("id", "key", "shortCode", "name", "description", "stock", "active"), article.fields().stream().map(ApiField::name).toList());
+        assertEquals("Article", article.getClassName());
+        assertEquals(List.of("id", "key", "shortCode", "name", "description", "stock", "active"), article.getFields().stream().map(ApiField::getName).toList());
     }
 }

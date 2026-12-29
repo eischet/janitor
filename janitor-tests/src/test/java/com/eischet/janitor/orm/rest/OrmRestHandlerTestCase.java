@@ -106,8 +106,8 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     }
 
     private static JMap json(final RestResponse response) throws Exception {
-        assertNotNull(response.body(), "no body, status " + response.status());
-        return Janitor.current().parseJsonToMap(response.body());
+        assertNotNull(response.getBody(), "no body, status " + response.getStatus());
+        return Janitor.current().parseJsonToMap(response.getBody());
     }
 
     private static List<String> names(final RestResponse response, final String field) throws Exception {
@@ -116,7 +116,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     }
 
     private static String compact(final RestResponse response) {
-        return response.body().replaceAll("\\s", "");
+        return response.getBody().replaceAll("\\s", "");
     }
 
     // --- lists ---
@@ -124,8 +124,8 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     @Test
     public void listsAPageWithTotalAndDefaultOrder() throws Exception {
         final RestResponse response = get("/items");
-        assertEquals(200, response.status());
-        assertEquals("application/json", response.contentType());
+        assertEquals(200, response.getStatus());
+        assertEquals("application/json", response.getContentType());
         assertEquals(List.of("gadget", "hammer", "robot", "saw", "wrench"), names(response, "key"));
         final JMap body = json(response);
         assertEquals(5L, ((Number) body.get(Janitor.string("total")).janitorGetHostValue()).longValue());
@@ -144,7 +144,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     @Test
     public void tooLargePageSizesAreReducedToTheMaximumOfTheEntity() throws Exception {
         final RestResponse response = get("/categories", "size", "100");
-        assertEquals(200, response.status());
+        assertEquals(200, response.getStatus());
         assertEquals(2L, ((Number) json(response).get(Janitor.string("size")).janitorGetHostValue()).longValue());
         assertEquals(2, ((JList) json(response).get(Janitor.string("items"))).size());
     }
@@ -167,35 +167,35 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     public void filtersCanBeGroups() throws Exception {
         final String filter = "{\"logic\":\"or\",\"filters\":[{\"field\":\"key\",\"operator\":\"eq\",\"valueString\":\"saw\"},{\"field\":\"rank\",\"operator\":\"gt\",\"valueLong\":4}]}";
         // rank is not filterable, so the whole filter is refused
-        assertEquals(400, get("/items", "filter", filter).status());
+        assertEquals(400, get("/items", "filter", filter).getStatus());
         final String allowed = "{\"logic\":\"or\",\"filters\":[{\"field\":\"key\",\"operator\":\"eq\",\"valueString\":\"saw\"},{\"field\":\"key\",\"operator\":\"eq\",\"valueString\":\"robot\"}]}";
         assertEquals(List.of("saw", "robot"), names(get("/items", "filter", allowed, "sort", "-id"), "key").reversed());
     }
 
     @Test
     public void rejectsFiltersAndSortOrdersThatTheApiDoesNotAllow() {
-        assertEquals(400, get("/items", "filter", "{\"field\":\"rank\",\"operator\":\"eq\",\"valueLong\":1}").status(), "not filterable");
-        assertEquals(400, get("/items", "filter", "{\"field\":\"secret\",\"operator\":\"eq\",\"valueString\":\"x\"}").status(), "hidden");
-        assertEquals(400, get("/items", "filter", "{\"field\":\"nope\",\"operator\":\"eq\",\"valueString\":\"x\"}").status(), "unknown");
-        assertEquals(400, get("/items", "filter", "{\"field\":\"name\",\"operator\":\"eq\"}").status(), "incomplete");
-        assertEquals(400, get("/items", "filter", "{\"field\":\"owner.name\",\"operator\":\"eq\",\"valueString\":\"x\"}").status(), "path through a reference");
-        assertEquals(400, get("/items", "filter", "not json").status(), "malformed");
-        assertEquals(400, get("/items", "sort", "secret").status(), "hidden sort");
-        assertEquals(400, get("/items", "sort", "nope").status(), "unknown sort");
-        assertEquals(400, get("/items", "page", "-1").status());
-        assertEquals(400, get("/items", "size", "0").status());
-        assertEquals(400, get("/items", "size", "many").status());
+        assertEquals(400, get("/items", "filter", "{\"field\":\"rank\",\"operator\":\"eq\",\"valueLong\":1}").getStatus(), "not filterable");
+        assertEquals(400, get("/items", "filter", "{\"field\":\"secret\",\"operator\":\"eq\",\"valueString\":\"x\"}").getStatus(), "hidden");
+        assertEquals(400, get("/items", "filter", "{\"field\":\"nope\",\"operator\":\"eq\",\"valueString\":\"x\"}").getStatus(), "unknown");
+        assertEquals(400, get("/items", "filter", "{\"field\":\"name\",\"operator\":\"eq\"}").getStatus(), "incomplete");
+        assertEquals(400, get("/items", "filter", "{\"field\":\"owner.name\",\"operator\":\"eq\",\"valueString\":\"x\"}").getStatus(), "path through a reference");
+        assertEquals(400, get("/items", "filter", "not json").getStatus(), "malformed");
+        assertEquals(400, get("/items", "sort", "secret").getStatus(), "hidden sort");
+        assertEquals(400, get("/items", "sort", "nope").getStatus(), "unknown sort");
+        assertEquals(400, get("/items", "page", "-1").getStatus());
+        assertEquals(400, get("/items", "size", "0").getStatus());
+        assertEquals(400, get("/items", "size", "many").getStatus());
     }
 
     @Test
     public void searchTakesItsParametersFromTheBody() throws Exception {
         final String body = "{\"filter\":{\"field\":\"key\",\"operator\":\"startswith\",\"valueString\":\"r\"},\"sort\":[\"-name\"],\"page\":0,\"size\":10}";
         final RestResponse response = handler.handle(new RestRequest<>("POST", "/items/search", Map.of(), Map.of(), body, null));
-        assertEquals(200, response.status());
+        assertEquals(200, response.getStatus());
         assertEquals(List.of("robot"), names(response, "key"));
         final RestResponse all = handler.handle(new RestRequest<>("POST", "/items/search", Map.of(), Map.of(), null, null));
         assertEquals(5, ((JList) json(all).get(Janitor.string("items"))).size(), "no body: no filter");
-        assertEquals(400, handler.handle(new RestRequest<>("POST", "/items/search", Map.of(), Map.of(), "{\"sort\":\"name\"}", null)).status());
+        assertEquals(400, handler.handle(new RestRequest<>("POST", "/items/search", Map.of(), Map.of(), "{\"sort\":\"name\"}", null)).getStatus());
     }
 
     // --- single entities ---
@@ -205,7 +205,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
         final RestResponse list = get("/items", "filter", "{\"field\":\"key\",\"operator\":\"eq\",\"valueString\":\"hammer\"}");
         final long id = ((Number) ((JMap) ((JList) json(list).get(Janitor.string("items"))).get(0)).get(Janitor.string("id")).janitorGetHostValue()).longValue();
         final RestResponse response = get("/items/" + id);
-        assertEquals(200, response.status());
+        assertEquals(200, response.getStatus());
         final String body = compact(response);
         assertTrue(body.contains("\"key\":\"hammer\""), body);
         assertTrue(body.contains("\"name\":\"Hammer\""), body);
@@ -226,42 +226,42 @@ public class OrmRestHandlerTestCase extends JanitorTest {
 
     @Test
     public void getsByKeyAndAnswersNotFoundForStrangers() throws Exception {
-        assertEquals(200, get("/items/by-key/saw").status());
+        assertEquals(200, get("/items/by-key/saw").getStatus());
         assertTrue(compact(get("/items/by-key/saw")).contains("\"key\":\"saw\""));
-        assertEquals(404, get("/items/by-key/nobody").status());
-        assertEquals(404, get("/items/999999").status());
-        assertEquals(400, get("/items/abc").status());
-        assertEquals(404, get("/tags").status(), "tags have no path: not exposed");
-        assertEquals(404, get("/tags/1").status());
-        assertEquals(404, get("/nothing").status());
-        assertEquals(404, get("/items/1/2/3").status());
-        assertEquals(404, get("/").status());
+        assertEquals(404, get("/items/by-key/nobody").getStatus());
+        assertEquals(404, get("/items/999999").getStatus());
+        assertEquals(400, get("/items/abc").getStatus());
+        assertEquals(404, get("/tags").getStatus(), "tags have no path: not exposed");
+        assertEquals(404, get("/tags/1").getStatus());
+        assertEquals(404, get("/nothing").getStatus());
+        assertEquals(404, get("/items/1/2/3").getStatus());
+        assertEquals(404, get("/").getStatus());
     }
 
     @Test
     public void versionedEntitiesComeWithETagAndLastModifiedAndSupportConditionalRequests() {
         final RestResponse response = get("/items/by-key/hammer");
-        assertEquals("\"7\"", response.headers().get("ETag"));
-        assertEquals("Fri, 2 Jan 2026 03:04:05 GMT", response.headers().get("Last-Modified"));
+        assertEquals("\"7\"", response.getHeaders().get("ETag"));
+        assertEquals("Fri, 2 Jan 2026 03:04:05 GMT", response.getHeaders().get("Last-Modified"));
 
         final RestResponse byTag = handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-None-Match", "\"7\""), null, null));
-        assertEquals(304, byTag.status());
-        assertNull(byTag.body());
-        assertEquals("\"7\"", byTag.headers().get("ETag"));
-        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-None-Match", "\"6\""), null, null)).status());
-        assertEquals(304, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("if-none-match", "W/\"7\", \"9\""), null, null)).status());
+        assertEquals(304, byTag.getStatus());
+        assertNull(byTag.getBody());
+        assertEquals("\"7\"", byTag.getHeaders().get("ETag"));
+        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-None-Match", "\"6\""), null, null)).getStatus());
+        assertEquals(304, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("if-none-match", "W/\"7\", \"9\""), null, null)).getStatus());
 
-        assertEquals(304, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "Fri, 2 Jan 2026 03:04:05 GMT"), null, null)).status());
-        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "Fri, 2 Jan 2026 03:04:04 GMT"), null, null)).status());
-        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "garbage"), null, null)).status());
+        assertEquals(304, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "Fri, 2 Jan 2026 03:04:05 GMT"), null, null)).getStatus());
+        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "Fri, 2 Jan 2026 03:04:04 GMT"), null, null)).getStatus());
+        assertEquals(200, handler.handle(new RestRequest<>("GET", "/items/by-key/hammer", Map.of(), Map.of("If-Modified-Since", "garbage"), null, null)).getStatus());
     }
 
     @Test
     public void entitiesWithoutVersionHaveNoCachingHeaders() {
         final RestResponse response = get("/categories/by-key/tools");
-        assertEquals(200, response.status());
-        assertNull(response.headers().get("ETag"));
-        assertNull(response.headers().get("Last-Modified"));
+        assertEquals(200, response.getStatus());
+        assertNull(response.getHeaders().get("ETag"));
+        assertNull(response.getHeaders().get("Last-Modified"));
     }
 
     // --- routing ---
@@ -269,33 +269,33 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     @Test
     public void otherMethodsAreNotAllowed() {
         final RestResponse response = handler.handle(RestRequest.of("DELETE", "/items/1", null));
-        assertEquals(405, response.status());
-        assertEquals("GET", response.headers().get("Allow"));
-        assertEquals("application/problem+json", response.contentType());
-        assertEquals(405, handler.handle(RestRequest.of("POST", "/items", null)).status());
-        assertEquals(405, handler.handle(RestRequest.of("GET", "/items/search", null)).status());
-        assertEquals("POST", handler.handle(RestRequest.of("GET", "/items/search", null)).headers().get("Allow"));
+        assertEquals(405, response.getStatus());
+        assertEquals("GET", response.getHeaders().get("Allow"));
+        assertEquals("application/problem+json", response.getContentType());
+        assertEquals(405, handler.handle(RestRequest.of("POST", "/items", null)).getStatus());
+        assertEquals(405, handler.handle(RestRequest.of("GET", "/items/search", null)).getStatus());
+        assertEquals("POST", handler.handle(RestRequest.of("GET", "/items/search", null)).getHeaders().get("Allow"));
     }
 
     @Test
     public void servesTheApiDescription() {
         final RestResponse response = get("/openapi.json");
-        assertEquals(200, response.status());
+        assertEquals(200, response.getStatus());
         assertTrue(compact(response).contains("\"/items/{id}\""));
-        assertEquals(405, handler.handle(RestRequest.of("POST", "/openapi.json", null)).status());
+        assertEquals(405, handler.handle(RestRequest.of("POST", "/openapi.json", null)).getStatus());
     }
 
     // --- policy ---
 
     @Test
     public void thePolicyDecidesPerEntityAndOperation() {
-        final RestPolicy<Object> onlyCategoriesAndNoSearch = (principal, entity, operation) -> entity.path().equals("categories") && operation != RestOperation.SEARCH;
+        final RestPolicy<Object> onlyCategoriesAndNoSearch = (principal, entity, operation) -> entity.getPath().equals("categories") && operation != RestOperation.SEARCH;
         handler = OrmRestHandler.of(collection, onlyCategoriesAndNoSearch);
-        assertEquals(200, get("/categories").status());
-        assertEquals(401, get("/items").status());
-        assertEquals(401, get("/items/by-key/saw").status());
-        assertEquals(401, handler.handle(RestRequest.of("POST", "/categories/search", null)).status());
-        assertEquals(401, OrmRestHandler.of(collection, RestPolicy.denyAll()).handle(RestRequest.of("GET", "/items", null)).status());
+        assertEquals(200, get("/categories").getStatus());
+        assertEquals(401, get("/items").getStatus());
+        assertEquals(401, get("/items/by-key/saw").getStatus());
+        assertEquals(401, handler.handle(RestRequest.of("POST", "/categories/search", null)).getStatus());
+        assertEquals(401, OrmRestHandler.of(collection, RestPolicy.denyAll()).handle(RestRequest.of("GET", "/items", null)).getStatus());
     }
 
     @Test
@@ -319,14 +319,14 @@ public class OrmRestHandlerTestCase extends JanitorTest {
 
             @Override
             public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) {
-                return entity.path().equals("items") ? FilterExpression.from("name", FilterOperator.STARTSWITH, "S") : null;
+                return entity.getPath().equals("items") ? FilterExpression.from("name", FilterOperator.STARTSWITH, "S") : null;
             }
         });
         assertEquals(List.of("saw"), names(get("/items"), "key"));
         assertEquals(1L, ((Number) json(get("/items")).get(Janitor.string("total")).janitorGetHostValue()).longValue());
-        assertEquals(200, get("/items/by-key/saw").status());
-        assertEquals(404, get("/items/by-key/hammer").status());
-        assertEquals(404, get("/items/" + gadgetId).status());
+        assertEquals(200, get("/items/by-key/saw").getStatus());
+        assertEquals(404, get("/items/by-key/hammer").getStatus());
+        assertEquals(404, get("/items/" + gadgetId).getStatus());
         assertEquals(List.of("saw"), names(get("/items", "filter", "{\"field\":\"key\",\"operator\":\"neq\",\"valueString\":\"x\"}"), "key"), "combined with the filter of the request");
     }
 
@@ -345,9 +345,9 @@ public class OrmRestHandlerTestCase extends JanitorTest {
         });
         assertFalse(compact(get("/items")).contains("\"name\""));
         assertFalse(compact(get("/items/by-key/saw")).contains("\"name\""));
-        assertEquals(400, get("/items", "filter", "{\"field\":\"name\",\"operator\":\"eq\",\"valueString\":\"Saw\"}").status());
-        assertEquals(400, get("/items", "sort", "name").status());
-        assertEquals(200, get("/items", "sort", "key").status());
+        assertEquals(400, get("/items", "filter", "{\"field\":\"name\",\"operator\":\"eq\",\"valueString\":\"Saw\"}").getStatus());
+        assertEquals(400, get("/items", "sort", "name").getStatus());
+        assertEquals(200, get("/items", "sort", "key").getStatus());
     }
 
     // --- discontinued records ---
@@ -362,7 +362,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
 
             @Override
             public @Nullable FilterExpression activeOnly(final @Nullable Object user, final @NotNull ApiEntity entity) {
-                return entity.className().endsWith("Item") ? FilterExpression.from("rank", FilterOperator.GT, 1L) : null;
+                return entity.getClassName().endsWith("Item") ? FilterExpression.from("rank", FilterOperator.GT, 1L) : null;
             }
         });
     }
@@ -381,7 +381,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
         assertEquals(5, names(searched, "key").size());
         assertEquals(4, names(discontinuing.handle(new RestRequest<>("POST", "/items/search", Map.of(), Map.of(), "{}", null)), "key").size());
 
-        assertEquals(400, discontinuing.handle(new RestRequest<>("GET", "/items", query("includeDiscontinued", "maybe"), Map.of(), null, null)).status());
+        assertEquals(400, discontinuing.handle(new RestRequest<>("GET", "/items", query("includeDiscontinued", "maybe"), Map.of(), null, null)).getStatus());
         assertEquals(List.of("tools", "toys"), names(discontinuing.handle(new RestRequest<>("GET", "/categories", Map.of(), Map.of(), null, null)), "key"),
                 "entities without the condition are not affected");
     }
@@ -390,7 +390,7 @@ public class OrmRestHandlerTestCase extends JanitorTest {
     public void aDiscontinuedRecordCanStillBeFetchedById() throws Exception {
         final long sawId = collection.getDataManager().callTransaction(conn -> collection.getItemDao().findByKey(conn, "saw").getId());
         final RestResponse response = handlerWithDiscontinuedItems().handle(new RestRequest<>("GET", "/items/" + sawId, Map.of(), Map.of(), null, null));
-        assertEquals(200, response.status());
+        assertEquals(200, response.getStatus());
         assertEquals("saw", json(response).get(Janitor.string("key")).janitorGetHostValue());
     }
 }

@@ -122,7 +122,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
             .declare("user", "string", "The user's name.", Janitor::nullableString);
 
     private static Optional<Completion> find(final List<Completion> completions, final String name) {
-        return completions.stream().filter(c -> c.name().equals(name)).findFirst();
+        return completions.stream().filter(c -> c.getName().equals(name)).findFirst();
     }
 
     @SuppressWarnings("unchecked")
@@ -138,7 +138,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
 
     @Test
     void aBuilderChainKeepsTheTypeOfTheObjectItWasCalledOn() {
-        assertEquals("Mail", find(atEnd("registry.mail.setTitle(\"Hallo\")."), "send").orElseThrow().owners(),
+        assertEquals("Mail", find(atEnd("registry.mail.setTitle(\"Hallo\")."), "send").orElseThrow().getOwners(),
                 "a builder method of the parent table returns the mail, not a message");
         assertTrue(find(atEnd("registry.mail.send().setTitle(\"x\")."), "setTitle").isPresent());
         assertTrue(find(atEnd("registry.mail.apply({\"title\": \"x\"})."), "send").isPresent(), "apply returns the object, too");
@@ -148,7 +148,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     @Test
     void membersOfALambdaParameter() {
         final List<Completion> completions = atEnd("x = registry.Tickets.select(t -> t.");
-        assertEquals("Ticket", find(completions, "summary").orElseThrow().owners());
+        assertEquals("Ticket", find(completions, "summary").orElseThrow().getOwners());
         assertTrue(find(completions, "toUpperCase").isEmpty(), "no members of other types");
         assertTrue(find(atEnd("registry.Tickets.select(t -> t.summary == 'x' and t."), "summary").isPresent());
         assertTrue(find(atEnd("registry.Tickets.select((t) -> {\n    print(1);\n    return t."), "summary").isPresent());
@@ -166,24 +166,24 @@ public class JanitorCompletionsTestCase extends JanitorTest {
         assertTrue(find(atEnd("tickets = registry.Tickets.select(t -> true)\nfor (t in tickets) {\n    t."), "summary").isPresent());
         assertTrue(find(atEnd("for (t in registry.Tickets.select(t -> true)) {\n    t."), "summary").isPresent());
         assertTrue(find(atEnd("first = registry.Tickets.select(t -> true)[0];\nfirst."), "summary").isPresent());
-        assertEquals("list", find(atEnd("registry.Tickets.select(t -> true)."), "size").orElseThrow().owners());
+        assertEquals("list", find(atEnd("registry.Tickets.select(t -> true)."), "size").orElseThrow().getOwners());
     }
 
     @Test
     void propertiesWithATypeHint() {
-        assertEquals("string", find(atEnd("registry.Tickets.select(t -> t.summary."), "toUpperCase").orElseThrow().owners());
+        assertEquals("string", find(atEnd("registry.Tickets.select(t -> t.summary."), "toUpperCase").orElseThrow().getOwners());
     }
 
     @Test
     void membersOfAListLiteralAndOfAnIndex() {
-        assertTrue(find(atEnd("[1]."), "size").orElseThrow().owners().contains("list"));
-        assertTrue(find(atEnd("[1][0]."), "size").orElseThrow().owners().contains("list"), "the element is unknown: all types");
+        assertTrue(find(atEnd("[1]."), "size").orElseThrow().getOwners().contains("list"));
+        assertTrue(find(atEnd("[1][0]."), "size").orElseThrow().getOwners().contains("list"), "the element is unknown: all types");
     }
 
     @Test
     void modulesAfterImport() {
         final Completion collections = find(atEnd("import col"), "collections").orElseThrow();
-        assertEquals(JanitorCompletions.MODULE, collections.owners());
+        assertEquals(JanitorCompletions.MODULE, collections.getOwners());
         assertTrue(find(atEnd("import col"), "while").isEmpty(), "only modules after import");
         assertTrue(find(atEnd("import collections, "), "collections").isPresent());
         assertTrue(find(atEnd("import collections as c, "), "collections").isPresent());
@@ -192,13 +192,13 @@ public class JanitorCompletionsTestCase extends JanitorTest {
 
     @Test
     void membersOfAnImportedModule() {
-        assertEquals(Kind.METHOD, find(atEnd("import collections;\ncollections."), "Set").orElseThrow().kind());
-        assertEquals("collections", find(atEnd("import collections as c;\nc."), "Set").orElseThrow().owners());
+        assertEquals(Kind.METHOD, find(atEnd("import collections;\ncollections."), "Set").orElseThrow().getKind());
+        assertEquals("collections", find(atEnd("import collections as c;\nc."), "Set").orElseThrow().getOwners());
         assertTrue(find(atEnd("collections."), "Set").isEmpty(), "not imported");
         final JanitorCompletions withPlainModule = new JanitorCompletions(OutputCatchingTestRuntime.fresh(env ->
                 env.addModule(new JanitorModuleRegistration("plain", CollectionsModule.REGISTRATION.getModuleSupplier()))));
         final String plain = "import plain;\nplain.";
-        assertTrue(withPlainModule.complete(plain, 2, 6).stream().noneMatch(c -> c.name().equals("Set") && c.owners().equals("plain")),
+        assertTrue(withPlainModule.complete(plain, 2, 6).stream().noneMatch(c -> c.getName().equals("Set") && c.getOwners().equals("plain")),
                 "a registration without a dispatcher tells nothing");
     }
 
@@ -227,15 +227,15 @@ public class JanitorCompletionsTestCase extends JanitorTest {
         final String members = "import \"greetings\" as g;\ng.";
         final List<Completion> found = completions.complete(members, 2, 2);
         final Completion greet = find(found, "greet").orElseThrow();
-        assertEquals(Kind.METHOD, greet.kind());
-        assertEquals("greet(name, polite)", greet.signature());
-        assertEquals("greetings", greet.owners());
-        assertEquals(Kind.PROPERTY, find(found, "title").orElseThrow().kind());
+        assertEquals(Kind.METHOD, greet.getKind());
+        assertEquals("greet(name, polite)", greet.getSignature());
+        assertEquals("greetings", greet.getOwners());
+        assertEquals(Kind.PROPERTY, find(found, "title").orElseThrow().getKind());
         assertTrue(find(found, "_secret").isEmpty(), "private names are not suggested");
         final String title = "import 'greetings' as g;\ng.title.";
         final List<Completion> titleMembers = completions.complete(title, 2, 8);
         assertTrue(find(titleMembers, "toUpperCase").isPresent(), "the type of what a value holds");
-        assertTrue(titleMembers.stream().noneMatch(c -> c.owners().equals("date")), "not the members of all types");
+        assertTrue(titleMembers.stream().noneMatch(c -> c.getOwners().equals("date")), "not the members of all types");
         final String unknown = "import \"farewells\" as f;\nf.";
         assertTrue(find(completions.complete(unknown, 2, 2), "greet").isEmpty(), "a module no resolver describes is unknown");
     }
@@ -243,8 +243,8 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     @Test
     void inheritedMembersKeepTheirHelpTexts() {
         final Completion select = find(atEnd("registry.Tickets."), "select").orElseThrow();
-        assertEquals(Kind.METHOD, select.kind());
-        assertEquals("select(condition)", select.signature());
+        assertEquals(Kind.METHOD, select.getKind());
+        assertEquals("select(condition)", select.getSignature());
         assertTrue(find(atEnd("registry.Tickets."), "open").isPresent());
     }
 
@@ -252,12 +252,12 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     void keywordsGlobalsAndNamesOfTheScript() {
         final String source = "function greet(name) {\n    return 'Hi ' + name\n}\ncount = 1\npri";
         final List<Completion> completions = suggestions.complete(source, 5, 3);
-        assertEquals(Kind.KEYWORD, find(completions, "while").orElseThrow().kind());
-        assertEquals(Kind.KEYWORD, find(completions, "function").orElseThrow().kind());
-        assertEquals(Kind.FUNCTION, find(completions, "print").orElseThrow().kind());
-        assertEquals(Kind.FUNCTION, find(completions, "greet").orElseThrow().kind());
-        assertEquals(Kind.VARIABLE, find(completions, "count").orElseThrow().kind());
-        assertEquals(Kind.VARIABLE, find(completions, "name").orElseThrow().kind());
+        assertEquals(Kind.KEYWORD, find(completions, "while").orElseThrow().getKind());
+        assertEquals(Kind.KEYWORD, find(completions, "function").orElseThrow().getKind());
+        assertEquals(Kind.FUNCTION, find(completions, "print").orElseThrow().getKind());
+        assertEquals(Kind.FUNCTION, find(completions, "greet").orElseThrow().getKind());
+        assertEquals(Kind.VARIABLE, find(completions, "count").orElseThrow().getKind());
+        assertEquals(Kind.VARIABLE, find(completions, "name").orElseThrow().getKind());
         assertTrue(find(completions, "pri").isEmpty(), "the word being typed is not a suggestion");
         assertTrue(find(completions, "__builtin__").isEmpty());
         assertTrue(find(completions, "toUpperCase").isEmpty(), "no members without a dot");
@@ -267,9 +267,9 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     void docCommentsOfTheScript() {
         final String source = "/** Greets someone. */\nfunction greet(name) {\n    return 'Hi ' + name\n}\n/** How often */\ncount = 1\n/* plain */\nother = 2\npri";
         final List<Completion> completions = suggestions.complete(source, 9, 3);
-        assertEquals("Greets someone.", find(completions, "greet").orElseThrow().description());
-        assertEquals("How often", find(completions, "count").orElseThrow().description());
-        assertEquals("", find(completions, "other").orElseThrow().description());
+        assertEquals("Greets someone.", find(completions, "greet").orElseThrow().getDescription());
+        assertEquals("How often", find(completions, "count").orElseThrow().getDescription());
+        assertEquals("", find(completions, "other").orElseThrow().getDescription());
     }
 
     @Test
@@ -285,41 +285,41 @@ public class JanitorCompletionsTestCase extends JanitorTest {
                 "};",
                 "");
         final List<Completion> names = suggestions.complete(head + "fi", 9, 2);
-        assertEquals("find(id, timeout = 30)", find(names, "find").orElseThrow().signature());
-        assertEquals("twice(x)", find(names, "twice").orElseThrow().signature());
-        assertEquals(Kind.FUNCTION, find(names, "twice").orElseThrow().kind());
+        assertEquals("find(id, timeout = 30)", find(names, "find").orElseThrow().getSignature());
+        assertEquals("twice(x)", find(names, "twice").orElseThrow().getSignature());
+        assertEquals(Kind.FUNCTION, find(names, "twice").orElseThrow().getKind());
         final List<Completion> members = suggestions.complete(head + "config.", 9, 7);
-        assertEquals("Timeout in seconds", find(members, "timeout").orElseThrow().description());
-        assertEquals(Kind.PROPERTY, find(members, "timeout").orElseThrow().kind());
+        assertEquals("Timeout in seconds", find(members, "timeout").orElseThrow().getDescription());
+        assertEquals(Kind.PROPERTY, find(members, "timeout").orElseThrow().getKind());
         assertTrue(find(members, "size").isPresent(), "the members of the map stay");
         final List<Completion> nested = suggestions.complete(head + "config.handlers.", 9, 16);
-        assertEquals("onSave(row)", find(nested, "onSave").orElseThrow().signature());
-        assertEquals("After saving", find(nested, "onSave").orElseThrow().description());
+        assertEquals("onSave(row)", find(nested, "onSave").orElseThrow().getSignature());
+        assertEquals("After saving", find(nested, "onSave").orElseThrow().getDescription());
     }
 
     @Test
     void globalsHaveTheirHelpTexts() {
         final Completion print = find(suggestions.complete("pri", 1, 3), "print").orElseThrow();
-        assertEquals("print(values..., sep = null)", print.signature());
-        assertFalse(print.description().isEmpty());
+        assertEquals("print(values..., sep = null)", print.getSignature());
+        assertFalse(print.getDescription().isEmpty());
     }
 
     @Test
     void globalsUsedInTheScriptStayFunctions() {
         final List<Completion> completions = suggestions.complete("print('x')\npr", 2, 2);
-        assertEquals(1, completions.stream().filter(c -> c.name().equals("print")).count());
-        assertEquals(Kind.FUNCTION, find(completions, "print").orElseThrow().kind());
+        assertEquals(1, completions.stream().filter(c -> c.getName().equals("print")).count());
+        assertEquals(Kind.FUNCTION, find(completions, "print").orElseThrow().getKind());
     }
 
     @Test
     void membersOfAStringLiteral() {
         final List<Completion> completions = suggestions.complete("x = 'abc'.toU", 1, 13);
         final Completion upper = find(completions, "toUpperCase").orElseThrow();
-        assertEquals(Kind.METHOD, upper.kind());
-        assertEquals("string", upper.owners());
-        assertFalse(upper.description().isEmpty());
+        assertEquals(Kind.METHOD, upper.getKind());
+        assertEquals("string", upper.getOwners());
+        assertFalse(upper.getDescription().isEmpty());
         assertTrue(find(completions, "while").isEmpty(), "no keywords after a dot");
-        assertTrue(find(completions, "size").isEmpty() || find(completions, "size").orElseThrow().owners().contains("string"),
+        assertTrue(find(completions, "size").isEmpty() || find(completions, "size").orElseThrow().getOwners().contains("string"),
                 "only string members and those of every object");
     }
 
@@ -327,48 +327,48 @@ public class JanitorCompletionsTestCase extends JanitorTest {
     void membersOfAnUnknownReceiverComeFromAllTypes() {
         final List<Completion> completions = suggestions.complete("result = foo.", 1, 13);
         final Completion upper = find(completions, "toUpperCase").orElseThrow();
-        assertEquals("string", upper.owners());
-        assertTrue(completions.stream().anyMatch(c -> c.owners().contains("list")));
-        assertTrue(completions.stream().anyMatch(c -> c.owners().contains("date")));
+        assertEquals("string", upper.getOwners());
+        assertTrue(completions.stream().anyMatch(c -> c.getOwners().contains("list")));
+        assertTrue(completions.stream().anyMatch(c -> c.getOwners().contains("date")));
     }
 
     @Test
     void membersOfADateLiteralAfterTheOptionalDot() {
         final List<Completion> completions = suggestions.complete("d = @2024-01-01?.", 1, 17);
         assertFalse(completions.isEmpty());
-        assertTrue(completions.stream().allMatch(c -> c.owners().contains("date") || c.owners().contains(JanitorCompletions.COMMON)),
+        assertTrue(completions.stream().allMatch(c -> c.getOwners().contains("date") || c.getOwners().contains(JanitorCompletions.COMMON)),
                 completions.toString());
     }
 
     @Test
     void declaredGlobalsAreSuggested() {
         final Completion registry = find(suggestions.complete("reg", 1, 3, BINDINGS.declarations()), "registry").orElseThrow();
-        assertEquals(Kind.VARIABLE, registry.kind());
-        assertEquals("Registry", registry.owners());
-        assertEquals("The registry.", registry.description());
+        assertEquals(Kind.VARIABLE, registry.getKind());
+        assertEquals("Registry", registry.getOwners());
+        assertEquals("The registry.", registry.getDescription());
     }
 
     @Test
     void membersOfADeclaredGlobal() {
         final List<Completion> completions = suggestions.complete("x = registry.", 1, 13, BINDINGS.declarations());
-        assertEquals("Ticket", find(completions, "Ticket").orElseThrow().signature());
-        assertEquals("lookup(key)", find(completions, "lookup").orElseThrow().signature());
-        assertEquals("Registry", find(completions, "lookup").orElseThrow().owners());
-        assertEquals(JanitorCompletions.COMMON, find(completions, "class").orElseThrow().owners());
+        assertEquals("Ticket", find(completions, "Ticket").orElseThrow().getSignature());
+        assertEquals("lookup(key)", find(completions, "lookup").orElseThrow().getSignature());
+        assertEquals("Registry", find(completions, "lookup").orElseThrow().getOwners());
+        assertEquals(JanitorCompletions.COMMON, find(completions, "class").orElseThrow().getOwners());
         assertTrue(find(completions, "toUpperCase").isEmpty(), "no members of other types");
     }
 
     @Test
     void membersAlongAChainOfProperties() {
         final List<Completion> completions = suggestions.complete("x = registry.Ticket.su", 1, 22, BINDINGS.declarations());
-        assertEquals("The summary of the ticket.", find(completions, "summary").orElseThrow().description());
+        assertEquals("The summary of the ticket.", find(completions, "summary").orElseThrow().getDescription());
         assertTrue(find(completions, "lookup").isEmpty());
     }
 
     @Test
     void membersOfADeclaredBuiltinType() {
         final List<Completion> completions = suggestions.complete("x = user.", 1, 9, BINDINGS.declarations());
-        assertEquals("string", find(completions, "toUpperCase").orElseThrow().owners());
+        assertEquals("string", find(completions, "toUpperCase").orElseThrow().getOwners());
         assertTrue(find(completions, "Ticket").isEmpty());
     }
 
@@ -380,7 +380,7 @@ public class JanitorCompletionsTestCase extends JanitorTest {
         assertEquals("list<Ticket>", declared.getFirst().typeName());
         final String source = "for (t in tickets) {\n    t.";
         final List<Completion> completions = suggestions.complete(source, 2, 6, declared);
-        assertEquals("The summary of the ticket.", find(completions, "summary").orElseThrow().description());
+        assertEquals("The summary of the ticket.", find(completions, "summary").orElseThrow().getDescription());
         assertTrue(find(completions, "toUpperCase").isEmpty(), "no members of other types");
         assertTrue(find(suggestions.complete("x = tickets.", 1, 12, declared), "add").isPresent(), "the list itself is a list");
     }
@@ -416,6 +416,6 @@ public class JanitorCompletionsTestCase extends JanitorTest {
         assertEquals("ADA", OutputCatchingTestRuntime.fresh().compileAndRun("test", "return user;", bindings.binder("ada")).janitorToString());
         assertEquals(Janitor.NULL, OutputCatchingTestRuntime.fresh().compileAndRun("test", "return user;", bindings.binder(null)));
         assertEquals("registry", OutputCatchingTestRuntime.fresh().compileAndRun("test", "return registry.class;", bindings.binder(null)).janitorToString().toLowerCase());
-        assertEquals(List.of("registry", "user"), bindings.declarations().stream().map(ScriptBindings.Declaration::name).toList());
+        assertEquals(List.of("registry", "user"), bindings.declarations().stream().map(ScriptBindings.Declaration::getName).toList());
     }
 }

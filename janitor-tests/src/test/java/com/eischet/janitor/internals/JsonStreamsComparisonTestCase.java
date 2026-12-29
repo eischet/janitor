@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Objects;
 
 /**
  * Feeds the same input through every available JSON stream implementation and compares the results with Gson's,
@@ -79,7 +80,49 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
             BOM + "{\"a\":1}", "[1e400]"
     );
 
-    private record Difference(String json, JsonReadMode mode, String expected) {
+    private static class Difference {
+        private final String json;
+        private final JsonReadMode mode;
+        private final String expected;
+
+        Difference(final String json, final JsonReadMode mode, final String expected) {
+            this.json = json;
+            this.mode = mode;
+            this.expected = expected;
+        }
+
+        public String getJson() {
+            return json;
+        }
+
+        public JsonReadMode getMode() {
+            return mode;
+        }
+
+        public String getExpected() {
+            return expected;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Difference that)) {
+                return false;
+            }
+            return Objects.equals(json, that.json) && Objects.equals(mode, that.mode) && Objects.equals(expected, that.expected);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(json, mode, expected);
+        }
+
+        @Override
+        public String toString() {
+            return "Difference[json=" + json + ", mode=" + mode + ", expected=" + expected + "]";
+        }
     }
 
     /** Where the other implementations deliberately read something other than Gson. */
@@ -210,11 +253,11 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
     public void expectedDifferences() {
         for (final Difference difference : DIFFERENCES) {
             for (final JsonStreamFactory json : OTHERS) {
-                assertEquals(difference.expected(), dump(json, difference.mode(), difference.json()),
-                        () -> json.getName() + ", " + difference.mode() + ": " + difference.json());
+                assertEquals(difference.getExpected(), dump(json, difference.getMode(), difference.getJson()),
+                        () -> json.getName() + ", " + difference.getMode() + ": " + difference.getJson());
             }
-            assertNotEquals(difference.expected(), dump(GSON, difference.mode(), difference.json()),
-                    () -> "Gson no longer differs, so move this case: " + difference.mode() + ": " + difference.json());
+            assertNotEquals(difference.getExpected(), dump(GSON, difference.getMode(), difference.getJson()),
+                    () -> "Gson no longer differs, so move this case: " + difference.getMode() + ": " + difference.getJson());
         }
     }
 
@@ -262,7 +305,7 @@ public class JsonStreamsComparisonTestCase extends JanitorTest {
         final List<String> texts = new ArrayList<>(VALID);
         texts.addAll(STRICT_ERRORS);
         texts.addAll(LENIENT_SAME);
-        DIFFERENCES.forEach(difference -> texts.add(difference.json()));
+        DIFFERENCES.forEach(difference -> texts.add(difference.getJson()));
         texts.add(GSON.write(JsonWriteOptions.PRETTY, DOCUMENT));
         texts.add("/* a\n * b */ {'a' : // c\n [1, 'x' , ] , }");
         for (final String text : texts) {

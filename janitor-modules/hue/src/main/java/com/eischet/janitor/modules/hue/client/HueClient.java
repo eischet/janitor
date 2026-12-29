@@ -212,7 +212,7 @@ public class HueClient implements AutoCloseable {
      * @throws HueException if the request fails
      */
     public void setLight(final @NotNull Light light, final boolean on, final @Nullable Double brightness) {
-        request("PUT", "/clip/v2/resource/light/" + light.id(), state(on, brightness));
+        request("PUT", "/clip/v2/resource/light/" + light.getId(), state(on, brightness));
     }
 
     /**
@@ -223,10 +223,10 @@ public class HueClient implements AutoCloseable {
      * @throws HueException if the group has no lights or the request fails
      */
     public void setGroup(final @NotNull Group group, final boolean on, final @Nullable Double brightness) {
-        if (group.controlId() == null) {
-            throw new HueException("\"" + group.name() + "\" has no lights");
+        if (group.getControlId() == null) {
+            throw new HueException("\"" + group.getName() + "\" has no lights");
         }
-        request("PUT", "/clip/v2/resource/grouped_light/" + group.controlId(), state(on, brightness));
+        request("PUT", "/clip/v2/resource/grouped_light/" + group.getControlId(), state(on, brightness));
     }
 
     private static Map<String, Object> state(final boolean on, final @Nullable Double brightness) {
@@ -247,7 +247,7 @@ public class HueClient implements AutoCloseable {
      * @throws HueException if the request fails
      */
     public void recall(final @NotNull Scene scene) {
-        request("PUT", "/clip/v2/resource/scene/" + scene.id(), Map.of("recall", Map.of("action", "active")));
+        request("PUT", "/clip/v2/resource/scene/" + scene.getId(), Map.of("recall", Map.of("action", "active")));
     }
 
     private @Nullable Object request(final String method, final String path, final @Nullable Object body) {

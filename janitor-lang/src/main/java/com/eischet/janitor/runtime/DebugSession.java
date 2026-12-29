@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Objects;
 
 /**
  * Debugs scripts: pauses them at breakpoints, after single steps and at errors, and lets the host look into them.
@@ -58,22 +59,82 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
     /**
      * A line at which scripts pause. If no statement starts on the line, the next statement below it is used; if several
      * start there, the first one.
-     * @param line      the line, starting at 1
-     * @param condition an expression, or null; the script only pauses if it is true, or if it cannot be evaluated
      */
-    public record Breakpoint(int line, @Nullable String condition) {
+    public static class Breakpoint {
+        private final int line;
+        private final @Nullable String condition;
+
+        /**
+         * @param line the line, starting at 1
+         * @param condition an expression, or null; the script only pauses if it is true, or if it cannot be evaluated
+         */
+        public Breakpoint(final int line, final @Nullable String condition) {
+            this.line = line;
+            this.condition = condition;
+        }
+
+        /**
+         * @return the line, starting at 1
+         */
+        public int getLine() {
+            return line;
+        }
+
+        /**
+         * @return an expression, or null; the script only pauses if it is true, or if it cannot be evaluated
+         */
+        public @Nullable String getCondition() {
+            return condition;
+        }
+
         /**
          * @param line the line, starting at 1
          */
         public Breakpoint(final int line) {
             this(line, null);
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Breakpoint that)) {
+                return false;
+            }
+            return line == that.line && Objects.equals(condition, that.condition);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(line, condition);
+        }
+
+        @Override
+        public String toString() {
+            return "Breakpoint[line=" + line + ", condition=" + condition + "]";
+        }
     }
 
     enum Mode {RUN, INTO, OVER, OUT}
 
     // the breakpoints of one module; it is replaced as a whole, so that scripts can use it without a lock
-    private record ModuleBreakpoints(@Unmodifiable List<Breakpoint> breakpoints, Map<ScriptSource, Map<Location, List<Breakpoint>>> resolved) {
+    private static class ModuleBreakpoints {
+        private final @Unmodifiable List<Breakpoint> breakpoints;
+        private final Map<ScriptSource, Map<Location, List<Breakpoint>>> resolved;
+
+        ModuleBreakpoints(final @Unmodifiable List<Breakpoint> breakpoints, final Map<ScriptSource, Map<Location, List<Breakpoint>>> resolved) {
+            this.breakpoints = breakpoints;
+            this.resolved = resolved;
+        }
+
+        public @Unmodifiable List<Breakpoint> getBreakpoints() {
+            return breakpoints;
+        }
+
+        public Map<ScriptSource, Map<Location, List<Breakpoint>>> getResolved() {
+            return resolved;
+        }
 
         @NotNull List<Breakpoint> at(final @NotNull Location location) {
             return resolved.computeIfAbsent(location.getModule(), this::resolve).getOrDefault(location, List.of());
@@ -83,13 +144,34 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
             final Map<Location, List<Breakpoint>> result = new IdentityHashMap<>();
             for (final Breakpoint breakpoint : breakpoints) {
                 for (final Location location : source.getStatementLocations()) {
-                    if (location.getLine() >= breakpoint.line()) {
+                    if (location.getLine() >= breakpoint.getLine()) {
                         result.computeIfAbsent(location, ignored -> new ArrayList<>()).add(breakpoint);
                         break;
                     }
                 }
             }
             return result;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ModuleBreakpoints that)) {
+                return false;
+            }
+            return Objects.equals(breakpoints, that.breakpoints) && Objects.equals(resolved, that.resolved);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(breakpoints, resolved);
+        }
+
+        @Override
+        public String toString() {
+            return "ModuleBreakpoints[breakpoints=" + breakpoints + ", resolved=" + resolved + "]";
         }
     }
 
@@ -282,7 +364,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
                 boolean hit = false;
                 for (final Breakpoint breakpoint : here) {
                     try {
-                        hit = breakpoint.condition() == null || isTrue(breakpoint);
+                        hit = breakpoint.getCondition() == null || isTrue(breakpoint);
                     } catch (JanitorCompilerException | JanitorRuntimeException | RuntimeException | StackOverflowError e) {
                         hit = true;
                         conditionError = e;
@@ -306,7 +388,7 @@ public class DebugSession implements ScriptDebugger, AutoCloseable {
         private boolean isTrue(final Breakpoint breakpoint) throws JanitorCompilerException, JanitorRuntimeException {
             Expression condition = conditions.get(breakpoint);
             if (condition == null) {
-                condition = PausedScript.compile(process.getEnvironment(), breakpoint.condition());
+                condition = PausedScript.compile(process.getEnvironment(), breakpoint.getCondition());
                 conditions.put(breakpoint, condition);
             }
             return JanitorSemantics.isTruthy(process.evaluateForDebugger(condition, closed));

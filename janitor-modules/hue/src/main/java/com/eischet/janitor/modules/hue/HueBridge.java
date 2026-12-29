@@ -73,15 +73,15 @@ public class HueBridge extends JanitorComposed<HueBridge> implements JanitorClea
     }
 
     private List<HueLight> allLights(final Home home) {
-        return home.lights().stream().map(light -> new HueLight(client, light)).toList();
+        return home.getLights().stream().map(light -> new HueLight(client, light)).toList();
     }
 
     private List<HueGroup> allGroups(final Home home) {
-        return home.groups().stream().map(group -> new HueGroup(client, home, group)).toList();
+        return home.getGroups().stream().map(group -> new HueGroup(client, home, group)).toList();
     }
 
     private List<HueScene> allScenes(final Home home) {
-        return home.scenes().stream().map(scene -> new HueScene(client, scene)).toList();
+        return home.getScenes().stream().map(scene -> new HueScene(client, scene)).toList();
     }
 
     /**

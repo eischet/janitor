@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Finds brackets that are not closed, or closed by the wrong one. The parser only notices them where it cannot go on, often lines
@@ -22,7 +23,49 @@ class BracketCheck {
     }
 
     /** A bracket problem at the position of the bracket: lines start at 1, columns at 0. */
-    record Problem(int line, int column, String message) {
+    static class Problem {
+        private final int line;
+        private final int column;
+        private final String message;
+
+        Problem(final int line, final int column, final String message) {
+            this.line = line;
+            this.column = column;
+            this.message = message;
+        }
+
+        public int getLine() {
+            return line;
+        }
+
+        public int getColumn() {
+            return column;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Problem that)) {
+                return false;
+            }
+            return line == that.line && column == that.column && Objects.equals(message, that.message);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(line, column, message);
+        }
+
+        @Override
+        public String toString() {
+            return "Problem[line=" + line + ", column=" + column + ", message=" + message + "]";
+        }
     }
 
     static List<Problem> check(final String source) {

@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * How callers authenticate, as an entry of {@code components.securitySchemes} in the API description. The API does not authenticate anybody
@@ -16,28 +17,122 @@ import java.util.Map;
  * <p>
  * Create schemes with the factory methods, e.g. {@link #bearer(String)}, and name them in {@link OpenApiOptions#withSecurityScheme}.
  * </p>
- *
- * @param type             what kind of scheme this is
- * @param description      what to tell people about it, or null
- * @param scheme           for {@link Type#HTTP}: the name of the HTTP authentication scheme, e.g. "bearer" or "basic"
- * @param bearerFormat     for bearer tokens: a hint what they look like, e.g. "JWT"; or null
- * @param in               for {@link Type#API_KEY}: where the key is, "header", "query" or "cookie"
- * @param name             for {@link Type#API_KEY}: the name of the header, query parameter or cookie
- * @param flows            for {@link Type#OAUTH2}: the flows, by their names in OpenAPI ("authorizationCode", "clientCredentials", ...)
- * @param openIdConnectUrl for {@link Type#OPEN_ID_CONNECT}: the URL of the discovery document
- * @param realm            for basic authentication: the realm that the challenge names, or null
- * @param challengeText    what {@code WWW-Authenticate} says, if not the default for this kind of scheme; or null
  */
-public record ApiSecurityScheme(@NotNull Type type,
-                                @Nullable String description,
-                                @Nullable String scheme,
-                                @Nullable String bearerFormat,
-                                @Nullable String in,
-                                @Nullable String name,
-                                @NotNull Map<String, OAuthFlow> flows,
-                                @Nullable String openIdConnectUrl,
-                                @Nullable String realm,
-                                @Nullable String challengeText) {
+public class ApiSecurityScheme {
+    private final @NotNull Type type;
+    private final @Nullable String description;
+    private final @Nullable String scheme;
+    private final @Nullable String bearerFormat;
+    private final @Nullable String in;
+    private final @Nullable String name;
+    private final @NotNull Map<String, OAuthFlow> flows;
+    private final @Nullable String openIdConnectUrl;
+    private final @Nullable String realm;
+    private final @Nullable String challengeText;
+
+    /**
+     * @param type what kind of scheme this is
+     * @param description what to tell people about it, or null
+     * @param scheme for {@link Type#HTTP}: the name of the HTTP authentication scheme, e.g. "bearer" or "basic"
+     * @param bearerFormat for bearer tokens: a hint what they look like, e.g. "JWT"; or null
+     * @param in for {@link Type#API_KEY}: where the key is, "header", "query" or "cookie"
+     * @param name for {@link Type#API_KEY}: the name of the header, query parameter or cookie
+     * @param flows for {@link Type#OAUTH2}: the flows, by their names in OpenAPI ("authorizationCode", "clientCredentials", ...)
+     * @param openIdConnectUrl for {@link Type#OPEN_ID_CONNECT}: the URL of the discovery document
+     * @param realm for basic authentication: the realm that the challenge names, or null
+     * @param challengeText what {@code WWW-Authenticate} says, if not the default for this kind of scheme; or null
+     */
+    public ApiSecurityScheme(final @NotNull Type type,
+                             final @Nullable String description,
+                             final @Nullable String scheme,
+                             final @Nullable String bearerFormat,
+                             final @Nullable String in,
+                             final @Nullable String name,
+                             final @NotNull Map<String, OAuthFlow> flows,
+                             final @Nullable String openIdConnectUrl,
+                             final @Nullable String realm,
+                             final @Nullable String challengeText) {
+        this.type = type;
+        this.description = description;
+        this.scheme = scheme;
+        this.bearerFormat = bearerFormat;
+        this.in = in;
+        this.name = name;
+        this.flows = flows;
+        this.openIdConnectUrl = openIdConnectUrl;
+        this.realm = realm;
+        this.challengeText = challengeText;
+    }
+
+    /**
+     * @return what kind of scheme this is
+     */
+    public @NotNull Type getType() {
+        return type;
+    }
+
+    /**
+     * @return what to tell people about it, or null
+     */
+    public @Nullable String getDescription() {
+        return description;
+    }
+
+    /**
+     * @return for {@link Type#HTTP}: the name of the HTTP authentication scheme, e.g. "bearer" or "basic"
+     */
+    public @Nullable String getScheme() {
+        return scheme;
+    }
+
+    /**
+     * @return for bearer tokens: a hint what they look like, e.g. "JWT"; or null
+     */
+    public @Nullable String getBearerFormat() {
+        return bearerFormat;
+    }
+
+    /**
+     * @return for {@link Type#API_KEY}: where the key is, "header", "query" or "cookie"
+     */
+    public @Nullable String getIn() {
+        return in;
+    }
+
+    /**
+     * @return for {@link Type#API_KEY}: the name of the header, query parameter or cookie
+     */
+    public @Nullable String getName() {
+        return name;
+    }
+
+    /**
+     * @return for {@link Type#OAUTH2}: the flows, by their names in OpenAPI ("authorizationCode", "clientCredentials", ...)
+     */
+    public @NotNull Map<String, OAuthFlow> getFlows() {
+        return flows;
+    }
+
+    /**
+     * @return for {@link Type#OPEN_ID_CONNECT}: the URL of the discovery document
+     */
+    public @Nullable String getOpenIdConnectUrl() {
+        return openIdConnectUrl;
+    }
+
+    /**
+     * @return for basic authentication: the realm that the challenge names, or null
+     */
+    public @Nullable String getRealm() {
+        return realm;
+    }
+
+    /**
+     * @return what {@code WWW-Authenticate} says, if not the default for this kind of scheme; or null
+     */
+    public @Nullable String getChallengeText() {
+        return challengeText;
+    }
 
     /** The kinds of schemes that OpenAPI knows. */
     public enum Type {
@@ -55,13 +150,80 @@ public record ApiSecurityScheme(@NotNull Type type,
 
     /**
      * One flow of an OAuth 2 scheme.
-     *
-     * @param authorizationUrl where users authorize, for flows that have it; or null
-     * @param tokenUrl         where tokens are issued, for flows that have it; or null
-     * @param refreshUrl       where tokens are refreshed, or null
-     * @param scopes           the scopes and what they mean
      */
-    public record OAuthFlow(@Nullable String authorizationUrl, @Nullable String tokenUrl, @Nullable String refreshUrl, @NotNull Map<String, String> scopes) {
+    public static class OAuthFlow {
+        private final @Nullable String authorizationUrl;
+        private final @Nullable String tokenUrl;
+        private final @Nullable String refreshUrl;
+        private final @NotNull Map<String, String> scopes;
+
+        /**
+         * @param authorizationUrl where users authorize, for flows that have it; or null
+         * @param tokenUrl where tokens are issued, for flows that have it; or null
+         * @param refreshUrl where tokens are refreshed, or null
+         * @param scopes the scopes and what they mean
+         */
+        public OAuthFlow(final @Nullable String authorizationUrl,
+                         final @Nullable String tokenUrl,
+                         final @Nullable String refreshUrl,
+                         final @NotNull Map<String, String> scopes) {
+            this.authorizationUrl = authorizationUrl;
+            this.tokenUrl = tokenUrl;
+            this.refreshUrl = refreshUrl;
+            this.scopes = scopes;
+        }
+
+        /**
+         * @return where users authorize, for flows that have it; or null
+         */
+        public @Nullable String getAuthorizationUrl() {
+            return authorizationUrl;
+        }
+
+        /**
+         * @return where tokens are issued, for flows that have it; or null
+         */
+        public @Nullable String getTokenUrl() {
+            return tokenUrl;
+        }
+
+        /**
+         * @return where tokens are refreshed, or null
+         */
+        public @Nullable String getRefreshUrl() {
+            return refreshUrl;
+        }
+
+        /**
+         * @return the scopes and what they mean
+         */
+        public @NotNull Map<String, String> getScopes() {
+            return scopes;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof OAuthFlow that)) {
+                return false;
+            }
+            return Objects.equals(authorizationUrl, that.authorizationUrl)
+                    && Objects.equals(tokenUrl, that.tokenUrl)
+                    && Objects.equals(refreshUrl, that.refreshUrl)
+                    && Objects.equals(scopes, that.scopes);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(authorizationUrl, tokenUrl, refreshUrl, scopes);
+        }
+
+        @Override
+        public String toString() {
+            return "OAuthFlow[authorizationUrl=" + authorizationUrl + ", tokenUrl=" + tokenUrl + ", refreshUrl=" + refreshUrl + ", scopes=" + scopes + "]";
+        }
     }
 
     private static ApiSecurityScheme of(final Type type, final String scheme, final String bearerFormat, final String in, final String name,
@@ -186,16 +348,16 @@ public record ApiSecurityScheme(@NotNull Type type,
                 final Map<String, Object> flowTrees = new LinkedHashMap<>();
                 flows.forEach((flowName, flow) -> {
                     final Map<String, Object> flowTree = new LinkedHashMap<>();
-                    if (flow.authorizationUrl() != null) {
-                        flowTree.put("authorizationUrl", flow.authorizationUrl());
+                    if (flow.getAuthorizationUrl() != null) {
+                        flowTree.put("authorizationUrl", flow.getAuthorizationUrl());
                     }
-                    if (flow.tokenUrl() != null) {
-                        flowTree.put("tokenUrl", flow.tokenUrl());
+                    if (flow.getTokenUrl() != null) {
+                        flowTree.put("tokenUrl", flow.getTokenUrl());
                     }
-                    if (flow.refreshUrl() != null) {
-                        flowTree.put("refreshUrl", flow.refreshUrl());
+                    if (flow.getRefreshUrl() != null) {
+                        flowTree.put("refreshUrl", flow.getRefreshUrl());
                     }
-                    flowTree.put("scopes", new LinkedHashMap<>(flow.scopes()));
+                    flowTree.put("scopes", new LinkedHashMap<>(flow.getScopes()));
                     flowTrees.put(flowName, flowTree);
                 });
                 tree.put("flows", flowTrees);
@@ -210,5 +372,35 @@ public record ApiSecurityScheme(@NotNull Type type,
             tree.put("description", description);
         }
         return tree;
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof ApiSecurityScheme that)) {
+            return false;
+        }
+        return Objects.equals(type, that.type)
+                && Objects.equals(description, that.description)
+                && Objects.equals(scheme, that.scheme)
+                && Objects.equals(bearerFormat, that.bearerFormat)
+                && Objects.equals(in, that.in)
+                && Objects.equals(name, that.name)
+                && Objects.equals(flows, that.flows)
+                && Objects.equals(openIdConnectUrl, that.openIdConnectUrl)
+                && Objects.equals(realm, that.realm)
+                && Objects.equals(challengeText, that.challengeText);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(type, description, scheme, bearerFormat, in, name, flows, openIdConnectUrl, realm, challengeText);
+    }
+
+    @Override
+    public String toString() {
+        return "ApiSecurityScheme[type=" + type + ", description=" + description + ", scheme=" + scheme + ", bearerFormat=" + bearerFormat + ", in=" + in + ", name=" + name + ", flows=" + flows + ", openIdConnectUrl=" + openIdConnectUrl + ", realm=" + realm + ", challengeText=" + challengeText + "]";
     }
 }

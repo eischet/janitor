@@ -43,11 +43,11 @@ public class DaoPropertiesTestCase extends JanitorTest {
                 .declarations();
         final String lambda = "example.Article.select(a -> a.";
         final JanitorCompletions.Completion name = completions.complete(lambda, 1, lambda.length(), declared).stream()
-                .filter(c -> c.name().equals("name")).findFirst().orElseThrow();
-        assertEquals("Article", name.owners());
+                .filter(c -> c.getName().equals("name")).findFirst().orElseThrow();
+        assertEquals("Article", name.getOwners());
         final String loop = "for (a in example.Article.findAll()) {\n    a.";
-        assertTrue(completions.complete(loop, 2, 6, declared).stream().anyMatch(c -> c.name().equals("shortCode")));
+        assertTrue(completions.complete(loop, 2, 6, declared).stream().anyMatch(c -> c.getName().equals("shortCode")));
         final String byId = "example.Article.findById(1).";
-        assertTrue(completions.complete(byId, 1, byId.length(), declared).stream().anyMatch(c -> c.name().equals("shortCode")));
+        assertTrue(completions.complete(byId, 1, byId.length(), declared).stream().anyMatch(c -> c.getName().equals("shortCode")));
     }
 }

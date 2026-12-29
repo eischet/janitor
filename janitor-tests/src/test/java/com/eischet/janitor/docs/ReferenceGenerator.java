@@ -80,13 +80,69 @@ public class ReferenceGenerator {
 
     /**
      * A standard module of the project.
-     * @param registration the registration, which provides the name used in {@code import name;}
-     * @param artifact the Maven coordinates (groupId:artifactId) of the artifact that contains the module
-     * @param javaRegistration how Java code refers to the registration
      */
-    public record ModuleInfo(JanitorModuleRegistration registration, String artifact, String javaRegistration) {
+    public static class ModuleInfo {
+        private final JanitorModuleRegistration registration;
+        private final String artifact;
+        private final String javaRegistration;
+
+        /**
+         * @param registration the registration, which provides the name used in {@code import name;}
+         * @param artifact the Maven coordinates (groupId:artifactId) of the artifact that contains the module
+         * @param javaRegistration how Java code refers to the registration
+         */
+        public ModuleInfo(final JanitorModuleRegistration registration, final String artifact, final String javaRegistration) {
+            this.registration = registration;
+            this.artifact = artifact;
+            this.javaRegistration = javaRegistration;
+        }
+
+        /**
+         * @return the registration, which provides the name used in {@code import name;}
+         */
+        public JanitorModuleRegistration getRegistration() {
+            return registration;
+        }
+
+        /**
+         * @return the Maven coordinates (groupId:artifactId) of the artifact that contains the module
+         */
+        public String getArtifact() {
+            return artifact;
+        }
+
+        /**
+         * @return how Java code refers to the registration
+         */
+        public String getJavaRegistration() {
+            return javaRegistration;
+        }
+
         public String name() {
             return registration.getQualifiedName();
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ModuleInfo that)) {
+                return false;
+            }
+            return Objects.equals(registration, that.registration)
+                    && Objects.equals(artifact, that.artifact)
+                    && Objects.equals(javaRegistration, that.javaRegistration);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(registration, artifact, javaRegistration);
+        }
+
+        @Override
+        public String toString() {
+            return "ModuleInfo[registration=" + registration + ", artifact=" + artifact + ", javaRegistration=" + javaRegistration + "]";
         }
     }
 
@@ -118,19 +174,84 @@ public class ReferenceGenerator {
     public static void registerAllModules(final JanitorEnvironment env) {
         for (final ModuleInfo module : MODULES) {
             if (!module.name().equals(CollectionsModule.REGISTRATION.getQualifiedName())) { // the test runtime always has it
-                env.addModule(module.registration());
+                env.addModule(module.getRegistration());
             }
         }
     }
 
     /**
      * A member (method or property) of a type, as the reference shows it.
-     * @param name the name used in scripts
-     * @param signature the call form, e.g. {@code substring(from, to)}, or the name for properties
-     * @param kind "method" or "property", with details
-     * @param description the description, or an empty string
      */
-    public record Member(String name, String signature, String kind, String description) {
+    public static class Member {
+        private final String name;
+        private final String signature;
+        private final String kind;
+        private final String description;
+
+        /**
+         * @param name the name used in scripts
+         * @param signature the call form, e.g. {@code substring(from, to)}, or the name for properties
+         * @param kind "method" or "property", with details
+         * @param description the description, or an empty string
+         */
+        public Member(final String name, final String signature, final String kind, final String description) {
+            this.name = name;
+            this.signature = signature;
+            this.kind = kind;
+            this.description = description;
+        }
+
+        /**
+         * @return the name used in scripts
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * @return the call form, e.g. {@code substring(from, to)}, or the name for properties
+         */
+        public String getSignature() {
+            return signature;
+        }
+
+        /**
+         * @return "method" or "property", with details
+         */
+        public String getKind() {
+            return kind;
+        }
+
+        /**
+         * @return the description, or an empty string
+         */
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Member that)) {
+                return false;
+            }
+            return Objects.equals(name, that.name)
+                    && Objects.equals(signature, that.signature)
+                    && Objects.equals(kind, that.kind)
+                    && Objects.equals(description, that.description);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, signature, kind, description);
+        }
+
+        @Override
+        public String toString() {
+            return "Member[name=" + name + ", signature=" + signature + ", kind=" + kind + ", description=" + description + "]";
+        }
     }
 
     private final OutputCatchingTestRuntime runtime = OutputCatchingTestRuntime.fresh(ReferenceGenerator::registerAllModules);
@@ -222,7 +343,7 @@ public class ReferenceGenerator {
     private static @Nullable GenericDispatchTable<?> declaringTable(final @Nullable Dispatcher<?> dispatcher, final String name) {
         Dispatcher<?> current = dispatcher;
         while (current instanceof GenericDispatchTable<?> table) {
-            if (table.getDirectAttributes().stream().anyMatch(a -> a.name().equals(name))) {
+            if (table.getDirectAttributes().stream().anyMatch(a -> a.getName().equals(name))) {
                 return table;
             }
             current = table.getParent();
@@ -236,9 +357,9 @@ public class ReferenceGenerator {
         }
         final List<Member> members = new ArrayList<>();
         for (final DispatcherMembers.Member found : DispatcherMembers.of(dispatcher, excluded)) {
-            final String name = found.name();
-            String kind = found.method() ? "method" : "property";
-            if (!found.method()) {
+            final String name = found.getName();
+            String kind = found.isMethod() ? "method" : "property";
+            if (!found.isMethod()) {
                 final Janitor.MetaData.TypeHint hint = dispatcher.getMetaData(name, Janitor.MetaData.TYPE_HINT);
                 if (hint != null) {
                     kind += ", " + typeName(hint);
@@ -254,17 +375,17 @@ public class ReferenceGenerator {
     }
 
     private Member member(final String owner, final DispatcherMembers.Member found, final String kind, final boolean helpRequired) {
-        final String name = found.name();
-        if (found.help() == null || found.help().isBlank()) {
+        final String name = found.getName();
+        if (found.getHelp() == null || found.getHelp().isBlank()) {
             if (helpRequired) {
                 problems.add(owner + "." + name + ": no HELP text");
             }
-            return new Member(name, found.signature(), kind, "");
+            return new Member(name, found.getSignature(), kind, "");
         }
-        if (!found.wellFormed() && helpRequired) {
-            problems.add(owner + "." + name + ": the HELP text must start with \"" + name + (found.method() ? "(arguments): " : ": ") + "\", but is: " + found.description());
+        if (!found.isWellFormed() && helpRequired) {
+            problems.add(owner + "." + name + ": the HELP text must start with \"" + name + (found.isMethod() ? "(arguments): " : ": ") + "\", but is: " + found.getDescription());
         }
-        return new Member(name, found.signature(), kind, found.description());
+        return new Member(name, found.getSignature(), kind, found.getDescription());
     }
 
     private static String typeName(final Janitor.MetaData.TypeHint hint) {
@@ -289,9 +410,9 @@ public class ReferenceGenerator {
         out.append("| Member | Kind | Description |\n");
         out.append("| --- | --- | --- |\n");
         for (final Member member : members) {
-            out.append("| `").append(member.signature().replace("|", "\\|")).append("` | ")
-                    .append(member.kind()).append(" | ")
-                    .append(member.description().replace("|", "\\|")).append(" |\n");
+            out.append("| `").append(member.getSignature().replace("|", "\\|")).append("` | ")
+                    .append(member.getKind()).append(" | ")
+                    .append(member.getDescription().replace("|", "\\|")).append(" |\n");
         }
         return out.toString();
     }
@@ -312,7 +433,7 @@ public class ReferenceGenerator {
                 common = "no; register it explicitly";
             }
             out.append("| [`").append(module.name()).append("`](modules.md#module-").append(module.name()).append(") | `")
-                    .append(module.artifact()).append("` | `").append(module.javaRegistration()).append("` | ").append(common).append(" |\n");
+                    .append(module.getArtifact()).append("` | `").append(module.getJavaRegistration()).append("` | ").append(common).append(" |\n");
         }
         return out.toString();
     }

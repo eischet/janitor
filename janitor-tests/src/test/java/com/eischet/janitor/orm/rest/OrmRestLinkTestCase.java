@@ -91,17 +91,17 @@ public class OrmRestLinkTestCase extends JanitorTest {
     }
 
     private static String compact(final RestResponse response) {
-        assertNotNull(response.body(), "no body, status " + response.status());
-        return response.body().replaceAll("\\s", "");
+        assertNotNull(response.getBody(), "no body, status " + response.getStatus());
+        return response.getBody().replaceAll("\\s", "");
     }
 
     private static List<String> field(final RestResponse response, final String name) throws Exception {
-        final JList items = (JList) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("items"));
+        final JList items = (JList) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("items"));
         return items.stream().map(item -> String.valueOf(((JMap) item).get(Janitor.string(name)).janitorGetHostValue())).toList();
     }
 
     private static long total(final RestResponse response) throws Exception {
-        return ((Number) Janitor.current().parseJsonToMap(response.body()).get(Janitor.string("total")).janitorGetHostValue()).longValue();
+        return ((Number) Janitor.current().parseJsonToMap(response.getBody()).get(Janitor.string("total")).janitorGetHostValue()).longValue();
     }
 
     private int countOf(final String path) throws Exception {
@@ -113,7 +113,7 @@ public class OrmRestLinkTestCase extends JanitorTest {
     @Test
     public void listsTheLinksOfAnEntityInBothDirections() throws Exception {
         final RestResponse members = get("/teams/" + alpha + "/members");
-        assertEquals(200, members.status(), members.body());
+        assertEquals(200, members.getStatus(), members.getBody());
         assertEquals(List.of("ann", "bob"), field(members, "member"), "in the order of the keys at the other end");
         assertEquals(List.of("alpha", "alpha"), field(members, "team"));
         assertEquals(List.of("lead", "dev"), field(members, "role"));
@@ -127,24 +127,24 @@ public class OrmRestLinkTestCase extends JanitorTest {
     public void linksArePagedButNotFilteredOrSorted() throws Exception {
         assertEquals(List.of("bob"), field(get("/teams/" + alpha + "/members", "page", "1", "size", "1"), "member"));
         assertEquals(2, total(get("/teams/" + alpha + "/members", "page", "5", "size", "1")), "the total does not depend on the page");
-        assertEquals(400, get("/teams/" + alpha + "/members", "filter", "{\"field\":\"role\",\"operator\":\"eq\",\"valueString\":\"dev\"}").status());
-        assertEquals(400, get("/teams/" + alpha + "/members", "sort", "role").status());
-        assertEquals(400, get("/teams/" + alpha + "/members", "page", "-1").status());
+        assertEquals(400, get("/teams/" + alpha + "/members", "filter", "{\"field\":\"role\",\"operator\":\"eq\",\"valueString\":\"dev\"}").getStatus());
+        assertEquals(400, get("/teams/" + alpha + "/members", "sort", "role").getStatus());
+        assertEquals(400, get("/teams/" + alpha + "/members", "page", "-1").getStatus());
     }
 
     @Test
     public void getsOneLink() throws Exception {
         final RestResponse response = get("/teams/" + alpha + "/members/" + bob);
-        assertEquals(200, response.status(), response.body());
+        assertEquals(200, response.getStatus(), response.getBody());
         final String body = compact(response);
         assertTrue(body.contains("\"team\":\"alpha\"") && body.contains("\"member\":\"bob\"") && body.contains("\"role\":\"dev\""), body);
-        assertEquals(404, get("/teams/" + alpha + "/members/" + cid).status(), "cid is not in the team");
-        assertEquals(404, get("/teams/" + beta + "/members/" + ann).status());
-        assertEquals(404, get("/teams/999999/members/" + ann).status());
-        assertEquals(404, get("/teams/" + alpha + "/members/999999").status());
-        assertEquals(400, get("/teams/" + alpha + "/members/bob").status(), "the other end is addressed by id, too");
-        assertEquals(404, get("/teams/" + alpha + "/nothing/" + ann).status());
-        assertEquals(404, get("/teams/" + alpha + "/members/" + ann + "/more").status());
+        assertEquals(404, get("/teams/" + alpha + "/members/" + cid).getStatus(), "cid is not in the team");
+        assertEquals(404, get("/teams/" + beta + "/members/" + ann).getStatus());
+        assertEquals(404, get("/teams/999999/members/" + ann).getStatus());
+        assertEquals(404, get("/teams/" + alpha + "/members/999999").getStatus());
+        assertEquals(400, get("/teams/" + alpha + "/members/bob").getStatus(), "the other end is addressed by id, too");
+        assertEquals(404, get("/teams/" + alpha + "/nothing/" + ann).getStatus());
+        assertEquals(404, get("/teams/" + alpha + "/members/" + ann + "/more").getStatus());
     }
 
     // --- writing ---
@@ -153,17 +153,17 @@ public class OrmRestLinkTestCase extends JanitorTest {
     public void putCreatesAndThenUpdatesALink() throws Exception {
         final String path = "/teams/" + alpha + "/members/" + cid;
         final RestResponse created = send(handler, "PUT", path, "{\"role\":\"qa\"}");
-        assertEquals(201, created.status(), created.body());
-        assertTrue(compact(created).contains("\"member\":\"cid\"") && compact(created).contains("\"role\":\"qa\""), created.body());
+        assertEquals(201, created.getStatus(), created.getBody());
+        assertTrue(compact(created).contains("\"member\":\"cid\"") && compact(created).contains("\"role\":\"qa\""), created.getBody());
         assertEquals(3, countOf("/teams/" + alpha + "/members"));
-        assertEquals(200, get(path).status());
+        assertEquals(200, get(path).getStatus());
 
         final RestResponse updated = send(handler, "PUT", path, "{\"role\":\"lead\"}");
-        assertEquals(200, updated.status(), updated.body());
+        assertEquals(200, updated.getStatus(), updated.getBody());
         assertTrue(compact(get(path)).contains("\"role\":\"lead\""));
         assertEquals(3, countOf("/teams/" + alpha + "/members"), "still one link");
 
-        assertEquals(200, send(handler, "PUT", path, null).status(), "no body replaces the extra columns by null");
+        assertEquals(200, send(handler, "PUT", path, null).getStatus(), "no body replaces the extra columns by null");
         assertTrue(compact(get(path)).contains("\"role\":null"));
         assertEquals(1, countOf("/members/" + cid + "/teams"), "the link can be seen from the other side");
     }
@@ -171,8 +171,8 @@ public class OrmRestLinkTestCase extends JanitorTest {
     @Test
     public void thePathSaysWhatTheReferencesAreWhateverTheBodySays() throws Exception {
         final RestResponse response = send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{\"team\":" + beta + ",\"member\":\"ann\",\"role\":\"x\"}");
-        assertEquals(201, response.status(), response.body());
-        assertTrue(compact(response).contains("\"team\":\"alpha\"") && compact(response).contains("\"member\":\"cid\""), response.body());
+        assertEquals(201, response.getStatus(), response.getBody());
+        assertTrue(compact(response).contains("\"team\":\"alpha\"") && compact(response).contains("\"member\":\"cid\""), response.getBody());
         assertEquals(1, countOf("/teams/" + beta + "/members"), "beta is untouched: bob only");
         assertEquals(List.of("lead", "dev", "x"), field(get("/teams/" + alpha + "/members"), "role"));
     }
@@ -180,34 +180,34 @@ public class OrmRestLinkTestCase extends JanitorTest {
     @Test
     public void refusesWhatCannotBeStored() throws Exception {
         final int before = countOf("/teams/" + alpha + "/members");
-        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{\"nope\":1}").status(), "unknown property");
-        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{\"role\":\"far too long for twenty characters\"}").status());
-        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{broken").status());
-        assertEquals(404, send(handler, "PUT", "/teams/" + alpha + "/members/999999", "{}").status(), "no such member");
-        assertEquals(404, send(handler, "PUT", "/teams/999999/members/" + cid, "{}").status(), "no such team");
+        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{\"nope\":1}").getStatus(), "unknown property");
+        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{\"role\":\"far too long for twenty characters\"}").getStatus());
+        assertEquals(400, send(handler, "PUT", "/teams/" + alpha + "/members/" + cid, "{broken").getStatus());
+        assertEquals(404, send(handler, "PUT", "/teams/" + alpha + "/members/999999", "{}").getStatus(), "no such member");
+        assertEquals(404, send(handler, "PUT", "/teams/999999/members/" + cid, "{}").getStatus(), "no such team");
         assertEquals(before, countOf("/teams/" + alpha + "/members"));
     }
 
     @Test
     public void deletesALink() throws Exception {
         final String path = "/teams/" + alpha + "/members/" + bob;
-        assertEquals(204, send(handler, "DELETE", path, null).status());
-        assertEquals(404, get(path).status());
-        assertEquals(404, send(handler, "DELETE", path, null).status(), "it is gone");
+        assertEquals(204, send(handler, "DELETE", path, null).getStatus());
+        assertEquals(404, get(path).getStatus());
+        assertEquals(404, send(handler, "DELETE", path, null).getStatus(), "it is gone");
         assertEquals(List.of("ann"), field(get("/teams/" + alpha + "/members"), "member"));
         assertEquals(List.of("beta"), field(get("/members/" + bob + "/teams"), "team"), "the other team's link is not touched");
-        assertEquals(200, get("/members/" + bob).status(), "and neither is the member");
+        assertEquals(200, get("/members/" + bob).getStatus(), "and neither is the member");
     }
 
     @Test
     public void onlyTheMethodsOfTheRouteAreAllowed() {
         final RestResponse onList = send(handler, "PUT", "/teams/" + alpha + "/members", "{}");
-        assertEquals(405, onList.status());
-        assertEquals("GET", onList.headers().get("Allow"));
+        assertEquals(405, onList.getStatus());
+        assertEquals("GET", onList.getHeaders().get("Allow"));
         final RestResponse onItem = send(handler, "POST", "/teams/" + alpha + "/members/" + ann, "{}");
-        assertEquals(405, onItem.status());
-        assertEquals("GET, PUT, DELETE", onItem.headers().get("Allow"));
-        assertEquals(405, send(handler, "PATCH", "/teams/" + alpha + "/members/" + ann, "{}").status());
+        assertEquals(405, onItem.getStatus());
+        assertEquals("GET, PUT, DELETE", onItem.getHeaders().get("Allow"));
+        assertEquals(405, send(handler, "PATCH", "/teams/" + alpha + "/members/" + ann, "{}").getStatus());
     }
 
     // --- policy and restrictions ---
@@ -216,24 +216,24 @@ public class OrmRestLinkTestCase extends JanitorTest {
     public void linksAreManagedLikeUpdatingTheEntityUnlessThePolicySaysOtherwise() {
         final RestPolicy<Object> readOnly = (principal, entity, operation) -> operation.isRead();
         final OrmRestHandler<Object> reading = OrmRestHandler.of(collection, readOnly);
-        assertEquals(200, send(reading, "GET", "/teams/" + alpha + "/members", null).status());
-        assertEquals(401, send(reading, "PUT", "/teams/" + alpha + "/members/" + cid, "{}").status(), "changing links needs UPDATE on the team");
-        assertEquals(401, send(reading, "DELETE", "/teams/" + alpha + "/members/" + ann, null).status());
+        assertEquals(200, send(reading, "GET", "/teams/" + alpha + "/members", null).getStatus());
+        assertEquals(401, send(reading, "PUT", "/teams/" + alpha + "/members/" + cid, "{}").getStatus(), "changing links needs UPDATE on the team");
+        assertEquals(401, send(reading, "DELETE", "/teams/" + alpha + "/members/" + ann, null).getStatus());
 
         final RestPolicy<Object> custom = new RestPolicy<Object>() {
             @Override public boolean permits(final @Nullable Object principal, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return false; }
-            @Override public boolean permitsLink(final @Nullable Object principal, final @NotNull ApiLink link, final @NotNull RestOperation operation) { return link.path().equals("members"); }
+            @Override public boolean permitsLink(final @Nullable Object principal, final @NotNull ApiLink link, final @NotNull RestOperation operation) { return link.getPath().equals("members"); }
         };
         final OrmRestHandler<Object> linksOnly = OrmRestHandler.of(collection, custom);
-        assertEquals(200, send(linksOnly, "GET", "/teams/" + alpha + "/members", null).status());
-        assertEquals(201, send(linksOnly, "PUT", "/teams/" + alpha + "/members/" + cid, "{}").status());
-        assertEquals(401, send(linksOnly, "GET", "/members/" + ann + "/teams", null).status(), "the other direction is not permitted");
+        assertEquals(200, send(linksOnly, "GET", "/teams/" + alpha + "/members", null).getStatus());
+        assertEquals(201, send(linksOnly, "PUT", "/teams/" + alpha + "/members/" + cid, "{}").getStatus());
+        assertEquals(401, send(linksOnly, "GET", "/members/" + ann + "/teams", null).getStatus(), "the other direction is not permitted");
     }
 
     private RestPolicy<Object> restrict(final String path, final FilterExpression restriction) {
         return new RestPolicy<Object>() {
             @Override public boolean permits(final @Nullable Object principal, final @NotNull ApiEntity entity, final @NotNull RestOperation operation) { return true; }
-            @Override public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) { return entity.path().equals(path) ? restriction : null; }
+            @Override public @Nullable FilterExpression restriction(final @Nullable Object principal, final @NotNull ApiEntity entity) { return entity.getPath().equals(path) ? restriction : null; }
         };
     }
 
@@ -241,15 +241,15 @@ public class OrmRestLinkTestCase extends JanitorTest {
     public void restrictionsOfBothEndsApply() throws Exception {
         final OrmRestHandler<Object> noBob = OrmRestHandler.of(collection, restrict("members", FilterExpression.from("key", FilterOperator.NEQ, "bob")));
         assertEquals(List.of("ann"), field(send(noBob, "GET", "/teams/" + alpha + "/members", null), "member"), "bob is not visible");
-        assertEquals(404, send(noBob, "GET", "/teams/" + alpha + "/members/" + bob, null).status());
-        assertEquals(404, send(noBob, "PUT", "/teams/" + alpha + "/members/" + bob, "{}").status());
-        assertEquals(404, send(noBob, "DELETE", "/teams/" + alpha + "/members/" + bob, null).status());
-        assertEquals(200, get("/teams/" + alpha + "/members/" + bob).status(), "and still there");
+        assertEquals(404, send(noBob, "GET", "/teams/" + alpha + "/members/" + bob, null).getStatus());
+        assertEquals(404, send(noBob, "PUT", "/teams/" + alpha + "/members/" + bob, "{}").getStatus());
+        assertEquals(404, send(noBob, "DELETE", "/teams/" + alpha + "/members/" + bob, null).getStatus());
+        assertEquals(200, get("/teams/" + alpha + "/members/" + bob).getStatus(), "and still there");
 
         final OrmRestHandler<Object> onlyAlpha = OrmRestHandler.of(collection, restrict("teams", FilterExpression.from("key", FilterOperator.EQ, "alpha")));
-        assertEquals(200, send(onlyAlpha, "GET", "/teams/" + alpha + "/members", null).status());
-        assertEquals(404, send(onlyAlpha, "GET", "/teams/" + beta + "/members", null).status());
-        assertEquals(404, send(onlyAlpha, "PUT", "/teams/" + beta + "/members/" + cid, "{}").status());
-        assertEquals(404, send(onlyAlpha, "DELETE", "/teams/" + beta + "/members/" + bob, null).status());
+        assertEquals(200, send(onlyAlpha, "GET", "/teams/" + alpha + "/members", null).getStatus());
+        assertEquals(404, send(onlyAlpha, "GET", "/teams/" + beta + "/members", null).getStatus());
+        assertEquals(404, send(onlyAlpha, "PUT", "/teams/" + beta + "/members/" + cid, "{}").getStatus());
+        assertEquals(404, send(onlyAlpha, "DELETE", "/teams/" + beta + "/members/" + bob, null).getStatus());
     }
 }
