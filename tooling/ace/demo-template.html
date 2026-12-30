@@ -12,7 +12,7 @@
 <body>
 <header>
     Janitor template ACE mode, host <span id="host"></span>, ACE <span id="version"></span>.
-    Other hosts: <code>demo-template.html?host=text</code>, versions: <code>&amp;ace=1.4.7</code>, theme: <code>&amp;theme=monokai</code>
+    Other hosts: <code>demo-template.html?host=text</code>, <code>?host=sql</code>, versions: <code>&amp;ace=1.4.7</code>, theme: <code>&amp;theme=monokai</code>
 </header>
 <div id="editor">&lt;%-- A template comment
      spanning lines; it leaves no trace in the output. --%&gt;
@@ -44,7 +44,7 @@
         var params = new URLSearchParams(location.search);
         var version = params.get("ace") || "1.45.2";
         var theme = params.get("theme") || "eclipse";
-        var host = params.get("host") === "text" ? "text" : "html";
+        var host = ["text", "sql"].indexOf(params.get("host")) >= 0 ? params.get("host") : "html";
         var base = "https://cdn.jsdelivr.net/npm/ace-builds@" + version + "/src-min-noconflict/";
         document.getElementById("version").textContent = version;
         document.getElementById("host").textContent = host;
@@ -60,6 +60,9 @@
         var files = ["mode-janitor.js"];
         if (host === "html") {
             files.push(base + "mode-html.js");
+        }
+        if (host === "sql") {
+            files.push(base + "mode-sql.js");
         }
         files.push("mode-janitor_template.js");
 
@@ -78,7 +81,20 @@
             loadAll(0, function () {
                 var editor = ace.edit("editor");
                 editor.setTheme("ace/theme/" + theme);
-                editor.session.setMode(host === "html" ? "ace/mode/janitor_template_html" : "ace/mode/janitor_template");
+                editor.session.setMode("ace/mode/janitor_template" + (host === "text" ? "" : "_" + host));
+                if (host === "sql") {
+                    editor.setValue([
+                        "<%-- tickets of the user,",
+                        "     newest first --%>",
+                        "select t.id, t.title -- <%= note %>",
+                        "from ticket t",
+                        "where t.owner = '<%= session.username %>' /* ${remark} */",
+                        "<% if (onlyOpen and limit > 0) { %>",
+                        "  and t.status in (<%= states.map(s -> \"'\" + s + \"'\").join(\", \") %>)",
+                        "<% } %>",
+                        "order by t.created desc"
+                    ].join("\n"), -1);
+                }
                 window.editor = editor;
             });
         });

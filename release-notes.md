@@ -1,7 +1,7 @@
 # 0.9.84 (in progress)
 
 - tooling: ACE editor modes for templates (`tooling/ace/mode-janitor_template.js`): Janitor code in `<% %>`, `<%= %>` and `${}`
-  within plain text or HTML.
+  within plain text, HTML or SQL.
 - Build: the JetBrains annotations have the scope `provided` in all modules and are no longer passed on to projects that use
   Janitor. Projects that use `@NotNull` or `@Nullable` themselves need their own dependency on `org.jetbrains:annotations`.
 

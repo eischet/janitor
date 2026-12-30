@@ -24,14 +24,15 @@ a host language with Janitor code in `<% statements %>`, `<%= expressions %>` an
 
 * `ace/mode/janitor_template`: plain text as the host
 * `ace/mode/janitor_template_html`: HTML as the host; the code is found anywhere, e.g. in attribute values, styles and scripts
+* `ace/mode/janitor_template_sql`: SQL as the host; the code is found in strings and comments, too
 
 Inside the code, highlighting, comment toggling and indentation are those of the Janitor mode. The embedding is a function
 (`embedJanitor` in `ace/mode/janitor_template_embedding`) that works on the highlighting rules of any host language, so a mode for
 another host takes a few lines.
 
-Both modes need mode-janitor.js, the HTML mode needs ACE's mode-html.js as well. ACE does not load the files a mode depends on:
-load them, then mode-janitor_template.js, before selecting a mode; the head of the file shows how. demo-template.html shows both
-modes (demo-template.html?host=text for plain text).
+All modes need mode-janitor.js, the HTML mode needs ACE's mode-html.js as well, the SQL mode ACE's mode-sql.js. ACE does not load the files a mode depends on:
+load them, then mode-janitor_template.js, before selecting a mode; the head of the file shows how. demo-template.html shows the
+modes (demo-template.html?host=text for plain text, ?host=sql for SQL).
 
 
 # Further Reading
