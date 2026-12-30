@@ -1,4 +1,4 @@
-# 0.9.84 (in progress)
+# 0.9.84, 2026-12-30
 
 - tooling: ACE editor modes for templates (`tooling/ace/mode-janitor_template.js`): Janitor code in `<% %>`, `<%= %>` and `${}`
   within plain text, HTML or SQL.
